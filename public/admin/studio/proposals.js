@@ -258,7 +258,7 @@ export const markSent = (p) => {
   const lead = leadOf(p);
   logOnLead(p, `Proposal sent: ${p.title}`, {
     ...(lead && ["new", "contacted"].includes(lead.stage) ? { stage: "pitched", stageAt: new Date().toISOString() } : {}),
-    nextActionAt: followUp, nextAction: "Follow up on proposal",
+    nextActionAt: followUp, nextAction: `Follow up on proposal (day ${FOLLOW_UP_DAYS})`, proposalSentAt: today(),
   });
   note(`sent proposal ${p.title}`, { type: "proposal", id: p.id });
   toast(`Marked as sent. Follow-up set for ${fmtDate(followUp)}.`);
