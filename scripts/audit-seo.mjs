@@ -63,6 +63,24 @@ for (const file of sitemapFiles) {
   }
 }
 
+const homepageServices = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/sections/Services.tsx"), "utf8");
+const homepageServiceData = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/data.ts"), "utf8");
+for (const href of [
+  "/seo/", "/landscape-design/", "/commercial-design/",
+  "/renovation-and-short-stay-design/", "/nri-home-design/",
+  "/permits-and-licensing-support/", "/project-management/",
+  "/house-construction-cost-karnataka/", "/interior-design-cost-karnataka/",
+  "/estimator/", "/locations/mangalore/", "/locations/kasaragod/",
+  "/locations/coastal-karnataka/", "/locations/kerala/"
+]) {
+  if (!homepageServices.includes(href) && !homepageServiceData.includes('href: "' + href + '"')) {
+    errors.push("Homepage service directory missing contextual link to " + href);
+  }
+}
+if (/href=\{item\.href\}\s+target="_blank"/.test(homepageServices)) {
+  errors.push("Homepage internal service links should stay in the same tab");
+}
+
 const htmlFiles = required.filter((p) => p.endsWith(".html"));
 const canonicalMap = new Map();
 for (const file of htmlFiles) {
