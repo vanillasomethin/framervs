@@ -100,7 +100,7 @@ const TYPES = {
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },
       { key: "tags", type: "tags", label: "Project keywords", hint: "Relevant services and project terms, separated by commas." },
       { key: "cover", type: "image", label: "Main photo" },
-      { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome." },
+      { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome. Showcase design: a first paragraph before any heading is the Overview (where the page has one), \"## Heading\" starts a section, and a paragraph starting with **Bold words** gets a bold lead-in. The first gallery photo sits above the story; the rest form the gallery." },
       { key: "gallery", type: "gallery", label: "Project media", hint: "Upload multiple photos, renders, plans, technical drawings and PDF sheets. Choose a category for each item." },
     ],
   },

@@ -6,8 +6,13 @@ import { PROJECTS, type GalleryImage, type Project, type RichNode } from "@/comp
 // project added in the admin (Website > Projects) with "Page design: Showcase",
 // rendered with the same template. Those come from public/content.json, which the
 // admin publishes; Netlify rebuilds the site on every publish. Server-only (reads files).
+//
+// The ten case studies are edited in the admin too: a published Showcase record with
+// the same slug overrides the designed page's text, facts, story and photos. What the
+// admin doesn't manage (Pipe Nova's video, photo cropping, heading style) is kept from
+// data-projects.ts, which also stays the fallback for any field left empty.
 
-type CmsImage = { src?: string; alt?: string; type?: string; category?: string };
+type CmsImage = { src?: string; alt?: string; type?: string; kind?: string; category?: string };
 type CmsProject = {
   slug?: string;
   title?: string;
@@ -38,8 +43,16 @@ const cmsProjects = (): CmsProject[] => {
   }
 };
 
+const clean = (s: string) => s.replace(/\*\*|__|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^[-*]\s+/gm, "").trim();
+
+/** One paragraph; a leading "**Lead**" becomes the bold lead-in the template shows. */
+const paragraph = (text: string): RichNode => {
+  const lead = text.match(/^\*\*([^*]+)\*\*\s*([\s\S]*)$/);
+  return lead && lead[2].trim() ? { type: "p", lead: lead[1].trim(), text: clean(lead[2]) } : { type: "p", text: clean(text) };
+};
+
 /** "## Heading" lines become headings, everything else paragraphs (markdown emphasis dropped). */
-const storyNodes = (body: string): RichNode[] =>
+const storyNodes = (body: string, boldHeadings = false): RichNode[] =>
   body
     .split(/\n\s*\n/)
     .map((block) => block.trim())
@@ -47,22 +60,54 @@ const storyNodes = (body: string): RichNode[] =>
     .flatMap((block): RichNode[] => {
       const lines = block.split("\n");
       const heading = lines[0].match(/^#{1,6}\s+(.*)$/);
-      const clean = (s: string) => s.replace(/\*\*|__|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^[-*]\s+/gm, "").trim();
       const nodes: RichNode[] = [];
-      if (heading) nodes.push({ type: "h5", text: clean(heading[1]) });
-      const rest = clean((heading ? lines.slice(1) : lines).join("\n"));
-      if (rest) nodes.push({ type: "p", text: rest });
+      if (heading) nodes.push(boldHeadings ? { type: "h5", text: clean(heading[1]), bold: true } : { type: "h5", text: clean(heading[1]) });
+      const rest = (heading ? lines.slice(1) : lines).join("\n").trim();
+      if (rest) nodes.push(paragraph(rest));
       return nodes;
     });
+
+const photosOf = (p: CmsProject): GalleryImage[] =>
+  (p.gallery || []).filter((g) => g.src && IMAGE.test(g.src) && g.type !== "pdf" && g.kind !== "document").map((g) => ({ src: g.src as string }));
+
+/** A designed case study with its admin record's edits applied. */
+const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
+  const body = (p.body || "").trim();
+  let overview = d.overview;
+  let behind = d.behind;
+  if (body) {
+    // Text before the first heading is the Overview paragraph on pages that have one.
+    const blocks = body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    const first = blocks.findIndex((b) => /^#{1,6}\s/.test(b));
+    const intro = d.overview !== undefined ? blocks.slice(0, first === -1 ? blocks.length : first) : [];
+    if (d.overview !== undefined) overview = intro.map(clean).join("\n\n") || undefined;
+    const story = storyNodes(blocks.slice(intro.length).join("\n\n"), d.behind.some((n) => n.type === "h5" && n.bold));
+    behind = [...story, ...d.behind.filter((n) => n.type === "video")];
+  }
+  const photos = photosOf(p);
+  const crop = new Map(d.gallery.map((g) => [g.src, g.position]));
+  const [first, ...rest] = photos;
+  return {
+    ...d,
+    name: p.title || d.name,
+    client: p.client || d.client,
+    category: p.category || d.category,
+    location: p.location || d.location,
+    year: p.year || d.year,
+    description: p.summary || d.description,
+    overview,
+    behind,
+    cover: p.cover?.src || d.cover,
+    behindImage: first ? first.src : d.behindImage,
+    gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
+  };
+};
 
 const fromCms = (p: CmsProject): ShowcaseProject | null => {
   const slug = (p.slug || "").trim();
   const cover = p.cover?.src || "";
   if (!slug || !p.title || !cover) return null;
-  const photos: GalleryImage[] = (p.gallery || [])
-    .filter((g) => g.src && IMAGE.test(g.src) && g.type !== "pdf")
-    .map((g) => ({ src: g.src as string }));
-  const [behind, ...gallery] = photos;
+  const [behind, ...gallery] = photosOf(p);
   return {
     slug,
     name: p.title,
@@ -87,11 +132,12 @@ let cache: ShowcaseProject[] | null = null;
 export function allProjects(): ShowcaseProject[] {
   if (cache) return cache;
   const designed = new Set(PROJECTS.map((p) => p.slug));
-  const added = cmsProjects()
-    .filter((p) => p.status === "published" && p.layout === "Showcase")
+  const showcase = cmsProjects().filter((p) => p.status === "published" && p.layout === "Showcase");
+  const edits = new Map(showcase.filter((p) => designed.has((p.slug || "").trim())).map((p) => [(p.slug || "").trim(), p]));
+  const added = showcase
     .map(fromCms)
     .filter((p): p is ShowcaseProject => Boolean(p) && !designed.has((p as ShowcaseProject).slug));
-  const list: ShowcaseProject[] = [...added, ...PROJECTS];
+  const list: ShowcaseProject[] = [...added, ...PROJECTS.map((d) => (edits.has(d.slug) ? withEdits(d, edits.get(d.slug) as CmsProject) : d))];
   // "Other project" cards: the designed pages keep their own; added ones show the next two.
   cache = list.map((p, i) =>
     p.fromCms ? { ...p, others: [list[(i + 1) % list.length].slug, list[(i + 2) % list.length].slug] } : p,

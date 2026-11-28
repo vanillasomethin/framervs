@@ -32,7 +32,14 @@ for (const [path, html] of pages) {
 // Generate a dedicated sitemap for CMS-managed content. The public sitemap.xml
 // is a sitemap index, so project/blog/update URLs belong in a child urlset.
 const today = new Date().toISOString().slice(0, 10);
-const cmsUrls = sitemapPaths(cms);
+// Pages another sitemap already lists (e.g. the case studies, which can now be edited
+// in the admin and so also appear as CMS projects) are left out: one URL, one sitemap.
+const listedElsewhere = new Set();
+for (const name of ["sitemap-pages.xml", "sitemap-projects.xml", "sitemap-locations.xml"]) {
+  const xml = await readFile(join(publicDir, name), "utf8").catch(() => "");
+  for (const m of xml.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)) listedElsewhere.add(m[1]);
+}
+const cmsUrls = sitemapPaths(cms).filter((path) => !listedElsewhere.has(path));
 const cmsEntries = cmsUrls
   .map((path) => `<url>\n<loc>${SITE_URL}${path}</loc>\n<lastmod>${today}</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>`)
   .join("\n");

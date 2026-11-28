@@ -133,6 +133,15 @@ const fileFor = (url) => {
 };
 
 const sitemapLocs = sitemapFiles.flatMap((f) => (fs.existsSync(path.join(root, f)) && f !== "sitemap.xml" ? [...read(f).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]) : []));
+{
+  const seen = new Map();
+  for (const f of sitemapFiles.filter((x) => x !== "sitemap.xml" && fs.existsSync(path.join(root, x)))) {
+    for (const [, loc] of read(f).matchAll(/<loc>(.*?)<\/loc>/g)) {
+      if (seen.has(loc) && seen.get(loc) !== f) errors.push(`${loc} is listed in both ${seen.get(loc)} and ${f}`);
+      else seen.set(loc, f);
+    }
+  }
+}
 const titles = new Map();
 for (const file of allPages) {
   const html = read(file);
