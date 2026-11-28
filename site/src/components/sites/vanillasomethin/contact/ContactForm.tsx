@@ -58,7 +58,10 @@ export function ContactForm() {
   const [error, setError] = useState("");
   const bot = useRef<HTMLInputElement>(null);
   // When the form was opened: the enquiry endpoint ignores bot-speed submissions.
-  const openedAt = useRef(Date.now());
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
   const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   const questions = activeQuestions(answers);
