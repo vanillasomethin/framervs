@@ -19,6 +19,7 @@ import { renderOrders } from "./studio/orders.js";
 import { renderBilling } from "./studio/billing.js";
 import { renderCrm } from "./studio/crm.js";
 import { renderProposals } from "./studio/proposals.js";
+import { mountGbpKit } from "./studio/gbp.js";
 import { renderHr } from "./studio/hr.js";
 import { renderOps } from "./studio/ops.js";
 import { animateAdminView, initAdminMotion } from "./motion.js";
@@ -1219,6 +1220,7 @@ const renderSEO = (view) => {
   view.innerHTML = `
     <div class="page-head"><div><h1>Search performance</h1><p>Google Search Console · Organic search visibility for the studio website.</p></div></div>
     <div id="seo-health"></div>
+    <div id="seo-gbp"></div>
     <div class="panel seo-connect">
       <div><h2>Google Search Console</h2><p class="muted" id="seo-status">Checking connection…</p></div>
       <button type="button" class="btn primary" id="seo-connect">Connect Google</button>
@@ -1303,6 +1305,7 @@ const renderSEO = (view) => {
     showError(error);
   });
   mountSeoHealth($("#seo-health", view));
+  mountGbpKit($("#seo-gbp", view));
   mountSeoOpportunities(view, () => ({ siteUrl: property.value, startDate: $("#seo-start", view).value, endDate: $("#seo-end", view).value }));
 };
 
