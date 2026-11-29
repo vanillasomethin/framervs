@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 // Each page sets its own title and description from site/seo (src/lib/seo.ts).
@@ -20,7 +21,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className="min-h-full bg-vs-bg text-vs-fg">{children}</body>
+      <body className="min-h-full bg-vs-bg text-vs-fg">
+        {children}
+        <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }
