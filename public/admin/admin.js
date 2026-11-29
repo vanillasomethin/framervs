@@ -19,6 +19,7 @@ import { renderOrders } from "./studio/orders.js";
 import { renderBilling } from "./studio/billing.js";
 import { renderCrm } from "./studio/crm.js";
 import { renderProposals } from "./studio/proposals.js";
+import { renderAutomations, runAutomations, outboxWaiting } from "./studio/automations.js";
 import { mountGbpKit } from "./studio/gbp.js";
 import { renderHr } from "./studio/hr.js";
 import { renderOps } from "./studio/ops.js";
@@ -617,6 +618,7 @@ const render = ({ keepScroll = false } = {}) => {
   else if (section === "billing") renderBilling(view);
   else if (section === "crm") renderCrm(view);
   else if (section === "proposals") renderProposals(view);
+  else if (section === "automations") renderAutomations(view);
   else if (section === "people") renderHr(view);
   else if (section === "incidents") renderOps(view);
   else if (section === "settings") renderSettings(view);
@@ -640,6 +642,13 @@ const render = ({ keepScroll = false } = {}) => {
   }
   animateAdminView(view);
   updateSaveState();
+  // Draft whatever automations are due (idempotent), and show how many wait to be sent.
+  try {
+    runAutomations();
+    const badge = $("[data-outbox-count]");
+    const waiting = outboxWaiting();
+    if (badge) { badge.hidden = !waiting; badge.textContent = waiting; }
+  } catch (error) { console.error("automations", error); }
 };
 
 initAdminMotion();

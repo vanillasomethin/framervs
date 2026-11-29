@@ -54,3 +54,19 @@ Send the proposal from **Admin → Proposals** and mark it as sent. The CRM then
 > Hi {name}, I don't want to keep messaging if the timing isn't right. Shall I close this for now? We're always happy to pick it up again whenever you're ready.
 
 No reply after day 21: mark the lead **Lost** (reason: No response) or **Revisit later** with a date.
+
+## Automations (Admin → Automations)
+
+The repetitive messages above, plus three more, are drafted for you from the studio's own data. **Nothing is sent automatically.** Each draft waits under **Ready to send**; read it, edit it if needed, then **Send on WhatsApp** (opens WhatsApp with the text filled in), **Send by email** (opens your mail app), or **Copy and mark sent**. A yellow count beside "Automations" in the sidebar shows how many are waiting.
+
+| Automation | When it drafts | What it uses |
+| --- | --- | --- |
+| Lead Responder | A new website enquiry arrives | The visitor's answers, with a fit check (area, budget, start) |
+| Proposal Follow-up | Day 2, 5, 10 and 21 after a proposal is marked sent | The messages above; only the latest step due, never a backlog |
+| Weekly Client Update | Friday from 4 pm, through the weekend (or "Draft this week's updates now") | That week's site visits, finished tasks, milestones, decisions, next steps and open snags, per active project |
+| Payment Collector | 1, 7 and 14 days after an invoice's due date | Invoice number, amount, due date, and the UPI and bank details from Settings |
+| Review Requester | A project reaches Handover or Completed | The Google review link |
+
+Each draft is created once (one reply per enquiry, one reminder per invoice per step, one update per project per week), so skipping a draft does not bring it back. Turn any automation off with its switch. Sending a lead reply or follow-up logs the contact on the lead, moves a new lead to Contacted and sets its next step, so the CRM's first-reply time stays accurate.
+
+Fill in **Settings → Company** (UPI ID and bank details) so payment reminders say how to pay. Weekly updates only go out for projects with a client linked and something logged that week; attach site photos from the site log by hand.
