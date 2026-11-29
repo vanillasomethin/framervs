@@ -39,7 +39,7 @@ export function SiteFooter() {
             <p className="max-w-2xl font-inter text-sm leading-relaxed text-vs-muted">
               Add Vanilla &amp; Somethin&apos; as a preferred source to make it easier to find our studio journal and design insights in Google Search.
             </p>
-            <div google-add-preferred-source-btn data-theme="dark" />
+            <div google-add-preferred-source-btn />
             <a
               href="https://www.google.com/preferences/source?q=vanillasometh.in"
               target="_blank"
