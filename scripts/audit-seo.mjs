@@ -87,6 +87,11 @@ if (!siteLayout.includes("https://news.google.com/swg/js/v1/publisher.js")) erro
 if (!siteFooter.includes("google-add-preferred-source-btn")) errors.push("Google Preferred Sources button missing from site footer");
 if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasometh.in")) errors.push("Google Preferred Sources fallback link missing from site footer");
 
+const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
+if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) errors.push("Commercial project pages missing conditional service CTA");
+if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");
+if (!projectDetailSource.includes('href="/contact/"')) errors.push("Commercial project pages missing project enquiry link");
+
 const htmlFiles = required.filter((p) => p.endsWith(".html"));
 const canonicalMap = new Map();
 for (const file of htmlFiles) {
