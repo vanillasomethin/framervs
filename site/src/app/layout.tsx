@@ -20,11 +20,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="antialiased">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <Script
+          src="https://news.google.com/swg/js/v1/publisher.js"
+          strategy="beforeInteractive"
+        />
       </head>
-      <body className="min-h-full bg-vs-bg text-vs-fg">
-        {children}
-        <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="afterInteractive" />
-      </body>
+      <body className="min-h-full bg-vs-bg text-vs-fg">{children}</body>
     </html>
   );
 }
