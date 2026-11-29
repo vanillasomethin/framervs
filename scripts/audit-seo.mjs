@@ -81,6 +81,12 @@ if (/href=\{item\.href\}\s+target="_blank"/.test(homepageServices)) {
   errors.push("Homepage internal service links should stay in the same tab");
 }
 
+const siteLayout = fs.readFileSync(path.resolve(process.cwd(), "site/src/app/layout.tsx"), "utf8");
+const siteFooter = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/SiteFooter.tsx"), "utf8");
+if (!siteLayout.includes("https://news.google.com/swg/js/v1/publisher.js")) errors.push("Google Preferred Sources publisher script missing from site layout");
+if (!siteFooter.includes("google-add-preferred-source-btn")) errors.push("Google Preferred Sources button missing from site footer");
+if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasometh.in")) errors.push("Google Preferred Sources fallback link missing from site footer");
+
 const htmlFiles = required.filter((p) => p.endsWith(".html"));
 const canonicalMap = new Map();
 for (const file of htmlFiles) {
