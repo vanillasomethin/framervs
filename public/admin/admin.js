@@ -82,7 +82,7 @@ const TYPES = {
     livePath: (item) => projectPath(item),
     indexPath: "/projects/",
     manualOrder: true,
-    create: () => ({ id: uid(), title: "", slug: "", status: "draft", layout: "Showcase", category: "", location: "", year: "", client: "", area: "", projectStatus: "Scope to confirm", summary: "", seoDescription: "", cover: { src: "", alt: "" }, body: "", tags: [], gallery: [] }),
+    create: () => ({ id: uid(), title: "", slug: "", status: "draft", layout: "Showcase", design: "Case study", category: "", location: "", year: "", client: "", area: "", projectStatus: "Scope to confirm", summary: "", seoDescription: "", cover: { src: "", alt: "" }, body: "", tags: [], gallery: [] }),
     preview: (c, item) => renderProject(c, item),
     fields: [
       { key: "title", type: "title", placeholder: "Project name" },
@@ -97,6 +97,7 @@ const TYPES = {
         { key: "projectStatus", type: "select", label: "Stage", options: ["Scope to confirm", "Completed", "Under construction", "In design", "Concept"] },
       ] },
       { key: "layout", type: "select", label: "Page design", options: ["Showcase", "Simple page"], hint: "Showcase: built with the same template as the case studies under /project-showcase/ and listed there (needs a main photo; the first gallery photo goes above the story, the rest into the gallery). Simple page: a plain page under /projects/." },
+      { key: "design", type: "select", label: "Showcase design", options: ["Case study", "Editorial", "Photo story"], hint: "How a Showcase project's page looks. Case study: the same design as the ten case studies. Editorial: full-screen main photo with the title over it, a facts strip, and the story in numbered chapters (one per \"## Heading\"), each followed by a photo. Photo story: a short header, then all photos in one tall column beside the story, for projects told mainly through pictures. Not used for simple pages." },
       { key: "client", type: "text", label: "Client (optional)" },
       { key: "summary", type: "textarea", label: "One-line summary", hint: "Shown on the project card and under the title.", rows: 2 },
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },

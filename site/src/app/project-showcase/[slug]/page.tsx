@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Project } from "@/components/sites/vanillasomethin/data-projects";
 import { PageShell } from "@/components/sites/vanillasomethin/projects/PageShell";
 import { ProjectDetail } from "@/components/sites/vanillasomethin/projects/ProjectDetail";
+import { ProjectEditorial, ProjectPhotoStory } from "@/components/sites/vanillasomethin/projects/designs";
 import { allProjects, findProject } from "@/lib/projects";
 import { hasSeoFile, seoMetadata } from "@/lib/seo";
 
@@ -32,7 +33,14 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const others = project.others.map(findProject).filter((p): p is Project => Boolean(p));
   return (
     <PageShell>
-      <ProjectDetail project={project} others={others} />
+      {/* The design chosen in the admin ("Showcase design"); the case-study template by default. */}
+      {project.design === "editorial" ? (
+        <ProjectEditorial project={project} others={others} />
+      ) : project.design === "photo-story" ? (
+        <ProjectPhotoStory project={project} others={others} />
+      ) : (
+        <ProjectDetail project={project} others={others} />
+      )}
     </PageShell>
   );
 }
