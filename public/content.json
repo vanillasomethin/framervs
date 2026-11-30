@@ -241,232 +241,602 @@
       {
         "id": "155c224a09",
         "title": "Flute-Case",
-        "slug": "flute-case",
-        "status": "draft",
+        "slug": "flutecase",
+        "status": "published",
         "category": "Commercial - Office",
-        "location": "",
-        "year": "",
+        "location": "Mangalore, Karnataka",
+        "year": "2025",
         "client": "John Salins",
         "area": "",
         "projectStatus": "Completed",
         "summary": "Office Space for Rapid Solution Pvt.Ltd -  The design intent was to use minimal colors, patterns, and textures to create a sense of lightness for the inhabitants to experience calm while working, which in turn increases their productivity at work.",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/flute-case-cover.png",
-          "alt": "Flute-Case project"
+          "src": "/sites/vanillasomethin/images/projects/flutecase/hero.webp",
+          "alt": "Flute-Case, Commercial - Office by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## Fluted Geometry as Identity\n\nThe brand’s core aesthetic inspired the repeated use of fluted textures along walls and surfaces, helping translate product language into spatial expression.\n\n## Calm Minimal Material Palette\n\nA restrained blend of wood grains, textured paints, and matte finishes establishes a soothing, clutter-free environment that encourages focus.\n\n## Seamless Work Flow Planning\n\nZones are thoughtfully arranged to balance privacy and collaboration, integrating open workstations, breakout niches, and efficient circulation to support daily operations.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/behind.webp",
+            "alt": "Flute-Case, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/gallery-01.webp",
+            "alt": "Flute-Case, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/gallery-02.webp",
+            "alt": "Flute-Case, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/gallery-03.webp",
+            "alt": "Flute-Case, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/gallery-04.webp",
+            "alt": "Flute-Case, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/flutecase/gallery-05.webp",
+            "alt": "Flute-Case, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/flutecase",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "e3af20a610",
         "title": "Fair-Fly",
         "slug": "fair-fly",
-        "status": "draft",
+        "status": "published",
         "category": "Commercial - Retail",
-        "location": "",
-        "year": "",
+        "location": "Mangalore, Karnataka",
+        "year": "2025",
         "client": "Sorbete",
         "area": "",
         "projectStatus": "Completed",
-        "summary": "a vibrant outdoor popsicle pop-up store designed by Vanilla & Somethin Architects, featuring playful colors, lightweight materials, and a breezy open form that blends seamlessly with the lively food street atmosphere.",
+        "summary": "A vibrant outdoor popsicle pop-up store designed by Vanilla & Somethin' Architects, featuring playful colors, lightweight materials, and a breezy open form that blends seamlessly with the lively food street atmosphere.",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/fair-fly-cover.png",
-          "alt": "Fair-Fly project"
+          "src": "/sites/vanillasomethin/images/projects/fair-fly/hero.webp",
+          "alt": "Fair-Fly, Commercial - Retail by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## MODULAR STRUCTURE\n\nBuilt with lightweight, modular components for quick installation and seamless relocation without compromising stability or visual appeal\n\n## BRAND-DRIVEN IDENTITY\n\nA bright, eye-catching palette inspired by popsicle hues strengthens brand recall and creates an immediate sense of fun and freshness.\n\n## STREET-INTEGRATED EXPERIENCE\n\nThe open, compact form sits naturally within the lively food street, inviting people to stop, order and gather around the kiosk.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/behind.webp",
+            "alt": "Fair-Fly, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/gallery-01.webp",
+            "alt": "Fair-Fly, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/gallery-02.webp",
+            "alt": "Fair-Fly, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/gallery-03.webp",
+            "alt": "Fair-Fly, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/gallery-04.webp",
+            "alt": "Fair-Fly, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/fair-fly/gallery-05.webp",
+            "alt": "Fair-Fly, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/fair-fly",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "e691bce382",
         "title": "Nord Terra House",
-        "slug": "nord-terra-house",
-        "status": "draft",
+        "slug": "nord-terra",
+        "status": "published",
         "category": "Residential",
-        "location": "",
-        "year": "",
+        "location": "Kozhikode, Kerala",
+        "year": "2024",
         "client": "Mr. Sadath",
         "area": "",
         "projectStatus": "Completed",
         "summary": "Architectural compositions of Nordterra House bathed in natural light and shadow, capturing raw textures and refined geometry in a cinematic, moody tone that evokes calm strength and understated luxury",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/nord-terra-cover.jpg",
-          "alt": "Nord Terra House"
+          "src": "/sites/vanillasomethin/images/projects/nord-terra/hero.webp",
+          "alt": "Nord Terra House, Residential by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "Nordterra House is envisioned as a calm refuge, a residence grounded in raw materiality, quiet geometry, and an understated Nordic sensibility. The architecture embraces earthy textures, muted tones, and sculpted natural light to create an atmosphere of warmth and contemplative simplicity. Spaces unfold gradually, revealing moments of intimacy framed by minimal details and honest materials like stone, wood, and lime-washed surfaces. The design balances openness with privacy, anchoring daily life in a setting that feels both grounded and quietly luxurious.\n\n## QUIET MATERIAL EXPRESSION\n\nA restrained palette of natural stone, timber, and soft plaster tones forms a tactile backdrop, emphasizing honesty and warmth in every space.\n\n## SCULPTED LIGHT + SHADOW\n\nFenestration and layered screening were carefully composed to choreograph natural light, creating cinematic depth and mood throughout the day.\n\n## SOFT GEOMETRY + BALANCE\n\nMinimal, clean lines meet gentle curves and organic textures, producing a harmonious rhythm that evokes a sense of calm strength and modern elegance.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/behind.webp",
+            "alt": "Nord Terra House, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/gallery-01.webp",
+            "alt": "Nord Terra House, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/gallery-02.webp",
+            "alt": "Nord Terra House, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/gallery-03.webp",
+            "alt": "Nord Terra House, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/gallery-04.webp",
+            "alt": "Nord Terra House, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/nord-terra/gallery-05.webp",
+            "alt": "Nord Terra House, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/nord-terra",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "3716036cca",
         "title": "MAK Park Square",
-        "slug": "mak-park-square",
-        "status": "draft",
+        "slug": "mak",
+        "status": "published",
         "category": "Residential - Apartment",
-        "location": "",
-        "year": "",
+        "location": "Mangalore, Karnataka",
+        "year": "2025",
         "client": "MAK Builders",
         "area": "",
         "projectStatus": "Completed",
-        "summary": "",
+        "summary": "MAK Park Square is an apartment interior project for MAK Builders in Mangalore, planned to make compact homes feel light, calm and practical.",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/mak-park-square-cover.png",
-          "alt": "MAK Park Square"
+          "src": "/sites/vanillasomethin/images/projects/mak/hero.webp",
+          "alt": "MAK Park Square, Residential - Apartment by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## Smart Spatial Planning\n\nCompact zones are optimized through multifunctional furniture and hidden storage, ensuring visual lightness without compromising comfort.\n\n## Neutral Palette + Texture Play\n\nA base of soft neutrals paired with tactile materials brings depth and sophistication, allowing natural light to become an active design element.\n\n## Urban Calm Aesthetic\n\nSimple forms, clean geometry, and restrained detailing create a sense of calm, offering balance amidst the pace of city life.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/behind.webp",
+            "alt": "MAK Park Square, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/gallery-01.webp",
+            "alt": "MAK Park Square, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/gallery-02.webp",
+            "alt": "MAK Park Square, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/gallery-03.webp",
+            "alt": "MAK Park Square, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/gallery-04.webp",
+            "alt": "MAK Park Square, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/mak/gallery-05.webp",
+            "alt": "MAK Park Square, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/mak",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "a7c3850ccb",
         "title": "BNB House",
-        "slug": "bnb-house",
-        "status": "draft",
+        "slug": "bnb",
+        "status": "published",
         "category": "Residential - Interiors",
-        "location": "",
-        "year": "",
+        "location": "Kadri, Mangalore",
+        "year": "2025",
         "client": "Mr. Ashraf",
         "area": "",
         "projectStatus": "Completed",
-        "summary": "",
+        "summary": "BNB House is a residential interior project in Kadri, Mangalore, combining warm stone, bronze-framed glass and soft curved furniture around an indoor garden.",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/bnb-house-cover.jpg",
-          "alt": "BNB House"
+          "src": "/sites/vanillasomethin/images/projects/bnb/hero.webp",
+          "alt": "BNB House, Residential - Interiors by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## INDOOR GARDEN AT THE CENTRE\n\nA planted court with a tree and pebble-like seating brings greenery and a sense of the outdoors into the middle of the living area.\n\n## WARM STONE AND BRONZE\n\nMarble-clad walls, bronze-toned frames and textured finishes give every room a calm, consistent material palette.\n\n## SOFT FORMS, LAYERED LIGHT\n\nCurved and upholstered furniture with pendant and cove lighting creates a relaxed, warm atmosphere across the living room, bedrooms and baths.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/behind.webp",
+            "alt": "BNB House, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/gallery-01.webp",
+            "alt": "BNB House, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/gallery-02.webp",
+            "alt": "BNB House, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/gallery-03.webp",
+            "alt": "BNB House, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/gallery-04.webp",
+            "alt": "BNB House, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/bnb/gallery-05.webp",
+            "alt": "BNB House, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/bnb",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "558c6e5357",
         "title": "Coco Meltdown",
         "slug": "coco-meltdown",
-        "status": "draft",
+        "status": "published",
         "category": "Commercial - Cafe",
-        "location": "",
-        "year": "",
+        "location": "Al Khobar, Saudi Arabia",
+        "year": "2024",
         "client": "Dip'N'Melt",
         "area": "",
         "projectStatus": "Completed",
-        "summary": "",
+        "summary": "Coco Meltdown is a cafe interior for Dip'N'Melt in Al Khobar, Saudi Arabia, inspired by the movement of melting chocolate.",
         "seoDescription": "",
         "cover": {
-          "src": "/uploads/showcase/coco-meltdown-cover.jpg",
-          "alt": "Coco Meltdown"
+          "src": "/sites/vanillasomethin/images/projects/coco-meltdown/hero.webp",
+          "alt": "Coco Meltdown, Commercial - Cafe by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## Fluid Form Language\n\nInspired by the movement of melting chocolate, organic curves and soft transitions define the spatial flow, creating a sense of continuity and warmth.\n\n## Immersive Chocolate Palette\n\nRich browns, creamy neutrals, and golden accents create a sensory connection to the café’s core product, indulgence through color and texture.\n\n## Play of Light + Gloss\n\nStrategic lighting enhances material depth, casting reflections that mimic the sheen of chocolate and evoke a cozy, luxurious ambience.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/behind.webp",
+            "alt": "Coco Meltdown, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/gallery-01.webp",
+            "alt": "Coco Meltdown, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/gallery-02.webp",
+            "alt": "Coco Meltdown, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/gallery-03.webp",
+            "alt": "Coco Meltdown, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/gallery-04.webp",
+            "alt": "Coco Meltdown, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/coco-meltdown/gallery-05.webp",
+            "alt": "Coco Meltdown, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/coco-meltdown",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "dcccc6dad8",
         "title": "Artwist Salon",
         "slug": "artwist-salon",
-        "status": "draft",
-        "category": "",
-        "location": "",
-        "year": "",
-        "client": "",
+        "status": "published",
+        "category": "Commercial - Salon",
+        "location": "Kochi, Kerala",
+        "year": "2025",
+        "client": "Mrs. Fida",
         "area": "",
         "projectStatus": "Scope to confirm",
-        "summary": "Artwist Salon is envisioned as a creative beauty space where elegance meets expression. The design blends soft curves, warm lighting, and refined textures to craft an inviting environment that feels both luxurious and personal. Each zone ,  from styling stations to the wash area ,  is arranged to enhance comfort while maintaining an efficient workflow for the stylists. A muted, modern palette acts as a calm backdrop, allowing the artistry of hair, beauty, and makeup to take center stage.",
+        "summary": "Artwist Salon is envisioned as a creative beauty space where elegance meets expression. The design blends soft curves, warm lighting, and refined textures to craft an inviting environment that feels both luxurious and personal. Each zone, from styling stations to the wash area, is arranged to enhance comfort while maintaining an efficient workflow for the stylists. A muted, modern palette acts as a calm backdrop, allowing the artistry of hair, beauty, and makeup to take center stage.",
         "seoDescription": "",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/sites/vanillasomethin/images/projects/artwist-salon/hero.webp",
+          "alt": "Artwist Salon, Commercial - Salon by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "**Soft, Sculpted Aesthetic** Organic curves and gentle forms create a soothing atmosphere, making the space feel comfortable, elegant, and visually flowing.\n\n**Warm, Flattering Lighting** Lighting is carefully calibrated to enhance skin tones and provide clarity for stylists, while maintaining a cozy, boutique-like ambience.\n\n**Function-Driven Layout** Efficient zoning ensures smooth workflow, with well-positioned styling chairs, wash stations, and waiting areas designed for comfort and ease.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/behind.webp",
+            "alt": "Artwist Salon, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/gallery-01.webp",
+            "alt": "Artwist Salon, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/gallery-02.webp",
+            "alt": "Artwist Salon, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/gallery-03.webp",
+            "alt": "Artwist Salon, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/gallery-04.webp",
+            "alt": "Artwist Salon, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/artwist-salon/gallery-05.webp",
+            "alt": "Artwist Salon, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/artwist-salon",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "de477e365b",
-        "title": "Koan",
+        "title": "Koan House",
         "slug": "koan",
-        "status": "draft",
-        "category": "",
-        "location": "",
-        "year": "",
-        "client": "",
+        "status": "published",
+        "category": "Residential - Interior",
+        "location": "Kadri, Mangalore",
+        "year": "2025",
+        "client": "Adoor Family",
         "area": "",
         "projectStatus": "Scope to confirm",
-        "summary": "",
+        "summary": "Koan House is a residential interior in Kadri, Mangalore, designed around minimalism with meaning: every element reduced to its essential form for clarity, balance and calm.",
         "seoDescription": "",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/sites/vanillasomethin/images/projects/koan/hero.webp",
+          "alt": "Koan House, Residential - Interior by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "**Minimalism with Meaning** Every element is reduced to its essential form, ensuring clarity, balance, and visual calm without sacrificing depth or character.\n\n**Light as a Spatial Element** Natural and indirect lighting is used to shape mood, define volumes, and enhance the meditative quality of the space.\n\n**Balanced Geometry + Proportion** Carefully composed proportions and alignments create harmony, reinforcing the philosophy of stillness and intentional design.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/behind.webp",
+            "alt": "Koan House, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/gallery-01.webp",
+            "alt": "Koan House, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/gallery-02.webp",
+            "alt": "Koan House, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/gallery-03.webp",
+            "alt": "Koan House, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/gallery-04.webp",
+            "alt": "Koan House, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/koan/gallery-05.webp",
+            "alt": "Koan House, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/koan",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "ef31ce90aa",
         "title": "Pipe Nova",
         "slug": "pipe-nova",
-        "status": "draft",
-        "category": "",
-        "location": "",
-        "year": "",
-        "client": "",
+        "status": "published",
+        "category": "Commercial - Retail",
+        "location": "Falnir, Mangalore",
+        "year": "2025",
+        "client": "Sorbete",
         "area": "",
         "projectStatus": "Scope to confirm",
-        "summary": "",
+        "summary": "Pipe Nova is a retail interior for Sorbete in Falnir, Mangalore, where exposed pipes, metal frameworks and engineered details become the visual identity of the store.",
         "seoDescription": "",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/sites/vanillasomethin/images/projects/pipe-nova/hero.webp",
+          "alt": "Pipe Nova, Commercial - Retail by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "**Industrial Aesthetic Elevated** Exposed pipes, metal frameworks, and engineered detailing shift from being purely functional to becoming the visual identity of the space.\n\n**Monochrome + Metallic Palette** A crisp base of greys and blacks, paired with brushed metal accents, creates a polished yet rugged character aligned with the brand’s DNA.\n\n**Lighting to Reveal Structure** Focused lighting highlights the sculptural quality of the pipes and assemblies, casting shadows that emphasize form, depth, and craftsmanship.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/behind.webp",
+            "alt": "Pipe Nova, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/gallery-01.webp",
+            "alt": "Pipe Nova, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/gallery-02.webp",
+            "alt": "Pipe Nova, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/gallery-03.webp",
+            "alt": "Pipe Nova, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/gallery-04.webp",
+            "alt": "Pipe Nova, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/pipe-nova/gallery-05.webp",
+            "alt": "Pipe Nova, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/pipe-nova",
-        "layout": "Simple page"
+        "layout": "Showcase"
       },
       {
         "id": "614a9879e6",
         "title": "Seiko Hypermarket",
-        "slug": "seiko-hypermarket",
-        "status": "draft",
-        "category": "",
-        "location": "",
-        "year": "",
-        "client": "",
+        "slug": "seiko-hyper",
+        "status": "published",
+        "category": "Commercial - Retail",
+        "location": "Dammam, Saudi Arabia",
+        "year": "2025",
+        "client": "Hyper Al Wafa",
         "area": "",
         "projectStatus": "Scope to confirm",
-        "summary": "Seiko Hypermarket is designed as a seamless, customer-centered retail environment that prioritizes clarity, flow, and visual comfort. The layout organizes diverse product zones into an intuitive circulation system, ensuring effortless navigation even during peak hours. A bright, neutral palette combined with clean signage and strategic lighting enhances product visibility while maintaining a pleasant shopping atmosphere. Durable materials, well-defined departmental identities, and thoughtful detailing allow the space to feel both contemporary and highly functional ,  delivering an elevated retail experience that aligns with Seiko’s commitment to quality and convenience.",
+        "summary": "Seiko Hypermarket is designed as a seamless, customer-centered retail environment that prioritizes clarity, flow, and visual comfort. The layout organizes diverse product zones into an intuitive circulation system, ensuring effortless navigation even during peak hours. A bright, neutral palette combined with clean signage and strategic lighting enhances product visibility while maintaining a pleasant shopping atmosphere. Durable materials, well-defined departmental identities, and thoughtful detailing allow the space to feel both contemporary and highly functional, delivering an elevated retail experience that aligns with Seiko’s commitment to quality and convenience.",
         "seoDescription": "",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/sites/vanillasomethin/images/projects/seiko-hyper/hero.webp",
+          "alt": "Seiko Hypermarket, Commercial - Retail by Vanilla & Somethin'"
         },
-        "body": "",
+        "body": "## Intuitive Circulation Strategy\n\nA clear pathway system guides customers naturally through fresh produce, groceries, roastery, and specialty zones, reducing congestion and improving shopping ease.\n\n## Balanced Lighting + Visual Hierarchy\n\nNatural light, deep contrast studio lighting, and strategic shadows were used to create bold compositions.\n\n## Durable Materials for Heavy Use\n\nHigh-performance surfaces, anti-slip flooring, and robust fixtures ensure longevity and minimal maintenance, meeting the demands of a high-traffic hypermarket environment.",
         "tags": [],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/behind.webp",
+            "alt": "Seiko Hypermarket, photograph 1",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/gallery-01.webp",
+            "alt": "Seiko Hypermarket, photograph 2",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/gallery-02.webp",
+            "alt": "Seiko Hypermarket, photograph 3",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/gallery-03.webp",
+            "alt": "Seiko Hypermarket, photograph 4",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/gallery-04.webp",
+            "alt": "Seiko Hypermarket, photograph 5",
+            "kind": "photo",
+            "caption": ""
+          },
+          {
+            "src": "/sites/vanillasomethin/images/projects/seiko-hyper/gallery-05.webp",
+            "alt": "Seiko Hypermarket, photograph 6",
+            "kind": "photo",
+            "caption": ""
+          }
+        ],
         "importedFrom": "/project-showcase/seiko-hyper",
-        "layout": "Simple page"
+        "layout": "Showcase"
       }
     ],
     "pagesIntro": {

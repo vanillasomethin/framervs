@@ -35,7 +35,7 @@ export const CONTACT_PAGE = {
     /** Netlify form name; the hidden detection form in the page lists every field below. */
     name: "contact",
     /** Every field the guided form can send (Netlify drops fields its detection form lacks). */
-    fieldNames: ["intent", "location", "stage", "timeline", "budget", "message", "name"],
+    fieldNames: ["intent", "location", "stage", "timeline", "budget", "message", "name", "phone"],
     submit: "SEND ON WHATSAPP",
     sending: "OPENING WHATSAPP...",
     success: "WhatsApp should have opened with your message. Press send there and we will reply within a working day.",

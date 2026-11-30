@@ -63,6 +63,14 @@ export const QUESTIONS: Question[] = [
     optional: true,
   },
   { id: "name", title: "What should we call you?", kind: "text", placeholder: "Your name" },
+  {
+    id: "phone",
+    title: "Your phone or WhatsApp number",
+    hint: "Optional. So we can still reach you if the WhatsApp message doesn't go through.",
+    kind: "text",
+    placeholder: "e.g. +91 98450 12345",
+    optional: true,
+  },
   { id: "send", title: "Send this across to the studio", hint: "It opens WhatsApp with your answers filled in. Just press send.", kind: "whatsapp" },
 ];
 

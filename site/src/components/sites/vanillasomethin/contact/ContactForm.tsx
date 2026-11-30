@@ -57,6 +57,11 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const bot = useRef<HTMLInputElement>(null);
+  // When the form was opened: the enquiry endpoint ignores bot-speed submissions.
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
   const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   const questions = activeQuestions(answers);
@@ -91,6 +96,15 @@ export function ContactForm() {
       if (v) body.append(n, v);
     }
     void fetch("/", { method: "POST", keepalive: true, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() }).catch(() => {});
+    // The same answers become a lead in the studio CRM, so an enquiry is never lost
+    // when the visitor doesn't press send in WhatsApp.
+    const fields = Object.fromEntries(FORM.fieldNames.map((n) => [n, (a[n] || "").trim()]));
+    void fetch("/.netlify/functions/enquiry", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...fields, website: bot.current?.value || "", startedAt: openedAt.current, channel: "whatsapp" }),
+    }).catch(() => {});
     setStatus("success");
   }
 
@@ -202,9 +216,10 @@ export function ContactForm() {
           ) : (
             <input
               ref={field}
-              type="text"
+              type={q.id === "phone" ? "tel" : "text"}
+              inputMode={q.id === "phone" ? "tel" : undefined}
               aria-label={q.title}
-              autoComplete={q.id === "name" ? "name" : "off"}
+              autoComplete={q.id === "name" ? "name" : q.id === "phone" ? "tel" : "off"}
               placeholder={q.placeholder}
               value={answers[q.id] || ""}
               onChange={(e) => set(q.id, e.target.value.slice(0, 200))}

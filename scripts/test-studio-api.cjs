@@ -9,6 +9,7 @@ const cms = require("../netlify/functions/cms.js").handler;
 const studio = require("../netlify/functions/studio.js").handler;
 const onboard = require("../netlify/functions/onboard.js").handler;
 const searchConsole = require("../netlify/functions/search-console.js").handler;
+const enquiry = require("../netlify/functions/enquiry.js").handler;
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? pass++ : fail++; console.log(`${cond ? "PASS" : "FAIL"}  ${name}${cond ? "" : "  -> " + JSON.stringify(extra)}`); };
 const call = async (fn, body, token, method = "POST", qs) => { const r = await fn({ httpMethod: method, headers: token ? { authorization: "Bearer " + token } : {}, body: body ? JSON.stringify(body) : undefined, queryStringParameters: qs }); return { status: r.statusCode, body: JSON.parse(r.body) }; };
@@ -111,6 +112,8 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
   r = await call(studio, { action: "save", ops: [
     { c: "leads", op: "set", item: { id: "ld_one1", company: "Coastal Builders", stage: "new" } },
     { c: "docs", op: "set", item: { id: "dc_one1", kind: "invoice", number: "VS/26-27/0001", totalPaise: 118000 } },
+    { c: "proposals", op: "set", item: { id: "pr_one1", title: "Home interiors proposal", status: "draft", leadId: "ld_one1", levels: [{ name: "Standard", stageIds: ["brief", "concept"], feeRupees: 450000 }], stages: Array.from({ length: 6 }, (_, i) => ({ id: `s${i}`, name: `Stage ${i}`, weight: 15, deliverables: "Deliverable line\n".repeat(40) })), terms: "Term line\n".repeat(60) } },
+    { c: "outbox", op: "set", item: { id: "ob_lead_ld_one1", automation: "leadResponder", key: "lead:ld_one1", status: "pending", text: "Hi, thank you for getting in touch." } },
     { c: "expenses", op: "set", item: { id: "ex_one1", vendor: "Printer", amountPaise: 50000 } },
     { c: "leaves", op: "set", item: { id: "lv_one1", userId: "tm_a", type: "casual", start: "2027-02-01", end: "2027-02-01", days: 1, status: "pending" } },
     { c: "holidays", op: "set", item: { id: "hd_one1", date: "2027-01-26", name: "Republic Day", kind: "mandatory", year: 2027 } },
@@ -118,7 +121,7 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
   ] }, T);
   ok("new collections accept saves", r.status === 200, r);
   r = await call(studio, { action: "load" }, T);
-  ok("new collections load back", ["leads", "docs", "expenses", "leaves", "holidays", "incidents"].every((c) => r.body.collections[c].length === 1), Object.fromEntries(Object.entries(r.body.collections).map(([k, v]) => [k, v.length])));
+  ok("new collections load back", ["leads", "docs", "proposals", "outbox", "expenses", "leaves", "holidays", "incidents"].every((c) => r.body.collections[c].length === 1), Object.fromEntries(Object.entries(r.body.collections).map(([k, v]) => [k, v.length])));
   r = await call(studio, { action: "save", ops: [{ c: "payroll", op: "set", item: { id: "xx_one1" } }] }, T); ok("unknown collections are refused", r.status === 400, r);
 
   // Estimator ratings: public form in, admin-only out, never writable through the studio API
@@ -129,5 +132,26 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
   r = await call(studio, { action: "load" }, T);
   ok("ratings reach the admin", r.body.collections.reviews.length === 1 && r.body.collections.reviews[0].rating === 5 && r.body.collections.reviews[0].estimate.city === "Mangalore", r.body.collections.reviews);
   r = await call(studio, { action: "save", ops: [{ c: "reviews", op: "set", item: { id: "rv_fake1", rating: 5 } }] }, T); ok("ratings cannot be written through the studio API", r.status === 400, r);
+  // public website enquiries -> CRM leads
+  const enq = (body, ip = "203.0.113.7") => enquiry({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify(body) }).then((x) => ({ status: x.statusCode, body: JSON.parse(x.body) }));
+  const human = { name: "Priya Rao", phone: "+91 98450 11111", email: "", location: "Kasaragod, Kerala", intent: "Renovating or preserving a home", stage: "I have the land or property", timeline: "3 to 6 months", budget: "₹25 to 50 lakh", message: "Old house, want to add a floor.", channel: "form", startedAt: Date.now() - 20000 };
+  const leadsNow = async () => (await call(studio, { action: "load" }, T)).body.collections.leads;
+  const before = (await leadsNow()).length;
+  r = await enq(human); ok("enquiry is accepted", r.status === 200 && r.body.ok && r.body.ref && !r.body.duplicate, r);
+  let leads = await leadsNow(); const web = leads.find((l) => l.source === "Website enquiry");
+  ok("enquiry creates a CRM lead with qualification and a reply action due", leads.length === before + 1 && web && web.stage === "new" && web.webEnquiry && web.city === "Kasaragod, Kerala" && web.projectType === "Renovation" && web.projectStage === "Own a plot / property" && web.timeline === "3–6 months" && web.budgetRange === "₹25–50 lakh" && web.nextAction === "Reply within 1 hour" && web.activities[0].by === "Website" && web.createdAt, web);
+  r = await enq({ ...human, message: "Also a garden." }); leads = await leadsNow();
+  ok("repeat enquiry from the same phone joins the open lead", r.body.duplicate && leads.length === before + 1 && leads.find((l) => l.id === web.id).activities.length === 2, r);
+  r = await enq({ ...human, phone: "", email: "", name: "X" }); ok("a form enquiry without a phone or email is refused", r.status === 400, r);
+  r = await enq({ ...human, phone: "", email: "", name: "Arun", channel: "whatsapp" }, "192.0.2.10"); leads = await leadsNow();
+  const wa = leads.find((l) => l.contactName === "Arun");
+  ok("a WhatsApp-route enquiry without a number still becomes a lead to watch for", r.status === 200 && wa && wa.enquiryChannel === "whatsapp" && /Watch WhatsApp/.test(wa.nextAction), wa);
+  r = await enq({ ...human, phone: "123" }); ok("too-short phone is refused", r.status === 400, r);
+  r = await enq({ ...human, phone: "+91 90000 22222", website: "http://spam" }); leads = await leadsNow(); ok("honeypot submissions are dropped quietly", r.status === 200 && leads.length === before + 2, r);
+  r = await enq({ ...human, phone: "+91 90000 33333", startedAt: Date.now() }); leads = await leadsNow(); ok("instant (bot-speed) submissions are dropped quietly", r.status === 200 && leads.length === before + 2, r);
+  const burst = []; for (let i = 0; i < 6; i++) burst.push((await enq({ ...human, phone: `+91 91000 0000${i}` }, "198.51.100.9")).status);
+  ok("more than 5 enquiries an hour from one IP are rate limited", burst.slice(0, 5).every((s) => s === 200) && burst[5] === 429, burst);
+  r = await enq({ ...human, phone: "+91 92000 00000" }, "192.0.2.44"); ok("other visitors are unaffected by one IP's limit", r.status === 200, r);
+  r = await enquiry({ httpMethod: "GET", headers: {}, body: "" }); ok("enquiry endpoint only accepts POST", r.statusCode === 405, r.statusCode);
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

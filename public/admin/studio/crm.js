@@ -6,6 +6,7 @@ import { $, $$, uid, app, toast } from "../core.js";
 import { data, put, del, note, today, addDays, member, team, meName, meId, CLIENT_SOURCES, PROJECT_TYPES } from "./data.js";
 import { icon, esc, avatar, pill, fmtDate, timeAgo, optionsHTML, openDrawer, openMenu, emptyState, mount } from "./ui.js";
 import { inr } from "./finance.js";
+import { proposalFromLead } from "./proposals.js";
 
 export const LEAD_STAGES = [
   { id: "new", label: "New", tone: "mute" },
@@ -35,6 +36,21 @@ const stageOf = (id) => LEAD_STAGES.find((s) => s.id === id) || LEAD_STAGES[0];
 const isOpen = (l) => OPEN.includes(l.stage);
 const due = (l) => isOpen(l) && l.nextActionAt && l.nextActionAt <= today();
 const rupees = (v) => Math.round((Number(v) || 0) * 100);
+
+// Speed to lead: website enquiries arrive with a note by "Website"; the first
+// activity logged by the team counts as the first reply.
+const firstReplyAt = (l) => (l.activities || []).filter((a) => a.by !== "Website").map((a) => a.at).sort()[0] || "";
+const awaitingReply = (l) => l.webEnquiry && isOpen(l) && !firstReplyAt(l);
+const replyHours = (l) => { const r = firstReplyAt(l); return l.createdAt && r ? (new Date(r) - new Date(l.createdAt)) / 3600000 : null; };
+const fmtHours = (h) => (h == null ? "–" : h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h * 10) / 10} h` : `${Math.round(h / 24)} days`);
+
+// Proposal follow-up cadence: days after the proposal was sent.
+export const FOLLOW_UP_CADENCE = [2, 5, 10, 21];
+export const nextFollowUp = (sentAt, from = today()) => {
+  if (!sentAt) return null;
+  const day = FOLLOW_UP_CADENCE.find((d) => addDays(sentAt, d) > from);
+  return day ? { date: addDays(sentAt, day), label: `Follow up on proposal (day ${day})` } : { date: from, label: "Decide: mark lost or revisit later" };
+};
 
 const setStage = (lead, stage, extra = {}) => {
   if (lead.stage === stage) return;
@@ -81,7 +97,7 @@ export const openLead = (id, defaults = {}) => {
       { key: "projectType", label: "Looking for", type: "text", list: PROJECT_TYPES, half: true },
       { key: "projectStage", label: "Project stage", type: "select", options: ["Exploring ideas", "Own a plot / property", "Planning / design started", "Approvals", "Construction underway", "Renovation / interiors"], blank: "Not yet known", half: true },
       { key: "propertyStatus", label: "Property status", type: "select", options: ["Owned", "Under purchase / agreement", "Identified, not secured", "Still searching", "Not applicable"], blank: "Not yet known", half: true },
-      { key: "budgetRange", label: "Client-stated budget range", type: "select", options: ["Below ₹25 lakh", "₹25–50 lakh", "₹50 lakh–₹1 crore", "₹1–2 crore", "Above ₹2 crore", "Not decided", "Prefer not to say"], blank: "Not discussed", half: true },
+      { key: "budgetRange", label: "Client-stated budget range", type: "select", options: ["Below ₹25 lakh", "₹25–50 lakh", "₹50 lakh–₹1 crore", "Above ₹1 crore", "₹1–2 crore", "Above ₹2 crore", "Not decided", "Prefer not to say"], blank: "Not discussed", half: true },
       { key: "timeline", label: "Target timeline", type: "select", options: ["Within 3 months", "3–6 months", "6–12 months", "12+ months", "Flexible / exploring"], blank: "Not discussed", half: true },
       { key: "decisionMakers", label: "Decision makers / participants", type: "text", half: true, placeholder: "e.g. Couple, family, business partners" },
       { key: "clientConcerns", label: "Main questions or concerns", type: "textarea", rows: 2, placeholder: "What feels unclear or risky to the client?" },
@@ -116,7 +132,12 @@ export const openLead = (id, defaults = {}) => {
         activities = activities.slice(-40);
         $("[data-act-note]", root).value = "";
         const dueEl = $("[data-act-due]", root);
-        if (dueEl.value) { const na = $('[data-key="nextActionAt"]', root); if (na) na.value = dueEl.value; dueEl.value = ""; }
+        const na = $('[data-key="nextActionAt"]', root), nt = $('[data-key="nextAction"]', root);
+        if (dueEl.value) { if (na) na.value = dueEl.value; dueEl.value = ""; }
+        else if (existing?.proposalSentAt && ["pitched", "negotiating"].includes(($('[data-key="stage"]', root) || {}).value)) {
+          const next = nextFollowUp(existing.proposalSentAt);
+          if (next && na) { na.value = next.date; if (nt) nt.value = next.label; toast(`Next follow-up set: ${fmtDate(next.date)}.`); }
+        }
         draw();
       });
     },
@@ -142,6 +163,7 @@ const cardHTML = (l) => {
   const o = member(l.owner);
   return `<article class="card lead ${due(l) ? "due" : ""}" draggable="true" data-lead="${l.id}">
     <div class="lead-top"><b>${esc(l.company)}</b>${l.valuePaise ? `<span class="muted small">${inr(l.valuePaise)}</span>` : ""}</div>
+    ${awaitingReply(l) ? pill("Website · reply due", "warn") : l.webEnquiry ? pill("Website", "mute") : ""}
     ${l.contactName ? `<div class="muted small">${esc(l.contactName)}${l.city ? ` · ${esc(l.city)}` : ""}</div>` : ""}
     ${l.nextActionAt ? `<div class="small ${due(l) ? "late" : "muted"}">${icon("clock", 12)} ${fmtDate(l.nextActionAt)}${l.nextAction ? ` · ${esc(l.nextAction)}` : ""}</div>` : ""}
     <div class="lead-foot">${o ? avatar(o.name, 22) : ""}<button class="icon-btn" data-lead-menu="${l.id}" aria-label="More">${icon("more", 15)}</button></div></article>`;
@@ -179,6 +201,10 @@ export const renderCrm = (view) => {
   const heldLeads = data.leads.filter((l) => l.discoveryCallStatus === "held");
   const appointedAfterCall = heldLeads.filter((l) => l.stage === "won").length;
   const callToAppointment = heldLeads.length ? `${Math.round((appointedAfterCall / heldLeads.length) * 100)}%` : "–";
+  const since30 = addDays(today(), -30);
+  const replied = data.leads.filter((l) => l.webEnquiry && (l.createdAt || "").slice(0, 10) >= since30).map(replyHours).filter((h) => h != null).sort((a, b) => a - b);
+  const medianReply = replied.length ? replied[Math.floor((replied.length - 1) / 2)] : null;
+  const waiting = data.leads.filter(awaitingReply);
   const root = mount(view, `
     <div class="page-head"><div><h1>CRM</h1><p>Leads from first contact to won. Log every call and meeting, set the next action, and turn a won lead into a client.</p></div>
       <div class="head-actions"><button class="btn primary" data-new>${icon("plus", 16)} New lead</button></div></div>
@@ -189,6 +215,7 @@ export const renderCrm = (view) => {
       <div class="kpi"><span class="k">Won this year</span><b>${wonYear.length}</b><span class="small muted">${inr(wonYear.reduce((n, l) => n + (l.valuePaise || 0), 0))}</span></div>
       <div class="kpi"><span class="k">Discovery calls booked</span><b>${callsBooked}</b><span class="small muted">Complimentary · no fee</span></div>
       <div class="kpi"><span class="k">Discovery calls held</span><b>${callsHeld}</b><span class="small muted">Recorded in lead qualification</span></div>
+      <div class="kpi ${waiting.length ? "warn" : ""}"><span class="k">Website enquiries: first reply</span><b>${fmtHours(medianReply)}</b><span class="small muted">median, last 30 days · ${waiting.length} awaiting reply</span></div>
       <div class="kpi"><span class="k">Held call → appointment</span><b>${callToAppointment}</b><span class="small muted">${appointedAfterCall} of ${heldLeads.length} held calls</span></div>
     </div>
     <div class="toolbar"><div class="seg">${[["board", "Board"], ["today", "Follow-ups"], ["table", "All leads"], ["reviews", `Estimator reviews${data.reviews.length ? ` (${data.reviews.length})` : ""}`]].map(([id, l]) => `<button type="button" data-view="${id}" class="${ui.view === id ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -232,6 +259,7 @@ export const renderCrm = (view) => {
       return openMenu(m, [
         ...LEAD_STAGES.filter((s) => s.id !== lead.stage).map((s) => ({ label: `Move to ${s.label}`, onClick: () => { setStage(lead, s.id); app.render(); } })),
         "-",
+        { label: "Create proposal", onClick: () => proposalFromLead(lead) },
         { label: lead.clientId ? "Open client" : "Create client from lead", onClick: () => leadToClient(lead) },
       ]);
     }

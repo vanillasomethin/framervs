@@ -18,6 +18,9 @@ import { renderWebsite } from "./studio/website.js";
 import { renderOrders } from "./studio/orders.js";
 import { renderBilling } from "./studio/billing.js";
 import { renderCrm } from "./studio/crm.js";
+import { renderProposals } from "./studio/proposals.js";
+import { renderAutomations, runAutomations, outboxWaiting } from "./studio/automations.js";
+import { mountGbpKit } from "./studio/gbp.js";
 import { renderHr } from "./studio/hr.js";
 import { renderOps } from "./studio/ops.js";
 import { animateAdminView, initAdminMotion } from "./motion.js";
@@ -99,7 +102,7 @@ const TYPES = {
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },
       { key: "tags", type: "tags", label: "Project keywords", hint: "Relevant services and project terms, separated by commas." },
       { key: "cover", type: "image", label: "Main photo" },
-      { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome." },
+      { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome. Showcase design: a first paragraph before any heading is the Overview (where the page has one), \"## Heading\" starts a section, and a paragraph starting with **Bold words** gets a bold lead-in. The first gallery photo sits above the story; the rest form the gallery." },
       { key: "gallery", type: "gallery", label: "Project media", hint: "Upload multiple photos, renders, plans, technical drawings and PDF sheets. Choose a category for each item." },
     ],
   },
@@ -614,6 +617,8 @@ const render = ({ keepScroll = false } = {}) => {
   else if (section === "orders") renderOrders(view);
   else if (section === "billing") renderBilling(view);
   else if (section === "crm") renderCrm(view);
+  else if (section === "proposals") renderProposals(view);
+  else if (section === "automations") renderAutomations(view);
   else if (section === "people") renderHr(view);
   else if (section === "incidents") renderOps(view);
   else if (section === "settings") renderSettings(view);
@@ -637,6 +642,13 @@ const render = ({ keepScroll = false } = {}) => {
   }
   animateAdminView(view);
   updateSaveState();
+  // Draft whatever automations are due (idempotent), and show how many wait to be sent.
+  try {
+    runAutomations();
+    const badge = $("[data-outbox-count]");
+    const waiting = outboxWaiting();
+    if (badge) { badge.hidden = !waiting; badge.textContent = waiting; }
+  } catch (error) { console.error("automations", error); }
 };
 
 initAdminMotion();
@@ -1217,6 +1229,7 @@ const renderSEO = (view) => {
   view.innerHTML = `
     <div class="page-head"><div><h1>Search performance</h1><p>Google Search Console · Organic search visibility for the studio website.</p></div></div>
     <div id="seo-health"></div>
+    <div id="seo-gbp"></div>
     <div class="panel seo-connect">
       <div><h2>Google Search Console</h2><p class="muted" id="seo-status">Checking connection…</p></div>
       <button type="button" class="btn primary" id="seo-connect">Connect Google</button>
@@ -1301,6 +1314,7 @@ const renderSEO = (view) => {
     showError(error);
   });
   mountSeoHealth($("#seo-health", view));
+  mountGbpKit($("#seo-gbp", view));
   mountSeoOpportunities(view, () => ({ siteUrl: property.value, startDate: $("#seo-start", view).value, endDate: $("#seo-end", view).value }));
 };
 
