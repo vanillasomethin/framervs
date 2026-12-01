@@ -45,6 +45,13 @@ for (const slug of costGuideSlugs) {
   if (!html.includes('/icons/og-image.jpg')) errors.push(`${file}: branded social preview image missing`);
 }
 
+const constructionGuide = read("house-construction-cost-karnataka/index.html");
+for (const slug of ["30x40-house-construction-cost", "40x60-house-construction-cost", "interior-design-cost-karnataka", "2bhk-interior-design-cost", "3bhk-interior-design-cost", "modular-kitchen-cost-karnataka", "wardrobe-cost-karnataka"]) {
+  if (!constructionGuide.includes(`href="/${slug}/"`)) errors.push(`house-construction-cost-karnataka/index.html: related cost guide link missing for ${slug}`);
+}
+const costGuideBuilder = fs.readFileSync(path.resolve(process.cwd(), "scripts/seo/build-cost-guides.mjs"), "utf8");
+if (!costGuideBuilder.includes('href="/house-construction-cost-karnataka/"')) errors.push("Cost guide series: construction cost guide cross-link missing");
+
 const sitemapFiles = ["sitemap.xml", "sitemap-pages.xml", "sitemap-locations.xml", "sitemap-projects.xml", "sitemap-cms.xml"];
 for (const file of sitemapFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
