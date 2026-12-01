@@ -216,8 +216,8 @@ header.site{position:sticky;top:0;z-index:10;background:rgba(13,13,13,.92);backd
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .brand{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px;white-space:nowrap}
 .brand span{color:var(--accent)}
-.brand{display:inline-flex;align-items:center;gap:10px}.brand img{width:30px;height:30px;border-radius:50%}
-nav.site{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.brand{display:inline-flex;align-items:center;gap:10px;flex:none}.brand img{width:30px;height:30px;border-radius:50%}
+nav.site{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav.site::-webkit-scrollbar{display:none}
 nav.site a{font-family:"Fragment Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--muted);white-space:nowrap}
 nav.site a:hover,nav.site a[aria-current]{color:var(--fg)}
@@ -568,7 +568,7 @@ export const renderProject = (cms, project) => {
       ...(project.tags?.length ? { keywords: project.tags.join(", ") } : {}),
     },
     body: `<a class="back" href="/projects/">← All projects</a>
-${isShowcaseProject(project) ? `<p class="lede" style="border:1px solid currentColor;padding:12px 14px;border-radius:8px;font-size:15px">Content preview. This project is published with the case-study design at <a href="/project-showcase/${escapeHTML(project.slug)}/">/project-showcase/${escapeHTML(project.slug)}/</a>. On that page the first gallery photo sits above the story, "## " lines become the section headings and a paragraph starting with **Bold words** gets a bold lead-in.</p>` : ""}
+${isShowcaseProject(project) ? `<p class="lede" style="border:1px solid currentColor;padding:12px 14px;border-radius:8px;font-size:15px">Content preview. This project is published with the ${escapeHTML(({ Editorial: "Editorial", "Photo story": "Photo story" })[project.design] || "Case study")} design at <a href="/project-showcase/${escapeHTML(project.slug)}/">/project-showcase/${escapeHTML(project.slug)}/</a>, after the next publish. On that page "## " lines become the section headings (numbered chapters in the Editorial design) and a paragraph starting with **Bold words** gets a bold lead-in.</p>` : ""}
 <p class="eyebrow">[${escapeHTML(project.category || "Project")}]</p>
 <h1>${escapeHTML(project.title)}</h1>
 ${project.summary ? `<p class="lede">${escapeHTML(project.summary)}</p>` : ""}

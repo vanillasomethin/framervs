@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROJECTS, type GalleryImage, type Project, type RichNode } from "@/components/sites/vanillasomethin/data-projects";
+import type { ProjectDesign } from "@/components/sites/vanillasomethin/projects/designs";
 
 // The showcase lists the ten designed case studies (data-projects.ts) plus every
 // project added in the admin (Website > Projects) with "Page design: Showcase",
@@ -18,6 +19,8 @@ type CmsProject = {
   title?: string;
   status?: string;
   layout?: string;
+  /** "Showcase design" in the admin: Case study (default), Editorial or Photo story. */
+  design?: string;
   category?: string;
   location?: string;
   year?: string;
@@ -29,7 +32,10 @@ type CmsProject = {
   gallery?: CmsImage[];
 };
 
-export type ShowcaseProject = Project & { fromCms?: { seoDescription: string } };
+export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string } };
+
+const DESIGNS: Record<string, ProjectDesign> = { "Case study": "case-study", Editorial: "editorial", "Photo story": "photo-story" };
+const designOf = (p: CmsProject): ProjectDesign => DESIGNS[(p.design || "").trim()] || "case-study";
 
 const IMAGE = /\.(jpe?g|png|webp|avif|gif)(\?.*)?$/i;
 
@@ -100,6 +106,7 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     cover: p.cover?.src || d.cover,
     behindImage: first ? first.src : d.behindImage,
     gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
+    design: designOf(p),
   };
 };
 
@@ -122,6 +129,7 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     behind: storyNodes(p.body || ""),
     gallery: behind ? gallery : [],
     others: ["", ""],
+    design: designOf(p),
     fromCms: { seoDescription: p.seoDescription || p.summary || "" },
   };
 };
