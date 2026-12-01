@@ -34,6 +34,21 @@ export function SiteFooter() {
               </div>
             </div>
           ))}
+          <section className="flex flex-col gap-3 py-8" aria-labelledby="preferred-source-heading">
+            <h3 id="preferred-source-heading" className="vs-body uppercase text-vs-fg">Stay connected through Google</h3>
+            <p className="max-w-2xl font-inter text-sm leading-relaxed text-vs-muted">
+              Add Vanilla &amp; Somethin&apos; as a preferred source to make it easier to find our studio journal and design insights in Google Search.
+            </p>
+            <div google-add-preferred-source-btn />
+            <a
+              href="https://www.google.com/preferences/source?q=vanillasometh.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-fit font-mono text-[11px] uppercase tracking-[0.06em] text-vs-fg/70 underline decoration-vs-fg/30 underline-offset-4 transition-colors hover:text-vs-fg"
+            >
+              Open Google source preferences
+            </a>
+          </section>
           <div className="h-px w-full bg-vs-fg" />
         </div>
 

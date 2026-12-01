@@ -112,6 +112,27 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
         </div>
       </section>
 
+      {project.category.startsWith("Commercial") ? (
+        <section className="vs-frame px-5 pt-20" aria-labelledby="commercial-project-cta">
+          <div className="border-t border-vs-fg/30 pt-8">
+            <h2 id="commercial-project-cta" className="vs-h3 text-vs-fg">
+              Planning a commercial space?
+            </h2>
+            <p className="vs-body mt-4 max-w-2xl text-vs-fg/75">
+              Explore our approach to commercial architecture and interiors for retail, hospitality and workplace projects.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+              <a href="/commercial-design/" className="font-mono text-xs uppercase tracking-[0.06em] text-vs-fg underline decoration-vs-fg/30 underline-offset-4">
+                Explore commercial design
+              </a>
+              <a href="/contact/" className="font-mono text-xs uppercase tracking-[0.06em] text-vs-fg/75 underline decoration-vs-fg/30 underline-offset-4">
+                Discuss a project
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Other projects */}
       <section className="vs-frame pt-[112px] pb-[60px] min-[810px]:pt-[236px] min-[810px]:pb-[100px]">
         <Marquee text="Other project" />

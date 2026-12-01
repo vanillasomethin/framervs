@@ -112,12 +112,12 @@ export const SERVICES = {
   intro:
     "Each service is an extension of our design ethos: thoughtful, future-ready, and driven by the pursuit of timeless spatial quality.",
   items: [
-    { n: "01", title: "Architectural Design", tag: "Core", ticker: "Concept Development · Schematic Design · Design Development · Construction Documentation · Sustainable & Passive Design · 3D Visualization", image: `${IMG}/service-01.webp`, href: null },
-    { n: "02", title: "Interior Design", tag: "Bespoke", ticker: "Space Planning · Material & Finishes · Furniture & Joinery · Fit-out Drawings · Styling & Staging", image: `${IMG}/service-02.webp`, href: null },
+    { n: "01", title: "Architectural Design", tag: "Core", ticker: "Concept Development · Schematic Design · Design Development · Construction Documentation · Sustainable & Passive Design · 3D Visualization", image: `${IMG}/service-01.webp`, href: "/seo/" },
+    { n: "02", title: "Interior Design", tag: "Bespoke", ticker: "Space Planning · Material & Finishes · Furniture & Joinery · Fit-out Drawings · Styling & Staging", image: `${IMG}/service-02.webp`, href: "/seo/" },
     { n: "03", title: "Landscape Design", tag: "Core", ticker: "Master Planning · Hardscape Design · Planting Plans · Irrigation · Lighting · Maintenance Guidelines", image: `${IMG}/service-03.webp`, href: "/landscape-design/" },
     { n: "04", title: "Urban & Master Planning", tag: "Strategic", ticker: "Site Analysis · Feasibility Studies · Zoning & Regulations · Infrastructure Planning · Smart City Integration", image: `${IMG}/service-04.webp`, href: null },
     { n: "05", title: "BIM & Digital Design", tag: "Advanced", ticker: "BIM Modeling · Clash Detection · As-Built Models · Parametric Design · Digital Twin · Automation", image: `${IMG}/service-05-08.webp`, href: null },
-    { n: "06", title: "Visualization & Communication", tag: "Advanced", ticker: "3D Modeling · Rendering · VR Walkthroughs · Animations · Diagrams · Presentations", image: `${IMG}/service-06.webp`, href: null },
+    { n: "06", title: "Visualization & Communication", tag: "Advanced", ticker: "3D Modeling · Rendering · VR Walkthroughs · Animations · Diagrams · Presentations", image: `${IMG}/service-06.webp`, href: "/seo/" },
     { n: "07", title: "Furniture & Product Design", tag: "Bespoke", ticker: "Bespoke Furniture · Product Prototyping · Material Research · Ergonomic & Sustainable Design", image: `${IMG}/service-07.webp`, href: null },
     { n: "08", title: "Heritage & Conservation", tag: "Specialized", ticker: "Documentation · Measured Drawings · Adaptive Reuse · Restoration · Material Conservation", image: `${IMG}/service-05-08.webp`, href: null },
     { n: "09", title: "Design Research & Innovation", tag: "Experimental", ticker: "Material Innovation · Computational Design · Sustainability & Circular Design · Prototyping · Testing", image: `${IMG}/service-09.webp`, href: null },
