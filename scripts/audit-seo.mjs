@@ -99,6 +99,15 @@ if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) 
 if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");
 if (!projectDetailSource.includes('href="/contact/"')) errors.push("Commercial project pages missing project enquiry link");
 
+const commercialPage = read("commercial-design/index.html");
+for (const [label, href] of [
+  ["Flute-Case", "/project-showcase/flutecase/"],
+  ["Fair-Fly", "/project-showcase/fair-fly/"],
+  ["Coco Meltdown", "/project-showcase/coco-meltdown/"]
+]) {
+  if (!commercialPage.includes(`href="${href}"`)) errors.push(`commercial-design/index.html: missing case-study link to ${label}`);
+}
+
 const htmlFiles = required.filter((p) => p.endsWith(".html"));
 const canonicalMap = new Map();
 for (const file of htmlFiles) {
