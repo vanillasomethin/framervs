@@ -159,6 +159,15 @@ else {
   if (!/<title>[^<]+<\/title>/i.test(html) || !/project cost estimator/i.test(html)) errors.push("Estimator app: descriptive project-cost title missing");
   if (!/name="description" content="[^"]{40,}"/i.test(html)) errors.push("Estimator app: descriptive meta description missing");
   if (!/rel="canonical"/i.test(html)) errors.push("Estimator app: canonical missing");
+  const pageTitle = html.match(/<title>(.*?)<\/title>/i)?.[1]?.replace(/&amp;/g, "&");
+  const twitterTitle = html.match(/<meta\s+name="twitter:title"\s+content="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
+  const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1];
+  const twitterImage = html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i)?.[1];
+  if (pageTitle && twitterTitle !== pageTitle) errors.push("Estimator app: Twitter title must match page title");
+  if (!twitterImage || twitterImage !== ogImage || !twitterImage.startsWith("https://")) errors.push("Estimator app: Twitter image must match the absolute Open Graph image URL");
+  const ogDescription = html.match(/<meta\s+property="og:description"\s+content="([^"]+)"/i)?.[1];
+  const twitterDescription = html.match(/<meta\s+name="twitter:description"\s+content="([^"]+)"/i)?.[1];
+  if (ogDescription && twitterDescription !== ogDescription) errors.push("Estimator app: Twitter description must match Open Graph description");
 }
 
 const rootSitemap = fs.existsSync(path.join(root, "sitemap.xml")) ? read("sitemap.xml") : "";
