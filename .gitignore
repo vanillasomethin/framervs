@@ -20,6 +20,7 @@ public/blog/
 public/projects/
 public/sitemap-cms.xml
 public/updates/
+public/_redirects
 !erp/.env.example
 public/shop/
 public/sitemap-cms.xml

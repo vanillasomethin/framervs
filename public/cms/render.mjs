@@ -216,8 +216,8 @@ header.site{position:sticky;top:0;z-index:10;background:rgba(13,13,13,.92);backd
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .brand{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px;white-space:nowrap}
 .brand span{color:var(--accent)}
-.brand{display:inline-flex;align-items:center;gap:10px}.brand img{width:30px;height:30px;border-radius:50%}
-nav.site{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.brand{display:inline-flex;align-items:center;gap:10px;flex:none}.brand img{width:30px;height:30px;border-radius:50%}
+nav.site{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav.site::-webkit-scrollbar{display:none}
 nav.site a{font-family:"Fragment Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--muted);white-space:nowrap}
 nav.site a:hover,nav.site a[aria-current]{color:var(--fg)}

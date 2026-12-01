@@ -5,6 +5,7 @@
 // GitHub. Changes are held locally until "Publish", so several edits go out as
 // one commit / one deploy. Previews use the same renderer as the live pages.
 
+import { renderShowcasePreview } from "/cms/showcase-preview.mjs";
 import { escapeHTML, slugify, formatDate, renderBlogPost, renderProject, projectPath, renderUpdates, renderShopProduct, renderShopList, AFFILIATE } from "/cms/render.mjs";
 import { session, SESSION_KEY, app, $, $$, clone, uid, api, toast } from "./core.js";
 import { data as studio, loadAll, refresh, sync, onData, hasPendingChanges, meId, team, setMe, isoDate } from "./studio/data.js";
@@ -83,10 +84,12 @@ const TYPES = {
     indexPath: "/projects/",
     manualOrder: true,
     create: () => ({ id: uid(), title: "", slug: "", status: "draft", layout: "Showcase", design: "Case study", category: "", location: "", year: "", client: "", area: "", projectStatus: "Scope to confirm", summary: "", seoDescription: "", cover: { src: "", alt: "" }, body: "", tags: [], gallery: [] }),
-    preview: (c, item) => renderProject(c, item),
+    // Showcase projects preview in the website's own design; simple pages in the journal style they publish with.
+    preview: (c, item) => (item.layout === "Showcase" ? renderShowcasePreview(item) : renderProject(c, item)),
     fields: [
       { key: "title", type: "title", placeholder: "Project name" },
-      { key: "slug", type: "slug", base: "/projects/" },
+      { key: "slug", type: "slug", base: (item) => (item.layout === "Showcase" ? "/project-showcase/" : "/projects/") },
+      { key: "layout", type: "designpick", label: "Page design", hint: "How this project's page looks on the website. The three Showcase designs are listed on /project-showcase/ with the case studies and need a main photo." },
       { row: [
         { key: "category", type: "text", label: "Type", placeholder: "e.g. Residential", list: PROJECT_TYPES },
         { key: "location", type: "text", label: "Location", placeholder: "e.g. Mangalore" },
@@ -96,8 +99,6 @@ const TYPES = {
         { key: "area", type: "text", label: "Area", placeholder: "e.g. 3,200 sq ft" },
         { key: "projectStatus", type: "select", label: "Stage", options: ["Scope to confirm", "Completed", "Under construction", "In design", "Concept"] },
       ] },
-      { key: "layout", type: "select", label: "Page design", options: ["Showcase", "Simple page"], hint: "Showcase: built with the same template as the case studies under /project-showcase/ and listed there (needs a main photo; the first gallery photo goes above the story, the rest into the gallery). Simple page: a plain page under /projects/." },
-      { key: "design", type: "select", label: "Showcase design", options: ["Case study", "Editorial", "Photo story"], hint: "How a Showcase project's page looks. Case study: the same design as the ten case studies. Editorial: full-screen main photo with the title over it, a facts strip, and the story in numbered chapters (one per \"## Heading\"), each followed by a photo. Photo story: a short header, then all photos in one tall column beside the story, for projects told mainly through pictures. Not used for simple pages." },
       { key: "client", type: "text", label: "Client (optional)" },
       { key: "summary", type: "textarea", label: "One-line summary", hint: "Shown on the project card and under the title.", rows: 2 },
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },
@@ -705,6 +706,7 @@ const listRow = (type, item, { compact = false, index = 0, total = 0 } = {}) => 
     type === "products" ? `<span>${item.type === AFFILIATE ? "Affiliate" : "Sold by us"}${item.price ? ` · ₹${escapeHTML(String(item.price))}` : ""}</span>` : "",
     type === "shopLists" ? `<span>${(item.productIds || []).length} products</span>` : "",
     item.location ? `<span>${escapeHTML(item.location)}</span>` : "",
+    type === "projects" ? `<span class="design-badge">${escapeHTML(designLabelOf(item))}</span>` : "",
   ].join("");
   const live = JSON.parse(state.savedJSON).cms?.[type]?.find((i) => i.id === item.id && i.status === "published");
   return `<div class="row" data-open="#/${routeOf(type)}/${item.id}">
@@ -847,6 +849,21 @@ const renderList = (view, type) => {
 // Editor
 // ---------------------------------------------------------------------------
 
+// Page designs for website projects: one choice sets both "layout" (Showcase / Simple page)
+// and "design" (which Showcase template site/ builds the page with).
+const PAGE_DESIGNS = [
+  { id: "case-study", layout: "Showcase", design: "Case study", label: "Case study", text: "Same design as the ten case studies: title, wide photo, facts, the story, then a photo gallery.",
+    sketch: '<i class="s-title"></i><i class="s-img"></i><i class="s-cols"></i><i class="s-grid"></i>' },
+  { id: "editorial", layout: "Showcase", design: "Editorial", label: "Editorial", text: "Full-screen main photo with the name over it, a facts strip, and the story in numbered chapters, each with a photo.",
+    sketch: '<i class="s-hero"><em></em></i><i class="s-facts"></i><i class="s-chapter"></i><i class="s-img"></i>' },
+  { id: "photo-story", layout: "Showcase", design: "Photo story", label: "Photo story", text: "Short header, then every photo in one tall column beside the story. Best for render-led projects.",
+    sketch: '<i class="s-head"></i><span class="s-split"><i class="s-text"></i><i class="s-stack"></i></span>' },
+  { id: "simple", layout: "Simple page", design: "", label: "Simple page", text: "Older journal-style page under /projects/, not listed on Works. Only for a project with no photos yet: switch to a Showcase design once it has them.",
+    sketch: '<i class="s-title left"></i><i class="s-lines"></i><i class="s-lines short"></i>' },
+];
+const designChoiceOf = (item) => (item.layout !== "Showcase" ? "simple" : (PAGE_DESIGNS.find((d) => d.layout === "Showcase" && d.design === item.design) || PAGE_DESIGNS[0]).id);
+const designLabelOf = (item) => { const d = PAGE_DESIGNS.find((x) => x.id === designChoiceOf(item)); return d.id === "simple" ? "Simple page" : `Showcase · ${d.label}`; };
+
 const fieldHTML = (field, item) => {
   if (field.row) return `<div class="grid-${field.row.length}">${field.row.map((f) => fieldHTML(f, item)).join("")}</div>`;
   const value = getPath(item, field.key);
@@ -856,8 +873,14 @@ const fieldHTML = (field, item) => {
   switch (field.type) {
     case "title":
       return `<input id="${id}" class="title-input" type="text" data-field="${field.key}" placeholder="${escapeHTML(field.placeholder || "Title")}" value="${escapeHTML(value || "")}">`;
+    case "designpick": {
+      const current = designChoiceOf(item);
+      return `<div class="field">${label(field.label)}<div class="design-pick" role="radiogroup" aria-label="Page design">${PAGE_DESIGNS.map((d) => `<button type="button" role="radio" aria-checked="${d.id === current}" class="design-card${d.id === current ? " on" : ""}" data-design-pick="${d.id}">
+        <span class="design-sketch ${d.id}" aria-hidden="true">${d.sketch}</span>
+        <b>${escapeHTML(d.label)}</b><span class="design-text">${escapeHTML(d.text)}</span></button>`).join("")}</div></div>`;
+    }
     case "slug":
-      return `<label class="url-preview" for="${id}">Web address: <span>vanillasometh.in${field.base}</span><input id="${id}" type="text" data-field="slug" value="${escapeHTML(value || "")}" placeholder="auto from title"><span>/</span></label>`;
+      return `<label class="url-preview" for="${id}">Web address: <span data-url-base>vanillasometh.in${typeof field.base === "function" ? field.base(item) : field.base}</span><input id="${id}" type="text" data-field="slug" value="${escapeHTML(value || "")}" placeholder="auto from title"><span>/</span></label>`;
     case "text":
       return `<label class="field">${label(field.label)}<input id="${id}" type="text" data-field="${field.key}" value="${escapeHTML(value || "")}" placeholder="${escapeHTML(field.placeholder || "")}"${field.list ? ` list="${id}-list"` : ""}>${field.list ? `<datalist id="${id}-list">${field.list.map((o) => `<option value="${escapeHTML(o)}">`).join("")}</datalist>` : ""}</label>`;
     case "date":
@@ -1036,6 +1059,21 @@ const renderEditor = (view, type, id) => {
     });
   });
   slugInput?.addEventListener("blur", () => (slugInput.value = item.slug));
+
+  // Page design picker ---------------------------------------------------------
+  $$("[data-design-pick]", view).forEach((card) =>
+    card.addEventListener("click", () => {
+      const d = PAGE_DESIGNS.find((x) => x.id === card.dataset.designPick);
+      item.layout = d.layout;
+      if (d.design) item.design = d.design;
+      $$("[data-design-pick]", view).forEach((c) => { c.classList.toggle("on", c === card); c.setAttribute("aria-checked", String(c === card)); });
+      const base = $("[data-url-base]", view);
+      const slugField = config.fields.find((f) => f.type === "slug");
+      if (base && slugField && typeof slugField.base === "function") base.textContent = `vanillasometh.in${slugField.base(item)}`;
+      if (d.layout === "Showcase" && !item.cover?.src) toast("Showcase designs need a <strong>main photo</strong> before the page can be built.");
+      touch();
+    })
+  );
 
   // Markdown toolbar ---------------------------------------------------------
   $$(".md-toolbar", view).forEach((bar) => {
