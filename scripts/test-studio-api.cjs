@@ -124,6 +124,18 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
   ok("new collections load back", ["leads", "docs", "proposals", "outbox", "expenses", "leaves", "holidays", "incidents"].every((c) => r.body.collections[c].length === 1), Object.fromEntries(Object.entries(r.body.collections).map(([k, v]) => [k, v.length])));
   r = await call(studio, { action: "save", ops: [{ c: "payroll", op: "set", item: { id: "xx_one1" } }] }, T); ok("unknown collections are refused", r.status === 400, r);
 
+  // Complete copy for moving hosts: every record, in size-limited batches
+  r = await call(studio, { action: "full.keys" }); ok("full.keys needs auth", r.status === 401, r);
+  r = await call(studio, { action: "full.keys" }, T); ok("full.keys lists studio and pagespeed records", r.status === 200 && r.body.stores.studio.includes("c/leads") && Array.isArray(r.body.stores.pagespeed), r);
+  const fullKeys = r.body.stores.studio;
+  r = await call(studio, { action: "full.get", store: "studio", keys: fullKeys }, T); ok("full.get returns the records", r.status === 200 && r.body.read === fullKeys.length && r.body.items["c/leads"].items.length >= 1, r);
+  r = await call(studio, { action: "full.get", store: "secrets", keys: ["x"] }, T); ok("full.get refuses unknown stores", r.status === 400, r);
+  for (const bad of ["../escape", "/abs", ".hidden", "a/../b"]) { r = await call(studio, { action: "full.put", store: "studio", items: { [bad]: {} } }, T); ok(`full.put refuses key ${bad}`, r.status === 400, r); }
+  r = await call(studio, { action: "full.put", store: "studio", items: { "customer:0a1b2c3d4e5f60718293a4b5c6d7e8f9": { email: "a@b.in" } } }, T); ok("full.put accepts shop account keys (customer:<hash>)", r.status === 200, r);
+  r = await call(studio, { action: "full.get", store: "studio", keys: ["customer:0a1b2c3d4e5f60718293a4b5c6d7e8f9"] }, T); ok("full.get returns shop account keys", r.body.items?.["customer:0a1b2c3d4e5f60718293a4b5c6d7e8f9"]?.email === "a@b.in", r);
+  r = await call(studio, { action: "full.put", store: "studio", items: { "c/holidays": { rev: 9, items: [{ id: "hd_copy1", date: "2027-08-15", name: "Independence Day", kind: "mandatory", year: 2027 }] } } }, T); ok("full.put writes records as given", r.status === 200 && r.body.written === 1, r);
+  r = await call(studio, { action: "load" }, T); ok("restored record loads", r.body.collections.holidays.some((h) => h.id === "hd_copy1"), r.body.collections.holidays);
+
   // Estimator ratings: public form in, admin-only out, never writable through the studio API
   const review = require("../netlify/functions/estimator-review.js").handler;
   r = await call(review, { rating: 6 }); ok("estimator rating outside 1 to 5 is refused", r.status === 400, r);

@@ -30,11 +30,12 @@ const target = (rel) => {
   if (rel === "team/index.html") return "team.html";
   return rel;
 };
-// Next's own 404 page and favicon are not used: Netlify serves its 404, and the icons come from the SEO head.
-const skip = (rel) => rel === "404.html" || rel.startsWith("404/") || rel.startsWith("_not-found/") || rel === "favicon.ico";
+// 404.html (site/src/app/not-found.tsx) is installed: the host serves it with a 404 status
+// for any missing address. Its duplicates and Next's favicon are not (icons come from the SEO head).
+const skip = (rel) => rel.startsWith("404/") || rel.startsWith("_not-found/") || rel === "favicon.ico";
 
 const seoFor = (rel) => {
-  const page = rel === "index.html" ? "index" : rel.replace(/\/index\.html$/, "");
+  const page = rel === "index.html" ? "index" : rel.replace(/\/index\.html$/, "").replace(/\.html$/, "");
   const file = join(site, "seo", `${page}.html`);
   return existsSync(file) ? readFileSync(file, "utf8").trim() : null;
 };
