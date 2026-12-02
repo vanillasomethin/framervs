@@ -33,6 +33,47 @@ export function Services() {
           <ServiceRow key={item.n} item={item} />
         ))}
       </Reveal>
+      <div className="flex w-full flex-col gap-5 border-t border-vs-fg/30 pt-7">
+        <p className="vs-body text-vs-fg uppercase">Explore services and project planning</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          {[
+            ["Commercial architecture & interiors", "/commercial-design/"],
+            ["Home renovation & short-stay design", "/renovation-and-short-stay-design/"],
+            ["NRI home design", "/nri-home-design/"],
+            ["Building permits & licensing support", "/permits-and-licensing-support/"],
+            ["Landscape design", "/landscape-design/"],
+            ["Project management & coordination", "/project-management/"],
+            ["House construction cost in Karnataka", "/house-construction-cost-karnataka/"],
+            ["Interior design cost in Karnataka", "/interior-design-cost-karnataka/"],
+            ["Project cost estimator", "/estimator/"],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="font-mono text-xs uppercase tracking-[0.06em] text-vs-fg/75 underline decoration-vs-fg/30 underline-offset-4 transition-colors hover:text-vs-fg"
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-vs-fg/15 pt-5">
+          <span className="vs-body text-vs-fg/60">Project locations</span>
+          {[
+            ["Mangalore", "/locations/mangalore/"],
+            ["Kasaragod", "/locations/kasaragod/"],
+            ["Coastal Karnataka", "/locations/coastal-karnataka/"],
+            ["Kerala", "/locations/kerala/"],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="font-mono text-xs uppercase tracking-[0.06em] text-vs-fg/75 underline decoration-vs-fg/30 underline-offset-4 transition-colors hover:text-vs-fg"
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -52,7 +93,7 @@ function ServiceRow({ item }: { item: Service }) {
   );
   const cls = "group relative flex w-full flex-col overflow-hidden bg-vs-fg";
   return item.href ? (
-    <a href={item.href} target="_blank" rel="noopener" className={cls}>
+    <a href={item.href} className={cls}>
       {content}
     </a>
   ) : (

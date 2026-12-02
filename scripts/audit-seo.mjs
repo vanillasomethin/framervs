@@ -45,6 +45,13 @@ for (const slug of costGuideSlugs) {
   if (!html.includes('/icons/og-image.jpg')) errors.push(`${file}: branded social preview image missing`);
 }
 
+const constructionGuide = read("house-construction-cost-karnataka/index.html");
+for (const slug of ["30x40-house-construction-cost", "40x60-house-construction-cost", "interior-design-cost-karnataka", "2bhk-interior-design-cost", "3bhk-interior-design-cost", "modular-kitchen-cost-karnataka", "wardrobe-cost-karnataka"]) {
+  if (!constructionGuide.includes(`href="/${slug}/"`)) errors.push(`house-construction-cost-karnataka/index.html: related cost guide link missing for ${slug}`);
+}
+const costGuideBuilder = fs.readFileSync(path.resolve(process.cwd(), "scripts/seo/build-cost-guides.mjs"), "utf8");
+if (!costGuideBuilder.includes('href="/house-construction-cost-karnataka/"')) errors.push("Cost guide series: construction cost guide cross-link missing");
+
 const sitemapFiles = ["sitemap.xml", "sitemap-pages.xml", "sitemap-locations.xml", "sitemap-projects.xml", "sitemap-cms.xml"];
 for (const file of sitemapFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
@@ -61,6 +68,44 @@ for (const file of sitemapFiles) {
     try { new URL(url); } catch { errors.push(`${file}: invalid URL ${url}`); }
     try { if (new URL(url).hostname !== "www.vanillasometh.in") errors.push(`${file}: non-primary hostname in sitemap URL ${url}`); } catch { /* invalid URL already reported above */ }
   }
+}
+
+const homepageServices = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/sections/Services.tsx"), "utf8");
+const homepageServiceData = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/data.ts"), "utf8");
+for (const href of [
+  "/seo/", "/landscape-design/", "/commercial-design/",
+  "/renovation-and-short-stay-design/", "/nri-home-design/",
+  "/permits-and-licensing-support/", "/project-management/",
+  "/house-construction-cost-karnataka/", "/interior-design-cost-karnataka/",
+  "/estimator/", "/locations/mangalore/", "/locations/kasaragod/",
+  "/locations/coastal-karnataka/", "/locations/kerala/"
+]) {
+  if (!homepageServices.includes(href) && !homepageServiceData.includes('href: "' + href + '"')) {
+    errors.push("Homepage service directory missing contextual link to " + href);
+  }
+}
+if (/href=\{item\.href\}\s+target="_blank"/.test(homepageServices)) {
+  errors.push("Homepage internal service links should stay in the same tab");
+}
+
+const siteLayout = fs.readFileSync(path.resolve(process.cwd(), "site/src/app/layout.tsx"), "utf8");
+const siteFooter = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/SiteFooter.tsx"), "utf8");
+if (!siteLayout.includes("https://news.google.com/swg/js/v1/publisher.js")) errors.push("Google Preferred Sources publisher script missing from site layout");
+if (!siteFooter.includes("google-add-preferred-source-btn")) errors.push("Google Preferred Sources button missing from site footer");
+if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasometh.in")) errors.push("Google Preferred Sources fallback link missing from site footer");
+
+const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
+if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) errors.push("Commercial project pages missing conditional service CTA");
+if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");
+if (!projectDetailSource.includes('href="/contact/"')) errors.push("Commercial project pages missing project enquiry link");
+
+const commercialPage = read("commercial-design/index.html");
+for (const [label, href] of [
+  ["Flute-Case", "/project-showcase/flutecase/"],
+  ["Fair-Fly", "/project-showcase/fair-fly/"],
+  ["Coco Meltdown", "/project-showcase/coco-meltdown/"]
+]) {
+  if (!commercialPage.includes(`href="${href}"`)) errors.push(`commercial-design/index.html: missing case-study link to ${label}`);
 }
 
 const htmlFiles = required.filter((p) => p.endsWith(".html"));
@@ -123,6 +168,15 @@ else {
   if (!/<title>[^<]+<\/title>/i.test(html) || !/project cost estimator/i.test(html)) errors.push("Estimator app: descriptive project-cost title missing");
   if (!/name="description" content="[^"]{40,}"/i.test(html)) errors.push("Estimator app: descriptive meta description missing");
   if (!/rel="canonical"/i.test(html)) errors.push("Estimator app: canonical missing");
+  const pageTitle = html.match(/<title>(.*?)<\/title>/i)?.[1]?.replace(/&amp;/g, "&");
+  const twitterTitle = html.match(/<meta\s+name="twitter:title"\s+content="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
+  const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1];
+  const twitterImage = html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i)?.[1];
+  if (pageTitle && twitterTitle !== pageTitle) errors.push("Estimator app: Twitter title must match page title");
+  if (!twitterImage || twitterImage !== ogImage || !twitterImage.startsWith("https://")) errors.push("Estimator app: Twitter image must match the absolute Open Graph image URL");
+  const ogDescription = html.match(/<meta\s+property="og:description"\s+content="([^"]+)"/i)?.[1];
+  const twitterDescription = html.match(/<meta\s+name="twitter:description"\s+content="([^"]+)"/i)?.[1];
+  if (ogDescription && twitterDescription !== ogDescription) errors.push("Estimator app: Twitter description must match Open Graph description");
 }
 
 const rootSitemap = fs.existsSync(path.join(root, "sitemap.xml")) ? read("sitemap.xml") : "";
