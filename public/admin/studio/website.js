@@ -8,7 +8,7 @@ const LINKS = [
   ["Live website", "https://www.vanillasometh.in/", "globe"],
   ["Cost estimator", "/estimator/", "tasks"],
   ["Sitemap", "/sitemap.xml", "file"],
-  ["Hosting (Cloudflare)", "https://dash.cloudflare.com/?to=/:account/workers/services/view/vanillasometh-in", "external"],
+  ["Hosting (Cloudflare)", "https://dash.cloudflare.com/?to=/:account/workers/services/view/framervs", "external"],
   ["GitHub repository", "https://github.com/vanillasomethin/framervs", "external"],
   ["Google Analytics", "https://analytics.google.com/", "pulse"],
   ["Search Console", "https://search.google.com/search-console", "search"],

@@ -4,7 +4,7 @@
 # (scripts/build-all.mjs, the same build Netlify runs), then `npx wrangler deploy`,
 # which uploads public/ as static assets and cloudflare/worker.mjs as the Worker. Setup and data migration: docs/cloudflare-migration.md.
 
-name = "vanillasometh-in"
+name = "framervs"
 main = "cloudflare/worker.mjs"
 compatibility_date = "2026-11-01"
 # Node.js APIs (crypto, Buffer, process.env) for the shared Netlify-format functions.

@@ -18,13 +18,13 @@ The domain's DNS is already on Cloudflare (nameservers `laila`/`randall.ns.cloud
 ## 1. Create the Worker (about 10 minutes)
 
 1. Cloudflare dashboard, **Workers & Pages**, **Create**, **Import a repository**. Pick GitHub `vanillasomethin/framervs` (authorize the Cloudflare GitHub app if asked).
-2. **Project name: `vanillasometh-in`** (it must match `name` in `wrangler.toml`, or the build fails).
+2. **Project name: `framervs`** (it must match `name` in `wrangler.toml`, or the build fails).
 3. Production branch: `main`.
 4. These go into the Cloudflare dashboard's build settings, not a terminal on your computer:
    - **Build command:** `npm run build`
    - **Deploy command:** `npx wrangler deploy`
 5. **Build variables:** `NODE_VERSION` = `22`.
-6. Save and deploy. The first build gives an address like `https://vanillasometh-in.<your-subdomain>.workers.dev`.
+6. Save and deploy. The first build gives an address like `https://framervs.<your-subdomain>.workers.dev`.
 
 ## 2. Copy the settings (about 10 minutes)
 
@@ -50,7 +50,7 @@ Redeploy after adding them (**Deployments**, latest, **Retry**, or push any comm
 The studio data (CRM, clients, projects, proposals, outbox, HR, photos, shop orders and accounts, PageSpeed history) lives in Netlify Blobs. Netlify deploy previews still run and read the same data, so the copy is made from a preview of this change:
 
 1. Old host: open the Netlify **deploy preview** admin of the pull request that added this guide (`https://deploy-preview-<number>--visionary-semolina-5f3109.netlify.app/admin/#/settings`), log in, **Moving hosts**, **Download complete copy**. Keep the file private.
-2. New host: open `https://vanillasometh-in.<subdomain>.workers.dev/admin/#/settings`, log in, **Moving hosts**, **Restore complete copy…**, pick the file, confirm.
+2. New host: open `https://framervs.<subdomain>.workers.dev/admin/#/settings`, log in, **Moving hosts**, **Restore complete copy…**, pick the file, confirm.
 3. Check the CRM, a project with photos, and Billing look right.
 4. From now on, edit only on the new admin.
 
