@@ -20,11 +20,9 @@ The domain's DNS is already on Cloudflare (nameservers `laila`/`randall.ns.cloud
 1. Cloudflare dashboard, **Workers & Pages**, **Create**, **Import a repository**. Pick GitHub `vanillasomethin/framervs` (authorize the Cloudflare GitHub app if asked).
 2. **Project name: `vanillasometh-in`** (it must match `name` in `wrangler.toml`, or the build fails).
 3. Production branch: `main`.
-4. **Build command:**
-   ```
-   node scripts/build-site.mjs && node scripts/build-cms.mjs && node scripts/seo/build-cost-guides.mjs && cd vs-calculator && npm ci && npm run build && rm -rf ../public/estimator && cp -r dist ../public/estimator
-   ```
-   **Deploy command:** `npx wrangler deploy`
+4. These go into the Cloudflare dashboard's build settings, not a terminal on your computer:
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
 5. **Build variables:** `NODE_VERSION` = `22`.
 6. Save and deploy. The first build gives an address like `https://vanillasometh-in.<your-subdomain>.workers.dev`.
 
@@ -73,4 +71,4 @@ The studio data (CRM, clients, projects, proposals, outbox, HR, photos, shop ord
 ```
 npx wrangler dev
 ```
-runs the Worker, the static site and a local R2 bucket (put local secrets in `.dev.vars`, which is git-ignored). Build `public/` first with the build command above. `node scripts/test-studio-api.cjs` tests the functions without any host.
+runs the Worker, the static site and a local R2 bucket (put local secrets in `.dev.vars`, which is git-ignored). Build `public/` first with `npm run build` (works on Windows, macOS and Linux). `node scripts/test-studio-api.cjs` tests the functions without any host.

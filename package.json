@@ -1,8 +1,11 @@
 {
   "name": "vanilla-somethin-site",
   "private": true,
-  "description": "Root dependencies required by Netlify Functions.",
+  "description": "Vanilla & Somethin' website. `npm run build` builds everything into public/ (see scripts/build-all.mjs).",
   "dependencies": {
     "@netlify/blobs": "10.7.4"
+  },
+  "scripts": {
+    "build": "node scripts/build-all.mjs"
   }
 }

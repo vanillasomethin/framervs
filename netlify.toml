@@ -6,7 +6,8 @@
 #  - vs-calculator/ the /estimator app (React/Vite)
 [build]
   publish = "public"
-  command = "node scripts/build-site.mjs && node scripts/build-cms.mjs && node scripts/seo/build-cost-guides.mjs && cd vs-calculator && npm ci && npm run build && rm -rf ../public/estimator && cp -r dist ../public/estimator"
+  # Same build as Cloudflare and local machines: scripts/build-all.mjs
+  command = "node scripts/build-all.mjs"
   # Skip the build (and the deploy credits it costs) when nothing since the last
   # deployed commit can change the website: only docs, Markdown notes, GitHub
   # workflows or the Lighthouse CI config. Netlify skips when this exits 0.
