@@ -1,0 +1,33 @@
+# Cloudflare Workers deployment of www.vanillasometh.in.
+#
+# Workers Builds (connected to this GitHub repository) runs `npm run build`
+# (scripts/build-all.mjs, the same build Netlify runs), then `npx wrangler deploy`,
+# which uploads public/ as static assets and cloudflare/worker.mjs as the Worker. Setup and data migration: docs/cloudflare-migration.md.
+
+name = "framervs"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2026-11-01"
+# Node.js APIs (crypto, Buffer, process.env) for the shared Netlify-format functions.
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Missing pages get public/404.html with a 404 status (never the homepage).
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+# Only these paths run the Worker; every other request is a free static file.
+run_worker_first = ["/.netlify/functions/*", "/team", "/team/", "/team.html", "/estimator/*", "!/estimator/assets/*"]
+
+# Private studio data (CRM, projects, proposals, outbox, HR, reviews, PageSpeed history).
+[[r2_buckets]]
+binding = "STUDIO_BUCKET"
+bucket_name = "vanillasometh-studio"
+
+# Daily PageSpeed Insights check, 05:00 UTC.
+[triggers]
+crons = ["0 5 * * *"]
+
+[observability]
+enabled = true

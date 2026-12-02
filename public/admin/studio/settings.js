@@ -46,6 +46,11 @@ export const renderStudioSettings = (container) => {
         <h2>Data</h2><p class="muted">Studio data is stored privately, not in the website's code. Download a backup now and then. Site photos aren't included in backups.</p>
         <div class="panel-actions"><button class="btn" data-export>${icon("download", 15)} Download backup</button><button class="btn" data-import>${icon("upload", 15)} Restore from backup…</button>
         ${hasDemoData() ? `<button class="btn ghost danger" data-clear-demo>Remove sample data</button>` : `<button class="btn ghost" data-seed>${icon("sparkle", 15)} Load sample data</button>`}</div>
+      </div>
+      <div class="panel">
+        <h2>Moving hosts</h2><p class="muted">A complete copy of every private record, photos and shop accounts included, for moving the site to a new host. Download it on the old site, then restore it on the new one. Keep the file private: it contains client details.</p>
+        <div class="panel-actions"><button class="btn" data-full-export>${icon("download", 15)} Download complete copy</button><button class="btn" data-full-import>${icon("upload", 15)} Restore complete copy…</button></div>
+        <p class="small muted" data-full-progress></p>
       </div>`;
   };
   draw();
@@ -91,6 +96,81 @@ export const renderStudioSettings = (container) => {
     } else if (t.closest("[data-clear-demo]")) {
       clearDemo();
       app.render();
+    } else if (t.closest("[data-full-export]")) {
+      const progress = $("[data-full-progress]", section);
+      try {
+        const { stores } = await studioApi({ action: "full.keys" });
+        const copy = { kind: "vs-full-copy", version: 1, exportedAt: new Date().toISOString(), stores: {} };
+        const total = Object.values(stores).reduce((n, keys) => n + keys.length, 0);
+        let done = 0;
+        for (const [name, keys] of Object.entries(stores)) {
+          copy.stores[name] = {};
+          let rest = keys;
+          while (rest.length) {
+            const { items, read } = await studioApi({ action: "full.get", store: name, keys: rest.slice(0, 200) });
+            Object.assign(copy.stores[name], items);
+            rest = rest.slice(read || 1);
+            done += read || 1;
+            progress.textContent = `Copying ${done} of ${total} records…`;
+          }
+        }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `vs-complete-copy-${isoDate()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        progress.textContent = `Downloaded ${total} records.`;
+      } catch (error) {
+        progress.textContent = "";
+        toast(esc(error.message), { error: true });
+      }
+    } else if (t.closest("[data-full-import]")) {
+      const progress = $("[data-full-progress]", section);
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "application/json,.json";
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        try {
+          const copy = JSON.parse(await file.text());
+          if (copy.kind !== "vs-full-copy" || copy.version !== 1 || !copy.stores) throw new Error("That file isn't a complete copy. Use “Download complete copy” on the old site.");
+          const total = Object.values(copy.stores).reduce((n, items) => n + Object.keys(items).length, 0);
+          if (!(await confirmBox({ title: `Restore ${total} records?`, message: "Every record in the file replaces the same record here. Records that exist only here are kept.", confirmLabel: "Restore", danger: true }))) return;
+          await waitForSave();
+          discardQueue();
+          let done = 0;
+          for (const [name, items] of Object.entries(copy.stores)) {
+            // Batches of records up to about 3 MB, so each request stays within the host's limits.
+            let batch = {};
+            let size = 0;
+            const flush = async () => {
+              if (!Object.keys(batch).length) return;
+              await studioApi({ action: "full.put", store: name, items: batch });
+              done += Object.keys(batch).length;
+              progress.textContent = `Restored ${done} of ${total} records…`;
+              batch = {};
+              size = 0;
+            };
+            for (const [k, v] of Object.entries(items)) {
+              const length = JSON.stringify(v).length;
+              if (Object.keys(batch).length && (size + length > 3_000_000 || Object.keys(batch).length >= 150)) await flush();
+              batch[k] = v;
+              size += length;
+            }
+            await flush();
+          }
+          await loadAll();
+          progress.textContent = `Restored ${done} records.`;
+          toast("Complete copy restored.");
+          app.render();
+        } catch (error) {
+          progress.textContent = "";
+          toast(esc(error.message || "That file couldn't be read."), { error: true });
+        }
+      };
+      input.click();
     } else if (t.closest("[data-export]")) {
       try {
         const backup = await studioApi({ action: "export" });

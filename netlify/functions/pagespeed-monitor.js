@@ -2,7 +2,8 @@
 // PAGESPEED_API_KEY stays server-side and is never included in saved reports.
 // Optional PAGESPEED_URLS: comma-separated HTTPS URLs on vanillasometh.in.
 
-const { connectLambda, getStore } = require("@netlify/blobs");
+const crypto = require("crypto");
+const { getStore, onCloudflare } = require("./lib/blobs");
 const DEFAULT_URLS = ["https://www.vanillasometh.in/"];
 const DEVICES = ["mobile", "desktop"];
 const HISTORY_LIMIT = 90;
@@ -82,7 +83,19 @@ async function runPage(url, strategy, apiKey) {
   };
 }
 
+// Runs on a schedule: Netlify's scheduled functions, or the Cloudflare Worker's Cron
+// Trigger (cloudflare/worker.mjs passes scheduled: true). On Cloudflare the function
+// URL is public, so a manual run over HTTP needs the CRON_SECRET header; otherwise
+// anyone could spend the PageSpeed API quota.
+const fromScheduler = (event) => {
+  if (event.scheduled === true || !onCloudflare()) return true;
+  const secret = process.env.CRON_SECRET || "";
+  const given = String((event.headers || {})["x-cron-secret"] || "");
+  return Boolean(secret) && given.length === secret.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret));
+};
+
 exports.handler = async (event) => {
+  if (!fromScheduler(event)) return { statusCode: 403, body: "Forbidden" };
   const apiKey = process.env.PAGESPEED_API_KEY;
   if (!apiKey) {
     console.error("PageSpeed monitor: PAGESPEED_API_KEY is not configured.");
@@ -90,8 +103,7 @@ exports.handler = async (event) => {
   }
   try {
     const urls = configuredUrls();
-    connectLambda(event);
-    const store = getStore({ name: "pagespeed" });
+    const store = getStore("pagespeed", event);
     const checks = await Promise.all(urls.flatMap((url) => DEVICES.map(async (device) => {
       try {
         return await runPage(url, device, apiKey);

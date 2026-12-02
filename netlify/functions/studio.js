@@ -11,6 +11,7 @@
 const crypto = require("crypto");
 const { json, isAuthorized, parseBody } = require("./lib/auth");
 const { getStudioStore, readDoc, mutate } = require("./lib/store");
+const { getStore } = require("./lib/blobs");
 
 // briefs are written only by the public onboarding form (onboard.js),
 // reviews only by the estimator rating form (estimator-review.js)
@@ -244,12 +245,16 @@ const health = async (event) => {
   return json(200, { base, checkedAt: new Date().toISOString(), results });
 };
 
+// DEPLOY_HOOK: a Cloudflare Workers Builds deploy hook, or the older Netlify build hook
+// (NETLIFY_BUILD_HOOK still works).
+const HOOK = /^https:\/\/(api\.netlify\.com\/build_hooks\/[\w-]+|api\.cloudflare\.com\/client\/v4\/[\w/-]*deploy_hooks\/[\w-]+)/;
+const deployHook = () => process.env.DEPLOY_HOOK || process.env.NETLIFY_BUILD_HOOK || "";
 const rebuild = async () => {
-  const hook = process.env.NETLIFY_BUILD_HOOK;
-  if (!hook) return json(400, { error: "Add a build hook first: Netlify → Site configuration → Build & deploy → Build hooks, then set NETLIFY_BUILD_HOOK to its URL.", setup: true });
-  if (!/^https:\/\/api\.netlify\.com\/build_hooks\/[\w-]+/.test(hook)) return json(500, { error: "NETLIFY_BUILD_HOOK doesn't look like a Netlify build hook URL." });
+  const hook = deployHook();
+  if (!hook) return json(400, { error: "Add a deploy hook first (Cloudflare: Workers & Pages, the site, Settings, Builds, Deploy hooks), then set DEPLOY_HOOK to its URL.", setup: true });
+  if (!HOOK.test(hook)) return json(500, { error: "DEPLOY_HOOK doesn't look like a Cloudflare deploy hook or Netlify build hook URL." });
   const response = await fetch(hook, { method: "POST" });
-  if (!response.ok) return json(502, { error: `Netlify refused the rebuild (${response.status}).` });
+  if (!response.ok) return json(502, { error: `The host refused the rebuild (${response.status}).` });
   return json(200, { ok: true });
 };
 
@@ -260,6 +265,54 @@ const nextNumber = async (store, body) => {
   if (!/^[A-Z0-9][A-Z0-9/-]{1,24}$/.test(series)) throw badRequest("Invalid number series.");
   const doc = await mutate(store, "counters", (current) => ({ rev: (current?.rev || 0) + 1, counts: { ...(current?.counts || {}), [series]: ((current?.counts || {})[series] || 0) + 1 } }));
   return json(200, { n: doc.counts[series] });
+};
+
+// ---------------------------------------------------------------------------
+// Full copy, for moving hosts (Netlify Blobs -> Cloudflare R2). Every record in the
+// private stores, as stored: collections, settings, counters, photos, onboarding
+// links, shop orders and accounts, PageSpeed history. Read and written in batches
+// that stay under both hosts' request size limits (the admin drives the loop).
+
+const FULL_STORES = ["studio", "pagespeed"];
+const FULL_BATCH_CHARS = 3_500_000;
+// Real keys: "c/leads", "photo/ph_x", "tokens", "customer:<hash>". No "..", no leading "/" or ".".
+const FULL_KEY = /^(?!.*\.\.)[A-Za-z0-9][\w:./@+-]{0,199}$/;
+const fullStore = (name, event) => {
+  if (!FULL_STORES.includes(name)) throw badRequest("Unknown store.");
+  return getStore(name, event);
+};
+
+const fullKeys = async (event) => {
+  const stores = {};
+  for (const name of FULL_STORES) stores[name] = (await fullStore(name, event).list()).blobs.map((b) => b.key).sort();
+  return json(200, { stores });
+};
+
+const fullGet = async (event, body) => {
+  const store = fullStore(body.store, event);
+  const keys = Array.isArray(body.keys) ? body.keys.filter((k) => typeof k === "string" && FULL_KEY.test(k)).slice(0, 200) : [];
+  const items = {};
+  let size = 0;
+  let read = 0;
+  for (const k of keys) {
+    const value = await store.get(k, { type: "json" });
+    const text = JSON.stringify(value);
+    if (read > 0 && size + text.length > FULL_BATCH_CHARS) break; // the rest comes in the next call
+    items[k] = value;
+    size += text.length;
+    read += 1;
+  }
+  return json(200, { items, read });
+};
+
+const fullPut = async (event, body) => {
+  const store = fullStore(body.store, event);
+  const items = body.items && typeof body.items === "object" && !Array.isArray(body.items) ? body.items : null;
+  if (!items) throw badRequest("Nothing to restore.");
+  const entries = Object.entries(items);
+  if (entries.length > 200 || entries.some(([k, v]) => !FULL_KEY.test(k) || v === undefined)) throw badRequest("Invalid records.");
+  for (const [k, v] of entries) await store.setJSON(k, v);
+  return json(200, { ok: true, written: entries.length });
 };
 
 // ---------------------------------------------------------------------------
@@ -312,7 +365,7 @@ const importAll = async (store, { data }) => {
 
 exports.handler = async (event) => {
   if (event.httpMethod === "GET") {
-    return json(200, { ok: true, authenticated: isAuthorized(event), configured: Boolean(process.env.ADMIN_PASSWORD), rebuildHook: Boolean(process.env.NETLIFY_BUILD_HOOK) });
+    return json(200, { ok: true, authenticated: isAuthorized(event), configured: Boolean(process.env.ADMIN_PASSWORD), rebuildHook: Boolean(deployHook()) });
   }
   if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed" });
   if (!process.env.ADMIN_PASSWORD) return json(503, { error: "The admin isn't set up yet. Add ADMIN_PASSWORD in Netlify environment variables." });
@@ -348,6 +401,12 @@ exports.handler = async (event) => {
         return await exportAll(store);
       case "import":
         return await importAll(store, body);
+      case "full.keys":
+        return await fullKeys(event);
+      case "full.get":
+        return await fullGet(event, body);
+      case "full.put":
+        return await fullPut(event, body);
       default:
         return json(400, { error: "Unknown action." });
     }
