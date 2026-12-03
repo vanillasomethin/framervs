@@ -180,9 +180,10 @@
           "Riyadh"
         ],
         "gallery": [],
-        "updatedAt": "2026-11-27T10:03:39.398Z",
-        "layout": "Simple page",
-        "noindex": true
+        "updatedAt": "2026-12-03T07:15:13.335Z",
+        "layout": "Showcase",
+        "noindex": true,
+        "design": "Photo story"
       },
       {
         "id": "aestra-clinic-riyadh",
