@@ -53,7 +53,7 @@ export const seedDemo = () => {
 
   // Tasks
   const task = (projectId, title, status, priority, assignee, due, extra = {}) =>
-    add("tasks", { id: uid("tk_"), projectId, title, status, priority, assignee, due: due === null ? "" : d(due), labels: [], checklist: [], order: Date.now() + Math.random() * 1000, doneAt: status === "done" ? at(-1) : null, ...extra });
+    add("tasks", { id: uid("tk_"), projectId, title, status, priority, assignee, due: due === null ? "" : d(due), start: due === null ? "" : d(due - ({ urgent: 4, high: 12, med: 8, low: 5 }[priority] || 7)), labels: [], checklist: [], order: Date.now() + Math.random() * 1000, doneAt: status === "done" ? at(-1) : null, ...extra });
   task(pj.laterite, "Confirm lintel level with contractor", "doing", "high", tm.imran, -2, { checklist: [{ id: uid("ck_"), text: "Check drawings", done: true }, { id: uid("ck_"), text: "Site measurement", done: false }] });
   task(pj.laterite, "Approve laterite sample batch", "todo", "urgent", tm.hisham, 0);
   task(pj.laterite, "Courtyard planting plan", "doing", "med", tm.zeba, 5);

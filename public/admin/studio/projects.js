@@ -13,6 +13,7 @@ import {
 } from "./ui.js";
 import { mountTasks, openTask } from "./tasks.js";
 import { mountSite } from "./sites.js";
+import { renderProgramme } from "./programme.js";
 import { studioApi } from "../core.js";
 
 const stageLabel = (id) => (PROJECT_STAGES.find((s) => s.id === id) || {}).label || id;
@@ -256,6 +257,7 @@ export const renderProjects = (view) => {
 
 const TABS = [
   ["overview", "Overview", "dashboard"],
+  ["programme", "Programme", "calendar"],
   ["tasks", "Tasks", "tasks"],
   ["site", "Site", "site"],
   ["files", "Files & links", "link"],
@@ -360,6 +362,7 @@ export const renderProjectDetail = (view, id, tab = "overview") => {
 
   const body = $(".tab-body", root);
   if (tab === "tasks") mountTasks(body, { projectId: p.id });
+  else if (tab === "programme") renderProgramme(body, p);
   else if (tab === "site") mountSite(body, p.id);
   else if (tab === "files") body.innerHTML = filesHTML(p);
   else if (tab === "activity") body.innerHTML = `<section class="panel"><h2 class="panel-title">Activity</h2>${activityList(data.activity.filter((a) => a.ref && a.ref.projectId === p.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60))}</section>`;
