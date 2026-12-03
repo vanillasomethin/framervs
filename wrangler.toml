@@ -10,6 +10,9 @@ compatibility_date = "2026-11-01"
 # Node.js APIs (crypto, Buffer, process.env) for the shared Netlify-format functions.
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+# Keep the settings added in the dashboard (Settings, Variables and secrets) on every
+# deploy. Without this, `wrangler deploy` removes plain-text variables it doesn't know.
+keep_vars = true
 
 [assets]
 directory = "./public"
