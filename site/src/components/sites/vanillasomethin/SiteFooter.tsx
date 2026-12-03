@@ -11,22 +11,20 @@ export function SiteFooter() {
   return (
     <div className="vs-frame sticky bottom-0 z-[1]">
       <footer className="bg-vs-bg pt-[100px] pb-5">
-        <div className="flex flex-col gap-5 px-5">
+        <div className="flex flex-col gap-7 px-5 min-[810px]:gap-5">
           {FOOTER.rows.map((row) => (
             <div
               key={row.label}
-              className="flex flex-col gap-2 min-[810px]:min-h-[52px] min-[810px]:flex-row min-[810px]:items-center"
+              className="grid grid-cols-1 gap-2 border-b border-vs-fg/20 pb-5 min-[810px]:grid-cols-[minmax(210px,0.8fr)_2fr] min-[810px]:items-start min-[810px]:gap-8"
             >
-              <h3 className="vs-h3 flex-1 text-[32px] leading-[1.3] text-vs-fg min-[810px]:text-[40px]">{row.label}</h3>
-              <div className="flex flex-wrap items-center">
+              <h3 className="font-mono text-[11px] leading-[1.5] tracking-[0.12em] text-vs-muted">{row.label}</h3>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
                 {row.links.map((link, i) => (
                   <Fragment key={link.label}>
                     {i > 0 && row.separator ? (
-                      <span className="pr-1 font-inter text-[16px] leading-[1.5] font-normal uppercase text-vs-muted">
-                        {row.separator}
-                      </span>
+                      <span aria-hidden="true" className="font-inter text-sm text-vs-muted">{row.separator}</span>
                     ) : null}
-                    <RollLink href={link.href} external={link.href.startsWith("http")} className={i > 0 && !row.separator ? "pl-1" : undefined}>
+                    <RollLink href={link.href} external={link.href.startsWith("http")} className="text-sm leading-relaxed min-[810px]:text-base">
                       {link.label}
                     </RollLink>
                   </Fragment>
