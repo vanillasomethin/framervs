@@ -8,6 +8,41 @@ import { data, team, saveSettings, DEFAULT_CHECKLIST, ONBOARDING, loadAll, meId,
 import { icon, esc, optionsHTML, confirmBox } from "./ui.js";
 import { seedDemo, clearDemo, hasDemoData } from "./demo.js";
 
+// Restores a "complete copy" (Settings, Moving hosts) record by record. Shared by both
+// restore buttons, so picking the copy under "Restore from backup" works too.
+const isCompleteCopy = (file) => file && file.kind === "vs-full-copy" && file.version === 1 && file.stores && typeof file.stores === "object";
+const restoreCompleteCopy = async (copy, progress) => {
+  const total = Object.values(copy.stores).reduce((n, items) => n + Object.keys(items).length, 0);
+  if (!(await confirmBox({ title: `Restore ${total} records?`, message: "Every record in the file replaces the same record here. Records that exist only here are kept.", confirmLabel: "Restore", danger: true }))) return;
+  await waitForSave();
+  discardQueue();
+  let done = 0;
+  for (const [name, items] of Object.entries(copy.stores)) {
+    // Batches of records up to about 3 MB, so each request stays within the host's limits.
+    let batch = {};
+    let size = 0;
+    const flush = async () => {
+      if (!Object.keys(batch).length) return;
+      await studioApi({ action: "full.put", store: name, items: batch });
+      done += Object.keys(batch).length;
+      if (progress) progress.textContent = `Restored ${done} of ${total} records…`;
+      batch = {};
+      size = 0;
+    };
+    for (const [k, v] of Object.entries(items)) {
+      const length = JSON.stringify(v).length;
+      if (Object.keys(batch).length && (size + length > 3_000_000 || Object.keys(batch).length >= 150)) await flush();
+      batch[k] = v;
+      size += length;
+    }
+    await flush();
+  }
+  await loadAll();
+  if (progress) progress.textContent = `Restored ${done} records.`;
+  toast("Complete copy restored.");
+  app.render();
+};
+
 export const renderStudioSettings = (container) => {
   const section = document.createElement("div");
   section.className = "studio-settings";
@@ -135,36 +170,8 @@ export const renderStudioSettings = (container) => {
         if (!file) return;
         try {
           const copy = JSON.parse(await file.text());
-          if (copy.kind !== "vs-full-copy" || copy.version !== 1 || !copy.stores) throw new Error("That file isn't a complete copy. Use “Download complete copy” on the old site.");
-          const total = Object.values(copy.stores).reduce((n, items) => n + Object.keys(items).length, 0);
-          if (!(await confirmBox({ title: `Restore ${total} records?`, message: "Every record in the file replaces the same record here. Records that exist only here are kept.", confirmLabel: "Restore", danger: true }))) return;
-          await waitForSave();
-          discardQueue();
-          let done = 0;
-          for (const [name, items] of Object.entries(copy.stores)) {
-            // Batches of records up to about 3 MB, so each request stays within the host's limits.
-            let batch = {};
-            let size = 0;
-            const flush = async () => {
-              if (!Object.keys(batch).length) return;
-              await studioApi({ action: "full.put", store: name, items: batch });
-              done += Object.keys(batch).length;
-              progress.textContent = `Restored ${done} of ${total} records…`;
-              batch = {};
-              size = 0;
-            };
-            for (const [k, v] of Object.entries(items)) {
-              const length = JSON.stringify(v).length;
-              if (Object.keys(batch).length && (size + length > 3_000_000 || Object.keys(batch).length >= 150)) await flush();
-              batch[k] = v;
-              size += length;
-            }
-            await flush();
-          }
-          await loadAll();
-          progress.textContent = `Restored ${done} records.`;
-          toast("Complete copy restored.");
-          app.render();
+          if (!isCompleteCopy(copy)) throw new Error("That file isn't a complete copy. Use “Download complete copy” on the old site.");
+          await restoreCompleteCopy(copy, progress);
         } catch (error) {
           progress.textContent = "";
           toast(esc(error.message || "That file couldn't be read."), { error: true });
@@ -192,6 +199,8 @@ export const renderStudioSettings = (container) => {
         if (!file) return;
         try {
           const backup = JSON.parse(await file.text());
+          // A complete copy picked here by mistake: restore it the right way.
+          if (isCompleteCopy(backup)) return await restoreCompleteCopy(backup, $("[data-full-progress]", section));
           if (!(await confirmBox({ title: "Restore this backup?", message: "All current studio data (clients, projects, tasks, site logs) is replaced with the backup's contents.", confirmLabel: "Restore", danger: true }))) return;
           // Let anything already queued land first, then drop whatever couldn't: these edits are older
           // than the backup, and a later retry must not overwrite the restored data.
