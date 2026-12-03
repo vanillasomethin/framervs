@@ -199,8 +199,8 @@
         "summary": "Healthcare and clinic project in Riyadh.",
         "seoDescription": "Aestra Clinic project in Riyadh by Vanilla & Somethin'. Project details and design scope to be confirmed.",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/uploads/2026/12/1-0eabb0.jpg",
+          "alt": "1"
         },
         "body": "Project scope, client attribution, year, services delivered and approved project imagery to be added before publication.",
         "tags": [
@@ -209,8 +209,41 @@
           "Medical fit-out",
           "Riyadh"
         ],
-        "gallery": [],
-        "layout": "Simple page"
+        "gallery": [
+          {
+            "src": "/uploads/2026/12/6-0e63f9.jpg",
+            "alt": "6",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/5-fe1d08.jpg",
+            "alt": "5",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/4-737dec.jpg",
+            "alt": "4",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/3-1281be.jpg",
+            "alt": "3",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/2-785b46.jpg",
+            "alt": "2",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          }
+        ],
+        "layout": "Showcase",
+        "design": "Photo story",
+        "updatedAt": "2026-12-03T07:16:32.583Z"
       },
       {
         "id": "mezze-cafe-khobar",
