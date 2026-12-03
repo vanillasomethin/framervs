@@ -12,7 +12,7 @@ import { PROJECTS, type GalleryImage, type Project, type RichNode } from "@/comp
 // admin doesn't manage (Pipe Nova's video, photo cropping, heading style) is kept from
 // data-projects.ts, which also stays the fallback for any field left empty.
 
-type CmsImage = { src?: string; alt?: string; type?: string; kind?: string; category?: string };
+type CmsImage = { src?: string; alt?: string; type?: string; kind?: string; category?: string; mediaType?: string };
 type CmsProject = {
   slug?: string;
   title?: string;
@@ -27,6 +27,8 @@ type CmsProject = {
   /** "Hide from search engines" in the admin. */
   noindex?: boolean;
   cover?: CmsImage;
+  /** "Main video" in the admin: plays at the top of the page instead of the cover. */
+  video?: { src?: string } | null;
   body?: string;
   gallery?: CmsImage[];
 };
@@ -69,8 +71,25 @@ const storyNodes = (body: string, boldHeadings = false): RichNode[] =>
       return nodes;
     });
 
-const photosOf = (p: CmsProject): GalleryImage[] =>
-  (p.gallery || []).filter((g) => g.src && IMAGE.test(g.src) && g.type !== "pdf" && g.kind !== "document").map((g) => ({ src: g.src as string }));
+const VIDEO = /\.(mp4|webm)(\?.*)?$/i;
+const MODEL = /\.glb(\?.*)?$/i;
+
+/** Photos, videos and 3D models from the admin gallery, in order (PDFs and documents are left out). */
+const mediaOf = (p: CmsProject): GalleryImage[] =>
+  (p.gallery || []).flatMap((g): GalleryImage[] => {
+    const src = g.src || "";
+    if (!src || g.type === "pdf" || g.kind === "document") return [];
+    if (g.kind === "model" || g.mediaType === "model/gltf-binary" || MODEL.test(src)) return [{ src, kind: "model", alt: g.alt || "" }];
+    if (g.kind === "video" || /^video\//.test(g.mediaType || "") || VIDEO.test(src)) return [{ src, kind: "video", alt: g.alt || "" }];
+    return IMAGE.test(src) ? [{ src, alt: g.alt || "" }] : [];
+  });
+
+/** The first photo goes above the story; everything else (photos, videos, models) into the gallery. */
+const splitMedia = (p: CmsProject) => {
+  const media = mediaOf(p);
+  const at = media.findIndex((m) => !m.kind);
+  return at === -1 ? { behind: undefined, gallery: media } : { behind: media[at], gallery: media.filter((_, i) => i !== at) };
+};
 
 /** A designed case study with its admin record's edits applied. */
 const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
@@ -86,9 +105,8 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     const story = storyNodes(blocks.slice(intro.length).join("\n\n"), d.behind.some((n) => n.type === "h5" && n.bold));
     behind = [...story, ...d.behind.filter((n) => n.type === "video")];
   }
-  const photos = photosOf(p);
+  const { behind: first, gallery: rest } = splitMedia(p);
   const crop = new Map(d.gallery.map((g) => [g.src, g.position]));
-  const [first, ...rest] = photos;
   return {
     ...d,
     name: p.title || d.name,
@@ -100,8 +118,9 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     overview,
     behind,
     cover: p.cover?.src || d.cover,
+    heroVideo: p.video?.src || d.heroVideo,
     behindImage: first ? first.src : d.behindImage,
-    gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
+    gallery: first || rest.length ? rest.map((g) => (g.kind ? g : { ...g, position: crop.get(g.src) })) : d.gallery,
   };
 };
 
@@ -109,7 +128,7 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
   const slug = (p.slug || "").trim();
   const cover = p.cover?.src || "";
   if (!slug || !p.title || !cover) return null;
-  const [behind, ...gallery] = photosOf(p);
+  const { behind, gallery } = splitMedia(p);
   return {
     slug,
     name: p.title,
@@ -119,10 +138,11 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     year: p.year || "",
     description: p.summary || "",
     cover,
+    heroVideo: p.video?.src || undefined,
     coverPosition: "50% 50%",
     behindImage: behind?.src || cover,
     behind: storyNodes(p.body || ""),
-    gallery: behind ? gallery : [],
+    gallery,
     others: ["", ""],
     fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };

@@ -38,6 +38,13 @@ const rich = (nodes) =>
     .join("");
 
 const photo = (src, cls = "") => (src ? `<div class="ph ${cls}"><img src="${esc(src)}" alt="" loading="lazy"></div>` : `<div class="ph empty ${cls}">Photo</div>`);
+// A gallery item: photo, looping video, or a 3D model (shown as a labelled tile; the live page lets visitors turn it).
+const tile = (m, cls = "") =>
+  m.kind === "video"
+    ? `<div class="ph ${cls}"><video src="${esc(m.src)}" muted loop playsinline autoplay preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>`
+    : m.kind === "model"
+      ? `<div class="ph empty ${cls}">3D model · ${esc(m.alt || "drag to rotate on the live page")}</div>`
+      : photo(m.src, cls);
 
 const CSS = `
 @font-face{font-family:"Space Grotesk";src:url("/sites/vanillasomethin/fonts/space-grotesk-latin-var.woff2") format("woff2");font-weight:300 700;font-display:swap}
@@ -84,7 +91,15 @@ header.site nav{display:flex;gap:8px;font:500 16px/1.5 "Space Grotesk",sans-seri
 /** Static likeness of the published showcase page for the admin preview. */
 export const renderShowcasePreview = (project) => {
   const p = project || {};
-  const photos = (p.gallery || []).filter((g) => g.src && IMAGE.test(g.src) && g.kind !== "document" && g.mediaType !== "application/pdf").map((g) => g.src);
+  // Same rules as site/src/lib/projects.ts: photos, videos and 3D models; the first photo goes above the story.
+  const media = (p.gallery || []).flatMap((g) => {
+    const src = g.src || "";
+    if (!src || g.kind === "document" || g.mediaType === "application/pdf") return [];
+    if (g.kind === "model" || g.mediaType === "model/gltf-binary" || /\.glb(\?.*)?$/i.test(src)) return [{ src, kind: "model", alt: g.alt }];
+    if (g.kind === "video" || /^video\//.test(g.mediaType || "") || /\.(mp4|webm)(\?.*)?$/i.test(src)) return [{ src, kind: "video", alt: g.alt }];
+    return IMAGE.test(src) ? [{ src }] : [];
+  });
+  const behindAt = media.findIndex((m) => !m.kind);
   const cover = p.cover?.src || "";
   const facts = [["Year", p.year], ["Category", p.category], ["Client", p.client], ["Location", p.location]];
   const title = p.title || "Untitled project";
@@ -92,18 +107,19 @@ export const renderShowcasePreview = (project) => {
     const firstHeading = blocks.findIndex((b) => /^#{1,6}\s/.test(b));
     const overviewBlocks = blocks.slice(0, firstHeading === -1 ? 0 : firstHeading);
     const storyBody = storyNodes(blocks.slice(overviewBlocks.length).join("\n\n"));
-    const [behind, ...gallery] = photos;
+    const behind = behindAt === -1 ? "" : media[behindAt].src;
+    const gallery = media.filter((_, i) => i !== behindAt);
     const [g1, g2, g3, ...rest] = gallery;
   const main = `<section class="frame">
 <h1 class="cs-title">${esc(title)}</h1>
 <p class="body cs-desc">${esc(p.summary)}</p>
-${photo(cover, "cs-cover")}
+${p.video?.src ? `<div class="ph cs-cover"><video src="${esc(p.video.src)}" poster="${esc(cover)}" muted loop playsinline autoplay style="width:100%;height:100%;object-fit:cover"></video></div>` : photo(cover, "cs-cover")}
 <div class="cs-row"><h5 class="h5" style="color:var(--muted)">[OVERVIEW]</h5><div><p class="body">${esc(overviewBlocks.map(clean).join(" "))}</p>
 <div class="facts">${facts.map(([k, v]) => `<div><p class="body">${k}</p><h5 class="h5">${esc(v || "–")}</h5></div>`).join("")}</div></div></div>
 </section>
 <section class="frame">${photo(behind || cover, "cs-behind")}
 <div class="cs-story"><h5 class="h5" style="color:var(--muted)">[BEHIND THE DESIGN]</h5><div>${rich(storyBody)}</div></div></section>
-<section class="frame"><div class="cs-gallery">${g1 ? photo(g1, "full") : ""}${g2 ? photo(g2, "tall") : ""}${g3 ? photo(g3, "tall") : ""}${rest.map((s) => photo(s, "full")).join("")}</div></section>`;
+<section class="frame"><div class="cs-gallery">${g1 ? tile(g1, "full") : ""}${g2 ? tile(g2, "tall") : ""}${g3 ? tile(g3, "tall") : ""}${rest.map((m) => tile(m, "full")).join("")}</div></section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head>
 <body><div class="note">Preview of the case-study page. The live page at /project-showcase/${esc(p.slug || "")}/ updates after you publish.${cover ? "" : " Add a main photo: Showcase pages need one."}</div>
 <div class="frame"><header class="site"><a class="logo" href="/"><b>vanilla &amp;</b><i>somethin'</i></a><nav><a>ABOUT</a><a>PRICING</a><a>WORKS</a><a>CONTACT</a></nav></header></div>

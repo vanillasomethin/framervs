@@ -103,6 +103,7 @@ const TYPES = {
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },
       { key: "tags", type: "tags", label: "Project keywords", hint: "Relevant services and project terms, separated by commas." },
       { key: "cover", type: "image", label: "Main photo", hint: "Every project page uses the same design as the case studies, listed on /project-showcase/. It needs a main photo; until it has one, the project stays a plain draft page." },
+      { key: "video", type: "video", label: "Main video (optional)", hint: "Plays muted and looping at the top of the project page instead of the main photo, which stays its cover frame and the picture used on cards and in search. MP4, up to 95 MB." },
       { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome. Showcase design: a first paragraph before any heading is the Overview (where the page has one), \"## Heading\" starts a section, and a paragraph starting with **Bold words** gets a bold lead-in. The first gallery photo sits above the story; the rest form the gallery." },
       { key: "gallery", type: "gallery", label: "Project media", hint: "Upload multiple photos, renders, plans, technical drawings and PDF sheets. Choose a category for each item." },
     ],
@@ -368,11 +369,41 @@ const uploadPDF = async (file) => {
   return uploadBlob(file, file, "application/pdf");
 };
 
+const videoInner = (v) =>
+  v && v.src
+    ? `<div class="image-filled"><video src="${escapeHTML(v.src)}" muted loop playsinline controls preload="metadata"></video><div class="image-side"><div class="image-actions"><button type="button" class="btn small" data-video-replace>Replace</button><button type="button" class="btn small danger" data-video-remove>Remove</button></div></div></div>`
+    : `<div class="image-drop" data-video-pick><strong>Click to upload</strong> or drag a video here<span>MP4 (H.264) or WebM, up to 95 MB</span></div>`;
+
+// Videos and 3D models are too large for the repository: they go to the host's media
+// storage (Cloudflare R2) as soon as they're picked, with progress shown in `onProgress`.
+const MEDIA_EXT = { mp4: "video/mp4", webm: "video/webm", glb: "model/gltf-binary" };
+const mediaTypeOf = (file) => file.type in { "video/mp4": 1, "video/webm": 1, "model/gltf-binary": 1 } ? file.type : MEDIA_EXT[(file.name.split(".").pop() || "").toLowerCase()] || "";
+const isMediaFile = (file) => Boolean(mediaTypeOf(file));
+const uploadMedia = (file, onProgress = () => {}) =>
+  new Promise((resolve, reject) => {
+    const type = mediaTypeOf(file);
+    if (!type) return reject(new Error(`${file.name}: upload MP4 or WebM videos, or 3D models as .glb files.`));
+    if (file.size > 95 * 1024 * 1024) return reject(new Error(`${file.name} is larger than 95 MB. Please compress it first.`));
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/.netlify/functions/media?name=${encodeURIComponent(file.name)}&type=${encodeURIComponent(type)}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${session.token}`);
+    xhr.setRequestHeader("Content-Type", type);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let body = {};
+      try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status === 200 && body.url) resolve({ url: body.url, type });
+      else reject(new Error(body.error || (xhr.status === 404 ? "Video and 3D uploads work on the live site (Cloudflare), not on this preview." : `Upload failed (${xhr.status}).`)));
+    };
+    xhr.onerror = () => reject(new Error("Upload failed. Check the connection and try again."));
+    xhr.send(file);
+  });
+
 const pickFiles = (multiple) =>
   new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,.pdf";
+    input.accept = "image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,.pdf,video/mp4,video/webm,.mp4,.webm,.glb,model/gltf-binary";
     input.multiple = multiple;
     input.onchange = () => resolve(Array.from(input.files || []));
     input.click();
@@ -887,6 +918,8 @@ const fieldHTML = (field, item) => {
           </div>
           <textarea id="${id}" class="body-input" data-field="${field.key}" rows="${field.rows || 16}" placeholder="Start writing… Use the buttons above for headings, lists, links and photos.">${escapeHTML(value || "")}</textarea>
         </div></div>`;
+    case "video":
+      return `<div class="field">${label(field.label)}<div class="image-field" data-video="${field.key}">${videoInner(value)}</div></div>`;
     case "image":
       return `<div class="field">${label(field.label)}<div class="image-field" data-image="${field.key}">${imageInner(value)}</div></div>`;
     case "productpick":
@@ -912,15 +945,21 @@ const imageInner = (image) =>
 const galleryInner = (gallery) => `<div class="gallery-grid">
     ${gallery.map((g, i) => {
       const isPDF = g.mediaType === "application/pdf" || (g.src || "").toLowerCase().split("?")[0].endsWith(".pdf");
+      const isVideo = g.kind === "video" || /^video\//.test(g.mediaType || "");
+      const isModel = g.kind === "model" || g.mediaType === "model/gltf-binary";
       const preview = isPDF
         ? `<a class="gallery-document" href="${escapeHTML(resolveSrc(g.src))}" target="_blank" rel="noopener"><strong>PDF</strong><span>${escapeHTML(g.alt || "Open drawing")}</span></a>`
-        : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}">`;
+        : isVideo
+          ? `<video class="gallery-video" src="${escapeHTML(g.src)}" muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"></video>`
+          : isModel
+            ? `<a class="gallery-document" href="${escapeHTML(g.src)}" target="_blank" rel="noopener"><strong>3D</strong><span>${escapeHTML(g.alt || "3D model (.glb)")}</span></a>`
+            : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}">`;
       return `<div class="gallery-item">${preview}
-        <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${[["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]].map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${(isVideo ? [["video","Video"]] : isModel ? [["model","3D model"]] : [["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]]).map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="gallery-alt-label">Caption / alt text<input type="text" data-gallery-alt="${i}" value="${escapeHTML(g.alt || "")}" placeholder="Describe this image or drawing"></label>
         <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><button type="button" title="Remove" data-gallery-remove="${i}">✕</button></div></div>`;
     }).join("")}
-    <div class="gallery-add" data-gallery-add>＋ Add photos or PDFs<br>or drag them here</div>
+    <div class="gallery-add" data-gallery-add>＋ Add photos, videos, 3D models (.glb) or PDFs<br>or drag them here</div>
   </div>`;
 
 const renderEditor = (view, type, id) => {
@@ -1100,6 +1139,38 @@ const renderEditor = (view, type, id) => {
   });
 
   // Single images ----------------------------------------------------------
+  $$("[data-video]", view).forEach((box) => {
+    const key = box.dataset.video;
+    const set = async (file) => {
+      if (!file) return;
+      if (!/^video\//.test(mediaTypeOf(file))) return toast("Choose an MP4 or WebM video.", { error: true });
+      const drop = $("[data-video-pick]", box);
+      try {
+        const { url, type } = await uploadMedia(file, (pct) => { if (drop) drop.innerHTML = `<strong>Uploading… ${pct}%</strong>`; });
+        setPath(item, key, { src: url, type });
+        touch();
+      } catch (error) {
+        toast(escapeHTML(error.message), { error: true });
+      }
+      draw();
+    };
+    const pick = () => new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "video/mp4,video/webm,.mp4,.webm";
+      input.onchange = () => resolve(input.files[0]);
+      input.click();
+    });
+    const draw = () => {
+      box.innerHTML = videoInner(getPath(item, key));
+      $("[data-video-pick]", box)?.addEventListener("click", async () => set(await pick()));
+      $("[data-video-replace]", box)?.addEventListener("click", async () => set(await pick()));
+      $("[data-video-remove]", box)?.addEventListener("click", () => { setPath(item, key, null); touch(); draw(); });
+    };
+    enableDrop(box, (files) => set(files[0]));
+    draw();
+  });
+
   $$("[data-image]", view).forEach((box) => {
     const key = box.dataset.image;
     const set = async (file) => {
@@ -1157,6 +1228,15 @@ const renderEditor = (view, type, id) => {
       box.classList.add("uploading");
       for (const file of files) {
         try {
+          if (isMediaFile(file)) {
+            const add = $("[data-gallery-add]", box);
+            const { url, type } = await uploadMedia(file, (pct) => { if (add) add.textContent = `Uploading ${file.name}… ${pct}%`; });
+            const model = type === "model/gltf-binary";
+            list().push({ src: url, alt: altFromName(file.name), kind: model ? "model" : "video", mediaType: type });
+            touch();
+            draw();
+            continue;
+          }
           const isPDF = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
           const url = isPDF ? await uploadPDF(file) : await uploadImage(file);
           list().push({ src: url, alt: altFromName(file.name), kind: isPDF ? "drawing" : "photo", mediaType: isPDF ? "application/pdf" : file.type });
