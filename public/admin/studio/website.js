@@ -56,7 +56,7 @@ export const renderWebsite = async (view, ctx) => {
   const connBox = $("[data-conn]", root);
   Promise.all([fetch("/.netlify/functions/cms").then((r) => r.json()).catch(() => null), fetch("/.netlify/functions/studio").then((r) => r.json()).catch(() => null)]).then(([cms, studio]) => {
     const rows = [];
-    if (cms) rows.push(cms.configured ? `${pill("GitHub connected", "ok")} <span class="muted small">${esc(cms.repo)}@${esc(cms.branch)}</span>` : `${pill("GitHub not connected", "warn")} <span class="muted small">add ${cms.missing.map(esc).join(" and ")} in Netlify to publish</span>`);
+    if (cms) rows.push(cms.configured ? `${pill("GitHub connected", "ok")} <span class="muted small">${esc(cms.repo)}@${esc(cms.branch)}</span>` : `${pill("GitHub not connected", "warn")} <span class="muted small">add ${cms.missing.map(esc).join(" and ")} in Cloudflare (Settings, Variables and secrets) to publish</span>`);
     if (studio) rows.push(studio.rebuildHook ? `${pill("Rebuild hook set", "ok")}` : `${pill("Rebuild hook not set", "mute")} <span class="muted small">optional: set DEPLOY_HOOK</span>`);
     connBox.innerHTML = rows.map((r) => `<p>${r}</p>`).join("");
   });

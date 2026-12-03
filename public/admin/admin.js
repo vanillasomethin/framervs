@@ -393,7 +393,7 @@ const showLogin = async () => {
     const status = await (await fetch("/.netlify/functions/cms")).json();
     if (status.missing.includes("ADMIN_PASSWORD")) {
       $("#setup-notice").hidden = false;
-      $("#setup-notice").innerHTML = `<strong>One-time setup needed.</strong> In Netlify → Site configuration → Environment variables, add:
+      $("#setup-notice").innerHTML = `<strong>One-time setup needed.</strong> In Cloudflare (Workers &amp; Pages → framervs → Settings → Variables and secrets), add as secrets:
         <ol><li><code>ADMIN_PASSWORD</code> — the password you want for this admin</li>
         <li><code>GITHUB_TOKEN</code> <em>(to publish website content)</em> — a GitHub fine-grained token with <em>Contents: read &amp; write</em> on <code>${escapeHTML(status.repo)}</code></li></ol>
         Then redeploy the site.`;
@@ -596,7 +596,7 @@ const needsGithub = (view) => {
   view.innerHTML = `<div class="page"><div class="page-head"><div><h1>Website content</h1><p>Journal, Portfolio and Updates are published through GitHub.</p></div></div>
     <div class="panel"><h2>Connect GitHub to manage website content</h2>
     <p class="muted">${escapeHTML(state.contentError || "The website content couldn't be loaded.")}</p>
-    <p class="muted">In Netlify → Site configuration → Environment variables, add <code>GITHUB_TOKEN</code> (a fine-grained token with <em>Contents: read &amp; write</em> on the repository), then redeploy. The studio tools (projects, tasks, clients, sites) work without it.</p>
+    <p class="muted">In Cloudflare (Workers &amp; Pages → framervs → Settings → Variables and secrets), set <code>GITHUB_TOKEN</code> as a secret: a fine-grained GitHub token with <em>Contents: read &amp; write</em> on the repository. It takes effect at once. The studio tools (projects, tasks, clients, sites) work without it.</p>
     <button class="btn" onclick="location.reload()">Check again</button></div></div>`;
 };
 
@@ -765,7 +765,7 @@ const listFilters = {};
 
 const shopSettingsPanel = () => {
   const s = cms().shop;
-  return `<section class="showcase" id="shop-settings"><div class="showcase-head"><span class="eyebrow">Shop settings</span><p class="muted">Delivery and payment rules used at checkout. Orders appear under <a href="#/orders">Orders</a>. Online payment (cards, UPI) turns on when Razorpay keys are added in Netlify; until then customers pay on delivery.</p></div>
+  return `<section class="showcase" id="shop-settings"><div class="showcase-head"><span class="eyebrow">Shop settings</span><p class="muted">Delivery and payment rules used at checkout. Orders appear under <a href="#/orders">Orders</a>. Online payment (cards, UPI) turns on when Razorpay keys are added in the hosting settings (Cloudflare: Variables and secrets); until then customers pay on delivery.</p></div>
   <div class="shop-set panel">
     <label class="field"><span>Delivery charge (₹)</span><input type="text" data-shop="shippingFlat" value="${escapeHTML(s.shippingFlat)}" placeholder="0 = free"></label>
     <label class="field"><span>Free delivery over (₹)</span><input type="text" data-shop="freeShippingOver" value="${escapeHTML(s.freeShippingOver)}" placeholder="e.g. 15000"></label>

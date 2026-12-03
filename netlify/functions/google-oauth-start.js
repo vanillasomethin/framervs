@@ -23,7 +23,7 @@ exports.handler = async (event) => {
   if (!authorized(event)) return json(401, { error: "Log in to the site admin first." });
   const { GOOGLE_CLIENT_ID, GOOGLE_REDIRECT_URI } = process.env;
   if (!GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !GOOGLE_REDIRECT_URI) {
-    return json(503, { error: "Add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI to Netlify environment variables." });
+    return json(503, { error: "Add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI as secrets in Cloudflare (Workers & Pages, framervs, Settings, Variables and secrets)." });
   }
   const state = crypto.randomBytes(32).toString("base64url");
   const verifier = crypto.randomBytes(48).toString("base64url");
