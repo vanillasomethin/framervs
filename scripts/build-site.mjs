@@ -69,7 +69,7 @@ const cmsProjectHead = (rel, html) => {
   return [
     sharedHead(),
     `<link rel="canonical" href="${url}">`,
-    '<meta name="robots" content="index,follow,max-image-preview:large">',
+    robots ? "" : '<meta name="robots" content="index,follow,max-image-preview:large">',
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:site_name" content="Vanilla &amp; Somethin'">`,
     '<meta name="twitter:card" content="summary_large_image">',
