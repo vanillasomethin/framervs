@@ -22,7 +22,7 @@ export function SiteFooter() {
                 {row.links.map((link, i) => (
                   <Fragment key={link.label}>
                     {i > 0 && row.separator ? (
-                      <span className="pr-1 font-inter text-[16px] leading-[1.5] font-normal uppercase text-vs-muted">
+                      <span className={`${row.separator === "," ? "pr-1" : "px-2"} font-inter text-[16px] leading-[1.5] font-normal uppercase text-vs-muted`}>
                         {row.separator}
                       </span>
                     ) : null}
