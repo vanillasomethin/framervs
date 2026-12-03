@@ -1,11 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROJECTS, type GalleryImage, type Project, type RichNode } from "@/components/sites/vanillasomethin/data-projects";
-import type { ProjectDesign } from "@/components/sites/vanillasomethin/projects/designs";
 
 // The showcase lists the ten designed case studies (data-projects.ts) plus every
-// project added in the admin (Website > Projects) with "Page design: Showcase",
-// rendered with the same template. Those come from public/content.json, which the
+// project added in the admin (Website > Portfolio) that has a main photo, rendered
+// with the same template. Those come from public/content.json, which the
 // admin publishes; Netlify rebuilds the site on every publish. Server-only (reads files).
 //
 // The ten case studies are edited in the admin too: a published Showcase record with
@@ -19,23 +18,20 @@ type CmsProject = {
   title?: string;
   status?: string;
   layout?: string;
-  /** "Showcase design" in the admin: Case study (default), Editorial or Photo story. */
-  design?: string;
   category?: string;
   location?: string;
   year?: string;
   client?: string;
   summary?: string;
   seoDescription?: string;
+  /** "Hide from search engines" in the admin. */
+  noindex?: boolean;
   cover?: CmsImage;
   body?: string;
   gallery?: CmsImage[];
 };
 
-export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string } };
-
-const DESIGNS: Record<string, ProjectDesign> = { "Case study": "case-study", Editorial: "editorial", "Photo story": "photo-story" };
-const designOf = (p: CmsProject): ProjectDesign => DESIGNS[(p.design || "").trim()] || "case-study";
+export type ShowcaseProject = Project & { fromCms?: { seoDescription: string; noindex?: boolean } };
 
 const IMAGE = /\.(jpe?g|png|webp|avif|gif)(\?.*)?$/i;
 
@@ -106,7 +102,6 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     cover: p.cover?.src || d.cover,
     behindImage: first ? first.src : d.behindImage,
     gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
-    design: designOf(p),
   };
 };
 
@@ -129,8 +124,7 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     behind: storyNodes(p.body || ""),
     gallery: behind ? gallery : [],
     others: ["", ""],
-    design: designOf(p),
-    fromCms: { seoDescription: p.seoDescription || p.summary || "" },
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 
@@ -140,7 +134,8 @@ let cache: ShowcaseProject[] | null = null;
 export function allProjects(): ShowcaseProject[] {
   if (cache) return cache;
   const designed = new Set(PROJECTS.map((p) => p.slug));
-  const showcase = cmsProjects().filter((p) => p.status === "published" && p.layout === "Showcase");
+  // Every published project with a main photo (its old "Page design" setting no longer matters).
+  const showcase = cmsProjects().filter((p) => p.status === "published" && Boolean(p.cover?.src));
   const edits = new Map(showcase.filter((p) => designed.has((p.slug || "").trim())).map((p) => [(p.slug || "").trim(), p]));
   const added = showcase
     .map(fromCms)
