@@ -54,6 +54,7 @@ const cmsProjectHead = (rel, html) => {
   const decode = (t) => (t || "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1]);
+  const robots = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1];
   const name = title.split(/,| \| /)[0];
   const ld = {
     "@context": "https://schema.org",
