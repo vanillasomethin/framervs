@@ -54,6 +54,7 @@ const cmsProjectHead = (rel, html) => {
   const decode = (t) => (t || "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1]);
+  const robots = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1];
   const name = title.split(/,| \| /)[0];
   const ld = {
     "@context": "https://schema.org",
@@ -69,7 +70,7 @@ const cmsProjectHead = (rel, html) => {
   return [
     sharedHead(),
     `<link rel="canonical" href="${url}">`,
-    '<meta name="robots" content="index,follow,max-image-preview:large">',
+    robots ? "" : '<meta name="robots" content="index,follow,max-image-preview:large">',
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:site_name" content="Vanilla &amp; Somethin'">`,
     '<meta name="twitter:card" content="summary_large_image">',

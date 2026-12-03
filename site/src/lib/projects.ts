@@ -19,6 +19,7 @@ type CmsProject = {
   title?: string;
   status?: string;
   layout?: string;
+  noindex?: boolean;
   /** "Showcase design" in the admin: Case study (default), Editorial or Photo story. */
   design?: string;
   category?: string;
@@ -32,7 +33,7 @@ type CmsProject = {
   gallery?: CmsImage[];
 };
 
-export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string } };
+export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string; noindex?: boolean } };
 
 const DESIGNS: Record<string, ProjectDesign> = { "Case study": "case-study", Editorial: "editorial", "Photo story": "photo-story" };
 const designOf = (p: CmsProject): ProjectDesign => DESIGNS[(p.design || "").trim()] || "case-study";
@@ -130,7 +131,7 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     gallery: behind ? gallery : [],
     others: ["", ""],
     design: designOf(p),
-    fromCms: { seoDescription: p.seoDescription || p.summary || "" },
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 

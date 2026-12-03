@@ -144,6 +144,15 @@ for (const file of htmlFiles) {
 
 const cmsContent = JSON.parse(read("content.json"));
 const cmsProjects = cmsContent.cms?.projects || [];
+for (const project of cmsProjects.filter((item) => item.layout === "Showcase" && item.noindex === true)) {
+  const page = `project-showcase/${project.slug}/index.html`;
+  const url = `https://www.vanillasometh.in/project-showcase/${project.slug}/`;
+  if (!fs.existsSync(path.join(root, page))) errors.push(`CMS noindex project page missing: ${page}`);
+  else if (!/<meta\\s+name=["']robots["']\\s+content=["'][^"']*noindex/i.test(read(page))) {
+    errors.push(`${page}: CMS noindex flag is not present in rendered robots metadata`);
+  }
+  if (sitemapLocs.includes(url)) errors.push(`${page}: noindex project must not appear in a sitemap`);
+}
 for (const title of ["King Abdullah Park", "Aestra Clinic", "Mezze Cafe"]) {
   if (!cmsProjects.some((project) => project.title === title)) errors.push(`CMS project draft missing: ${title}`);
 }
