@@ -189,20 +189,20 @@
         "id": "aestra-clinic-riyadh",
         "title": "Aestra Clinic",
         "slug": "aestra-clinic-riyadh",
-        "status": "draft",
+        "status": "published",
         "category": "Commercial - Healthcare",
         "location": "Riyadh, Saudi Arabia",
-        "year": "",
-        "client": "",
+        "year": "2026",
+        "client": "Shibil Thoongan",
         "area": "",
-        "projectStatus": "Scope to confirm",
+        "projectStatus": "Completed",
         "summary": "Healthcare and clinic project in Riyadh.",
         "seoDescription": "Aestra Clinic project in Riyadh by Vanilla & Somethin'. Project details and design scope to be confirmed.",
         "cover": {
           "src": "/uploads/2026/12/1-0eabb0.jpg",
-          "alt": "1"
+          "alt": ""
         },
-        "body": "Project scope, client attribution, year, services delivered and approved project imagery to be added before publication.",
+        "body": "A study in clinical serenity and quiet sophistication. Anchored by a minimal monotone palette and punctuated with delicate light blue and coral accents, Aestra reimagines the modern medical space through fluid geometry and a subtle Arabian warmth.",
         "tags": [
           "Clinic design",
           "Healthcare interiors",
@@ -243,7 +243,7 @@
         ],
         "layout": "Showcase",
         "design": "Photo story",
-        "updatedAt": "2026-12-03T07:16:32.583Z"
+        "updatedAt": "2026-12-03T07:24:21.738Z"
       },
       {
         "id": "mezze-cafe-khobar",
