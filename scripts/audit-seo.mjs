@@ -94,6 +94,11 @@ if (!siteLayout.includes("https://news.google.com/swg/js/v1/publisher.js")) erro
 if (!siteFooter.includes("google-add-preferred-source-btn")) errors.push("Google Preferred Sources button missing from site footer");
 if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasometh.in")) errors.push("Google Preferred Sources fallback link missing from site footer");
 
+const projectPageSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/app/project-showcase/[slug]/page.tsx"), "utf8");
+const projectDataSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/lib/projects.ts"), "utf8");
+if (!projectDataSource.includes("noindex: p.noindex === true")) errors.push("CMS showcase projects must preserve the admin noindex flag");
+if (!projectPageSource.includes("robots: project.fromCms?.noindex ? { index: false, follow: false }")) errors.push("CMS showcase metadata must emit noindex for projects marked noindex");
+
 const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
 if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) errors.push("Commercial project pages missing conditional service CTA");
 if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");
