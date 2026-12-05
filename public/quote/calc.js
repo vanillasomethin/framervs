@@ -2,7 +2,8 @@
 // (netlify/functions/quote.js), so the amount a client pays is the amount they saw.
 //
 // Design fee = the higher of fee.percent x construction cost (area x rate) and
-// fee.perSqft x area. Each scope item takes its weight's share (rounded to ₹10).
+// fee.perSqft x area. Each scope item takes its weight's share (rounded to ₹10);
+// an item with its own perSqft (e.g. the 3D elevation) is priced at that rate x area instead.
 // Early booking takes booking.discount off the design fee; the booking advance is
 // fee.advance of the (discounted) design fee, plus GST. Site visits are per visit.
 (function (root, factory) {
@@ -38,7 +39,7 @@
     const byPercent = cost * Q.fee.percent;
     const bySqft = s.area * Q.fee.perSqft;
     const fullFee = Math.max(byPercent, bySqft);
-    const share = (i) => Math.round((fullFee * i.weight) / 1000) * 10;
+    const share = (i) => (i.perSqft ? Math.round((s.area * i.perSqft) / 10) * 10 : Math.round((fullFee * i.weight) / 1000) * 10);
     const lines = Q.items.filter((i) => s.items.has(i.id)).map((i) => ({ item: i, amount: share(i) }));
     const design = lines.reduce((n, l) => n + l.amount, 0);
     const discount = opts.discount && Q.booking ? Math.round(design * Q.booking.discount) : 0;

@@ -85,16 +85,17 @@
    "id": "elev",
    "short": "3D front elevation",
    "name": "3D front elevation",
-   "weight": 10,
    "covers": [
     7
    ],
    "weeksText": "about 2 weeks",
    "includes": [
     "Two elevation design options",
+    "3D model of the house, with elevation drawings",
     "Three rendered 3D views of the final design",
     "Colour and material palette for the facade"
-   ]
+   ],
+   "perSqft": 13
   },
   {
    "id": "permit",

@@ -89,7 +89,8 @@
       `<div class="sum-row"><span>GST ${pct(Q.fee.gst)}</span><span>${inr(c.gst)}</span></div>`,
       `<div class="sum-row total"><span>Total</span><span>${inr(c.total)}</span></div>`,
     ].join("");
-    $("#basis").innerHTML = `Full design fee: the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(Q.fee.perSqft)}/sq.ft (${inr(c.bySqft)}), so <b>${inr(c.fullFee)}</b>. Your selection is ${Math.round((c.design / c.fullFee) * 100)}% of it.`;
+    const fixed = Q.items.filter((i) => i.perSqft);
+    $("#basis").innerHTML = `Fee basis: the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(Q.fee.perSqft)}/sq.ft (${inr(c.bySqft)}), so <b>${inr(c.fullFee)}</b>; each drawing package is a fixed share of it.${fixed.map((i) => ` ${esc(i.short)} is priced on its own at ${inr(i.perSqft)}/sq.ft of built-up area (${inr(c.share(i))}).`).join("")}`;
     $("#weeks").textContent = `About ${c.weeks} weeks for the selected design work, if each submission is approved within 7 days.`;
 
     // Early-booking offer (discounted figures).
