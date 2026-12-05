@@ -66,6 +66,15 @@
       <div id="summary-rows" aria-live="polite"></div>
       <p class="basis" id="basis"></p>
       <p class="basis" id="weeks"></p>
+      <div class="offer noprint" id="offer" hidden>
+        <p class="offer-h">Book by <b id="offer-until"></b> and save <span data-pct="discount"></span></p>
+        <div class="sum-row"><span>Design fee after <span data-pct="discount"></span> off</span><span id="o-fee"></span></div>
+        <div class="sum-row"><span>You save (with GST)</span><span id="o-save"></span></div>
+        <div class="sum-row total"><span>New total</span><span id="o-total"></span></div>
+        <p class="basis">Confirm your booking now with a <span data-pct="advance"></span> advance of <b id="o-adv"></b> (including GST), by UPI, card or netbanking. It is the first payment stage, so nothing extra.</p>
+        <button type="button" class="btn" id="book-open">Book now and pay <span id="o-adv2"></span></button>
+      </div>
+      <div class="offer" id="booked" hidden></div>
       <a class="btn" id="wa" target="_blank" rel="noopener">Send my selection on WhatsApp</a>
       <a class="btn ghost" id="mail">Send by email</a>
       <button type="button" class="btn ghost noprint" id="print">Save as PDF</button>
@@ -83,6 +92,7 @@
 <section aria-labelledby="pay-h">
   <h2 id="pay-h">3 · Payment stages</h2>
   <table id="payments"></table>
+  <p class="note" id="pay-note"></p>
   <p class="note">Each stage is invoiced on delivery and payable within 7 days. Work on the next stage begins once the invoice is settled.</p>
 </section>
 
@@ -136,58 +146,24 @@
 </section>
 
 <div class="sign"><div>For Vanilla &amp; Somethin'</div><div>Accepted by the client, with date</div></div>
-<footer class="foot">Vanilla &amp; Somethin' · Mangaluru, India · <a href="mailto:hello@vanillasometh.in">hello@vanillasometh.in</a> · <a href="tel:+917411324448">+91 74113 24448</a><br>Fees are in Indian rupees. GST is charged at 18%. This proposal is valid for 30 days. Either party may end the appointment with 14 days' written notice; fees are payable for work completed up to that date. Drawings remain the studio's intellectual property, licensed to you for this house on this site.</footer>
+<footer class="foot">Vanilla &amp; Somethin' · Mangaluru, India · <a href="mailto:hello@vanillasometh.in">hello@vanillasometh.in</a> · <a href="tel:+917411324448">+91 74113 24448</a><br>Fees are in Indian rupees. GST is charged at 18%. The fee is adjusted to the final approved built-up area. This proposal is valid for 30 days. Either party may end the appointment with 14 days' written notice; fees are payable for work completed up to that date. Drawings remain the studio's intellectual property, licensed to you for this house on this site.</footer>
 </div>
 
+<dialog id="book-dlg" aria-labelledby="book-h">
+  <form id="book-form" method="dialog">
+    <h2 id="book-h" style="font-size:20px">Confirm your booking</h2>
+    <p class="hint" id="book-sum"></p>
+    <label class="field"><span class="label">Your name</span><input name="name" autocomplete="name" required maxlength="120"></label>
+    <label class="field"><span class="label">Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+    <label class="field"><span class="label">Email (for the receipt)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
+    <label class="check"><input type="checkbox" name="agree" required> I accept the scope, payment stages and terms in this proposal.</label>
+    <p class="err" id="book-err" role="alert"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn ghost" id="book-cancel" style="width:auto;margin:0">Cancel</button><button type="submit" class="btn" id="book-pay" style="width:auto;margin:0">Pay securely</button></div>
+    <p class="hint" style="margin:10px 0 0">Payments are processed by Razorpay. We never see your card or UPI details.</p>
+  </form>
+</dialog>
 <a class="mbar noprint" href="#sum-h"><span>Your total, with GST</span><b id="mbar-total"></b></a>
-<script>
-window.QUOTE = {
-  ref: "VSQ-2026-PADIL",
-  contact: { whatsapp: "917411324448", email: "hello@vanillasometh.in" },
-  area: { min: 2000, max: 3600, default: 2750 },
-  // Same Mangaluru scenarios as /house-construction-cost-karnataka/.
-  rates: [
-    { label: "Basic", rate: 1750, note: "economy finishes" },
-    { label: "Standard", rate: 2000, note: "typical local spec", default: true },
-    { label: "Premium", rate: 2500, note: "better finishes" },
-    { label: "High-end", rate: 3500, note: "premium throughout" },
-  ],
-  fee: { percent: 0.03, perSqft: 100, gst: 0.18, advance: 0.15 },
-  visits: { rate: 3500, default: 6, max: 15 },
-  brief: [
-    "Vastu-based site planning and architectural design",
-    "Ground floor: owner's living, 3 bedrooms, kitchen, dining, pooja room, common toilet",
-    "Independent 1BHK rental unit with separate access",
-    "First-floor owner's duplex with internal staircase and future expansion",
-    "Car parking and garden on the north (front) side",
-    "Domestic well with water, drainage and septic arrangements",
-    "Modern, practical 3D front elevation",
-    "Architectural working / GFC drawings",
-    "Structural drawings: foundation, footings, columns, beams, slabs, staircase",
-    "Electrical and plumbing (MEP) drawings",
-    "Material specifications and construction details",
-    "PDF and editable AutoCAD DWG files",
-  ],
-  items: [
-    { id: "plan", short: "Planning and architectural design", name: "Vastu-based site planning and architectural design", required: true, weight: 30, covers: [1, 2, 3, 4, 5, 6, 12], weeksText: "about 3 weeks",
-      includes: ["Site visit and study of the plot's shape, levels, setbacks and FAR", "Two Vastu-based layout options for the ground floor (3 bedrooms, pooja room), the independent 1BHK with its own entrance, and the first-floor duplex with internal stair and room to expand", "North-side parking and garden, with positions for the well, septic tank and soak pit", "Final plans, sections and elevations of the chosen option"] },
-    { id: "elev", short: "3D front elevation", name: "3D front elevation", weight: 10, covers: [7], weeksText: "about 2 weeks",
-      includes: ["Two elevation design options", "Three rendered 3D views of the final design", "Colour and material palette for the facade"] },
-    { id: "permit", short: "Building permission drawings", name: "Drawings for building permission", tag: "Recommended", weight: 5, covers: [1], weeksText: "about 1 week, alongside the working drawings",
-      includes: ["Drawing set and area statement for the Mangaluru City Corporation submission", "Responses to authority queries on the drawings"] },
-    { id: "gfc", short: "Working (GFC) drawings", name: "Architectural working (GFC) drawings", weight: 25, covers: [8, 12], weeksText: "about 4 weeks",
-      includes: ["Dimensioned plans, sections and elevations for construction", "Staircase, toilet, kitchen and compound wall details", "Door and window schedule, flooring and finishes layout"] },
-    { id: "str", short: "Structural drawings", name: "Structural drawings", weight: 15, covers: [9], weeksText: "about 3 weeks, alongside the working drawings",
-      includes: ["Foundation and footing layout and details", "Column, beam and slab layouts with reinforcement", "Staircase structure, designed for the future first-floor expansion"] },
-    { id: "mep", short: "Electrical and plumbing drawings", name: "Electrical and plumbing (MEP) drawings", weight: 10, covers: [6, 10], weeksText: "about 2 weeks, alongside the working drawings",
-      includes: ["Electrical points, lighting and DB layouts, with separate metering for the rental unit", "Water supply from the well and sump to the overhead tank", "Drainage, septic tank, soak pit and rainwater layouts"] },
-    { id: "spec", short: "Specifications and details", name: "Material specifications and construction details", weight: 5, covers: [11], weeksText: "about 1 week",
-      includes: ["Specification of materials and finishes for your contractor to price", "Typical construction details: waterproofing, sunshades, parapets, joinery"] },
-  ],
-  // Planning, then elevation, then drawing sets in parallel, then specifications.
-  timeline: (has) => 3 + (has("elev") ? 2 : 0) + Math.max(has("gfc") ? 4 : 0, has("str") ? 3 : 0, has("mep") ? 2 : 0, has("permit") ? 1 : 0) + (has("spec") ? 1 : 0),
-};
-</script>
-<script src="/quote/quote.js"></script>
+<script src="/quote/calc.js"></script>
+<script src="/quote/quote.js" data-quote="padil-g1-house"></script>
 </body>
 </html>

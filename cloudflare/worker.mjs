@@ -26,6 +26,7 @@ import googleOauthStart from "../netlify/functions/google-oauth-start.js";
 import onboard from "../netlify/functions/onboard.js";
 import pagespeedMonitor from "../netlify/functions/pagespeed-monitor.js";
 import pagespeedReport from "../netlify/functions/pagespeed-report.js";
+import quote from "../netlify/functions/quote.js";
 import searchConsole from "../netlify/functions/search-console.js";
 import shop from "../netlify/functions/shop.js";
 import studio from "../netlify/functions/studio.js";
@@ -41,6 +42,7 @@ const FUNCTIONS = {
   onboard: onboard.handler,
   "pagespeed-monitor": pagespeedMonitor.handler,
   "pagespeed-report": pagespeedReport.handler,
+  quote: quote.handler,
   "search-console": searchConsole.handler,
   shop: shop.handler,
   studio: studio.handler,
