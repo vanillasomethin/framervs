@@ -30,9 +30,10 @@ type CmsProject = {
   cover?: CmsImage;
   body?: string;
   gallery?: CmsImage[];
+  noindex?: boolean;
 };
 
-export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string } };
+export type ShowcaseProject = Project & { design?: ProjectDesign; fromCms?: { seoDescription: string; noindex: boolean } };
 
 const DESIGNS: Record<string, ProjectDesign> = { "Case study": "case-study", Editorial: "editorial", "Photo story": "photo-story" };
 const designOf = (p: CmsProject): ProjectDesign => DESIGNS[(p.design || "").trim()] || "case-study";
@@ -107,6 +108,7 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     behindImage: first ? first.src : d.behindImage,
     gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
     design: designOf(p),
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 
@@ -130,7 +132,7 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     gallery: behind ? gallery : [],
     others: ["", ""],
     design: designOf(p),
-    fromCms: { seoDescription: p.seoDescription || p.summary || "" },
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 
