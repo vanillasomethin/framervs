@@ -15,7 +15,7 @@
 
 const crypto = require("crypto");
 const { json, safeEqual, parseBody } = require("./lib/auth");
-const { getStudioStore, mutate } = require("./lib/store");
+const { getStudioStore, readDoc, mutate } = require("./lib/store");
 const { siteFile } = require("./lib/site-file");
 const { calc, bookingOpen } = require("../../public/quote/calc.js");
 
@@ -43,6 +43,34 @@ const razorpay = async (path, body) => {
   return data;
 };
 
+// Add a paid booking to the CRM (c/leads) so the studio sees it in the admin. Tracked per
+// booking (crmSynced) and skipped when the lead already has it, so it can be retried safely.
+const syncCrm = async (store, booking) => {
+  if (booking.crmSynced) return;
+  const at = new Date().toISOString();
+  const notes = `Booked online from quote ${booking.ref}: paid booking advance ${inr(booking.advanceTotal)} (Razorpay ${booking.paymentId}). Scope: ${booking.lines.map((l) => l.name).join(", ")}; ${booking.selection.visits} site visits; ${booking.selection.area} sq.ft. Design fee after the early-booking discount ${inr(booking.designNet)}; total with visits and GST ${inr(booking.total)}.`;
+  const activity = { id: id("ac_"), type: "note", notes: notes.slice(0, 600), at, by: "Website" };
+  await mutate(store, "c/leads", (doc) => {
+    const items = (doc && doc.items) || [];
+    if (items.some((l) => l.quoteBooking === booking.id)) return undefined;
+    const match = items.find((l) => (digits(l.phone) && digits(l.phone) === digits(booking.phone)) || (booking.email && String(l.email || "").toLowerCase() === booking.email));
+    const update = { stage: "won", stageAt: at, closedAt: istToday(), nextActionAt: istToday(), nextAction: "Booked online: confirm and start the project", quoteBooking: booking.id, updatedAt: at };
+    if (match) return { rev: doc.rev + 1, items: items.map((l) => (l.id === match.id ? { ...l, ...update, activities: [...(l.activities || []), activity].slice(-40) } : l)) };
+    const lead = { id: id("ld_"), company: booking.name, contactName: booking.name, phone: booking.phone, email: booking.email, kind: "Client (home owner)", projectType: "New home (architecture)", source: "Quote page booking", webEnquiry: true, ...update, activities: [activity], createdAt: at };
+    return { rev: ((doc && doc.rev) || 0) + 1, items: [...items, lead] };
+  });
+  await mutate(store, "quote-bookings", (doc) => {
+    if (!doc || !doc.items.some((b) => b.id === booking.id)) return undefined;
+    return { rev: doc.rev + 1, items: doc.items.map((b) => (b.id === booking.id ? { ...b, crmSynced: true } : b)) };
+  });
+};
+
+// Retry any paid booking whose CRM step failed earlier (runs on later quote-page calls).
+const syncPending = async (store) => {
+  const doc = await readDoc(store, "quote-bookings");
+  for (const b of ((doc && doc.items) || []).filter((x) => x.status === "paid" && !x.crmSynced).slice(0, 5)) await syncCrm(store, b);
+};
+
 exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return json(204, {});
   if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed" });
@@ -52,6 +80,7 @@ exports.handler = async (event) => {
   try {
     if (body.action === "config") {
       const Q = await loadQuote(event, body.slug);
+      if (razorpayOn()) await syncPending(getStudioStore(event)).catch((e) => console.error("quote CRM retry failed", e));
       return json(200, { onlinePayment: razorpayOn(), open: bookingOpen(Q), until: (Q.booking && Q.booking.until) || "" });
     }
 
@@ -92,32 +121,18 @@ exports.handler = async (event) => {
 
       const store = getStudioStore(event);
       let booking = null;
-      let firstTime = false;
       await mutate(store, "quote-bookings", (doc) => {
         const items = (doc && doc.items) || [];
         const found = items.find((b) => b.razorpayOrderId === orderId);
         if (!found) return undefined;
         if (found.status === "paid") { booking = found; return undefined; }
-        firstTime = true;
         booking = { ...found, status: "paid", paymentId, paidAt: new Date().toISOString() };
         return { rev: doc.rev + 1, items: items.map((b) => (b.id === found.id ? booking : b)) };
       });
       if (!booking) return json(404, { error: "Booking not found. Please message us with your payment reference." });
 
-      if (firstTime) {
-        // Add to the CRM so the studio sees it in the admin straight away.
-        const at = new Date().toISOString();
-        const notes = `Booked online from quote ${booking.ref}: paid booking advance ${inr(booking.advanceTotal)} (Razorpay ${paymentId}). Scope: ${booking.lines.map((l) => l.name).join(", ")}; ${booking.selection.visits} site visits; ${booking.selection.area} sq.ft. Design fee after 5% early-booking discount ${inr(booking.designNet)}; total with visits and GST ${inr(booking.total)}.`;
-        const activity = { id: id("ac_"), type: "note", notes: notes.slice(0, 600), at, by: "Website" };
-        await mutate(store, "c/leads", (doc) => {
-          const items = (doc && doc.items) || [];
-          const match = items.find((l) => (digits(l.phone) && digits(l.phone) === digits(booking.phone)) || (booking.email && String(l.email || "").toLowerCase() === booking.email));
-          const update = { stage: "won", stageAt: at, closedAt: istToday(), nextActionAt: istToday(), nextAction: "Booked online: confirm and start the project", quoteBooking: booking.id, updatedAt: at };
-          if (match) return { rev: doc.rev + 1, items: items.map((l) => (l.id === match.id ? { ...l, ...update, activities: [...(l.activities || []), activity].slice(-40) } : l)) };
-          const lead = { id: id("ld_"), company: booking.name, contactName: booking.name, phone: booking.phone, email: booking.email, kind: "Client (home owner)", projectType: "New home (architecture)", source: "Quote page booking", webEnquiry: true, ...update, activities: [activity], createdAt: at };
-          return { rev: ((doc && doc.rev) || 0) + 1, items: [...items, lead] };
-        });
-      }
+      // The payment is recorded; adding the lead is retried later if it fails now.
+      await syncCrm(store, booking).catch((e) => console.error("quote CRM sync failed; will retry", e));
       return json(200, { booking: { id: booking.id, ref: booking.ref, advanceTotal: booking.advanceTotal, total: booking.total, paymentId: booking.paymentId } });
     }
 
