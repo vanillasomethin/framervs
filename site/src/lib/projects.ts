@@ -108,6 +108,7 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     behindImage: first ? first.src : d.behindImage,
     gallery: first ? rest.map((g) => ({ src: g.src, position: crop.get(g.src) })) : d.gallery,
     design: designOf(p),
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 
