@@ -205,12 +205,21 @@ export const FOOTER = {
     {
       label: "LOCATION",
       links: [
-        { label: "MANGALORE, INDIA |", href: "https://maps.app.goo.gl/W2b5YT7XH658UqPa9" },
-        { label: "RIYADH,SAUDI ARABIA", href: "https://maps.app.goo.gl/W2b5YT7XH658UqPa9" },
-        { label: "MANGALORE STUDIO", href: "/locations/mangalore/" },
-        { label: "KASARAGOD PROJECT ENQUIRIES", href: "/locations/kasaragod/" },
+        { label: "MANGALORE, INDIA", href: "https://maps.app.goo.gl/W2b5YT7XH658UqPa9" },
+        { label: "RIYADH, SAUDI ARABIA", href: "https://www.google.com/maps/search/?api=1&query=Riyadh%2C+Saudi+Arabia" },
       ],
-      separator: null,
+      separator: "·",
+    },
+    {
+      // The service-area pages (internal links for local search).
+      label: "AREAS WE SERVE",
+      links: [
+        { label: "MANGALORE", href: "/locations/mangalore/" },
+        { label: "KASARAGOD", href: "/locations/kasaragod/" },
+        { label: "KERALA", href: "/locations/kerala/" },
+        { label: "COASTAL KARNATAKA", href: "/locations/coastal-karnataka/" },
+      ],
+      separator: "·",
     },
     {
       label: "SOCIAL",

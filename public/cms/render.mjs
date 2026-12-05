@@ -57,7 +57,9 @@ export const publishedPosts = (cms) => (cms.blog || []).filter(isPublished).sort
 export const publishedProjects = (cms) => (cms.projects || []).filter(isPublished);
 // "Page design: Showcase" projects are built by site/ into /project-showcase/<slug>/
 // with the case-study template, so they get no /projects page of their own.
-export const isShowcaseProject = (project) => project.layout === "Showcase" && Boolean(project.cover && project.cover.src);
+// Every project with a main photo is built by site/ with the case-study design, like the
+// ten case studies. One without a photo stays a plain page under /projects/ until it has one.
+export const isShowcaseProject = (project) => Boolean(project.cover && project.cover.src);
 export const projectPath = (project) => (isShowcaseProject(project) ? `/project-showcase/${project.slug}/` : `/projects/${project.slug}/`);
 export const publishedUpdates = (cms) => (cms.updates || []).filter(isPublished).sort(byDateDesc);
 
@@ -568,7 +570,6 @@ export const renderProject = (cms, project) => {
       ...(project.tags?.length ? { keywords: project.tags.join(", ") } : {}),
     },
     body: `<a class="back" href="/projects/">← All projects</a>
-${isShowcaseProject(project) ? `<p class="lede" style="border:1px solid currentColor;padding:12px 14px;border-radius:8px;font-size:15px">Content preview. This project is published with the ${escapeHTML(({ Editorial: "Editorial", "Photo story": "Photo story" })[project.design] || "Case study")} design at <a href="/project-showcase/${escapeHTML(project.slug)}/">/project-showcase/${escapeHTML(project.slug)}/</a>, after the next publish. On that page "## " lines become the section headings (numbered chapters in the Editorial design) and a paragraph starting with **Bold words** gets a bold lead-in.</p>` : ""}
 <p class="eyebrow">[${escapeHTML(project.category || "Project")}]</p>
 <h1>${escapeHTML(project.title)}</h1>
 ${project.summary ? `<p class="lede">${escapeHTML(project.summary)}</p>` : ""}

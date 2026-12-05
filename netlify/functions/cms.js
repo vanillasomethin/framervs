@@ -139,7 +139,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed" });
 
   if (!process.env.ADMIN_PASSWORD) {
-    return json(503, { error: "The admin isn't set up yet. Add ADMIN_PASSWORD in Netlify environment variables.", missing: missingConfig() });
+    return json(503, { error: "The admin isn't set up yet. Add ADMIN_PASSWORD as a secret in Cloudflare (Workers & Pages, framervs, Settings, Variables and secrets).", missing: missingConfig() });
   }
 
   const body = parseBody(event);
@@ -157,7 +157,7 @@ exports.handler = async (event) => {
     if (!isAuthorized(event)) return json(401, { error: "Your session has expired. Please log in again." });
 
     if (!process.env.GITHUB_TOKEN) {
-      return json(503, { error: "Publishing website content needs GITHUB_TOKEN in Netlify environment variables.", missing: missingConfig(), needsGithub: true });
+      return json(503, { error: "Publishing website content needs GITHUB_TOKEN as a secret in Cloudflare (Workers & Pages, framervs, Settings, Variables and secrets).", missing: missingConfig(), needsGithub: true });
     }
 
     switch (body.action) {

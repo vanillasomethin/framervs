@@ -69,7 +69,8 @@ const cmsProjectHead = (rel, html) => {
   return [
     sharedHead(),
     `<link rel="canonical" href="${url}">`,
-    '<meta name="robots" content="index,follow,max-image-preview:large">',
+    // A project hidden from search in the admin already carries Next's noindex tag: add no second, conflicting one.
+    ...(/<meta name="robots" content="noindex/.test(html) ? [] : ['<meta name="robots" content="index,follow,max-image-preview:large">']),
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:site_name" content="Vanilla &amp; Somethin'">`,
     '<meta name="twitter:card" content="summary_large_image">',

@@ -11,6 +11,8 @@
 //    the same so no front-end code changes.
 //  - /team, /team/, /team.html: the team page lives at /team.html (its canonical URL).
 //  - /estimator/*: the estimator is a single-page app; its deep links serve its shell.
+//  - /media/*: videos and 3D models uploaded in the admin, stored in R2 (too large for
+//    the Git repository, where photos live). POST /.netlify/functions/media uploads one.
 //
 // It also runs the daily PageSpeed check on a Cron Trigger (wrangler.toml [triggers]).
 //
@@ -28,6 +30,7 @@ import searchConsole from "../netlify/functions/search-console.js";
 import shop from "../netlify/functions/shop.js";
 import studio from "../netlify/functions/studio.js";
 import submitLead from "../netlify/functions/submit-lead.js";
+import auth from "../netlify/functions/lib/auth.js";
 
 const FUNCTIONS = {
   cms: cms.handler,
@@ -90,11 +93,98 @@ const runFunction = async (name, request, url) => {
 
 const redirect = (url, path) => Response.redirect(new URL(path, url).toString(), 301);
 
+// ---------------------------------------------------------------------------
+// Media: videos and 3D models (photos stay in the repository, see cms.js)
+
+const MEDIA_TYPES = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "model/gltf-binary": "glb",
+};
+const MAX_MEDIA_BYTES = 95 * 1024 * 1024; // Workers accept request bodies up to 100 MB
+const jsonResponse = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const mediaKey = (name, ext) => {
+  const base = String(name || "file").replace(/\.[a-z0-9]+$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "file";
+  const random = crypto.getRandomValues(new Uint8Array(6)).reduce((s, b) => s + b.toString(16).padStart(2, "0"), "");
+  return `${new Date().getUTCFullYear()}/${random}-${base}.${ext}`;
+};
+
+// POST /.netlify/functions/media?name=walkthrough.mp4&type=video/mp4, body = the file. Admin only.
+const uploadMedia = async (request, env, url) => {
+  if (request.method !== "POST") return jsonResponse(405, { error: "Method not allowed" });
+  const headers = {};
+  for (const [key, value] of request.headers) headers[key.toLowerCase()] = value;
+  if (!auth.isAuthorized({ headers })) return jsonResponse(401, { error: "Your session has expired. Please log in again." });
+  const name = url.searchParams.get("name") || "";
+  let type = url.searchParams.get("type") || "";
+  if (!type && /\.glb$/i.test(name)) type = "model/gltf-binary";
+  const ext = MEDIA_TYPES[type];
+  if (!ext) return jsonResponse(400, { error: "Upload MP4 or WebM videos, or 3D models as .glb files." });
+  const size = Number(request.headers.get("content-length") || 0);
+  if (!size) return jsonResponse(411, { error: "The file is empty." });
+  if (size > MAX_MEDIA_BYTES) return jsonResponse(413, { error: "The file is larger than 95 MB. Please compress it first (for videos, 1080p H.264 at about 5 Mbps keeps a minute under 40 MB)." });
+  const key = mediaKey(name, ext);
+  await env.STUDIO_BUCKET.put(`media/${key}`, request.body, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
+  return jsonResponse(200, { url: `/media/${key}`, type, size });
+};
+
+// GET /media/<key>: served from R2 with range requests, so videos can seek and stream.
+// The Range header is parsed here (bytes=a-b, bytes=a-, bytes=-n), so the reply's
+// Content-Range is always exact.
+const parseRange = (header, size) => {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header || "").trim());
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  let start;
+  let end;
+  if (m[1] === "") {
+    const suffix = Math.min(Number(m[2]), size);
+    start = size - suffix;
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  return start <= end && start < size ? { start, end } : "unsatisfiable";
+};
+
+const serveMedia = async (request, env, url) => {
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+  const key = decodeURIComponent(url.pathname.slice("/media/".length));
+  if (!/^[\w./-]{1,200}$/.test(key) || key.includes("..")) return new Response("Not found", { status: 404 });
+  const head = await env.STUDIO_BUCKET.head(`media/${key}`);
+  if (!head) return new Response("Not found", { status: 404 });
+  const headers = new Headers();
+  head.writeHttpMetadata(headers);
+  headers.set("etag", head.httpEtag);
+  headers.set("accept-ranges", "bytes");
+  if (request.headers.get("if-none-match") === head.httpEtag) return new Response(null, { status: 304, headers });
+  const range = request.headers.has("range") ? parseRange(request.headers.get("range"), head.size) : null;
+  if (range === "unsatisfiable") {
+    headers.set("content-range", `bytes */${head.size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  if (range) {
+    const length = range.end - range.start + 1;
+    headers.set("content-range", `bytes ${range.start}-${range.end}/${head.size}`);
+    headers.set("content-length", String(length));
+    if (request.method === "HEAD") return new Response(null, { status: 206, headers });
+    const part = await env.STUDIO_BUCKET.get(`media/${key}`, { range: { offset: range.start, length } });
+    return new Response(part.body, { status: 206, headers });
+  }
+  headers.set("content-length", String(head.size));
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const object = await env.STUDIO_BUCKET.get(`media/${key}`);
+  return new Response(object.body, { status: 200, headers });
+};
+
 export default {
   async fetch(request, env) {
     useEnv(env);
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path === "/.netlify/functions/media") return uploadMedia(request, env, url);
+    if (path.startsWith("/media/")) return serveMedia(request, env, url);
 
     const fn = path.match(/^\/\.netlify\/functions\/([a-z0-9-]+)\/?$/);
     if (fn) return runFunction(fn[1], request, url);

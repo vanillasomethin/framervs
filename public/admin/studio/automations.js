@@ -35,7 +35,9 @@ const isOn = (id) => (settingsOf()[id]?.on ?? ON_BY_DEFAULT) !== false;
 // ---------------------------------------------------------------------------
 // Helpers
 
-const first = (name) => String(name || "").trim().split(/\s+/)[0] || "there";
+// First name for a greeting, skipping titles: "Mr. Rahim K" -> "Rahim", "Dr Meera Nayak" -> "Meera".
+const TITLES = /^(mr|mrs|ms|miss|mx|dr|ar|er|prof|sri|shri|smt)\.?$/i;
+const first = (name) => String(name || "").trim().split(/\s+/).find((w) => w && !TITLES.test(w)) || "there";
 const digits = (phone) => {
   const d = String(phone || "").replace(/\D/g, "");
   return d.length === 10 ? `91${d}` : d;

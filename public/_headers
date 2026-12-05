@@ -17,3 +17,9 @@
 /admin/*
   X-Robots-Tag: noindex
   Cache-Control: no-cache
+
+# Client quote pages: shared by link with one client, never indexed
+/quote/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: same-origin
+  Cache-Control: no-cache
