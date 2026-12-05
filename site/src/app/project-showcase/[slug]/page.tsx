@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   // A project added in the admin: its title, place and search description from the CMS record.
   const title = `${project.name}${project.location ? `, ${project.location.split(",")[0]}` : ""} | Vanilla & Somethin'`;
   const description = project.fromCms?.seoDescription || project.description;
-  return { title: { absolute: title }, description, openGraph: { type: "article", title, description, images: [project.cover] } };
+  return { title: { absolute: title }, description, robots: project.fromCms?.noindex ? { index: false, follow: false } : undefined, openGraph: { type: "article", title, description, images: [project.cover] } };
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
