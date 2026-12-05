@@ -3,5 +3,6 @@ Allow: /
 Disallow: /cdn-cgi/
 Disallow: /admin/
 Disallow: /onboard/
+Disallow: /quote/
 
 Sitemap: https://www.vanillasometh.in/sitemap.xml

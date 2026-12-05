@@ -196,7 +196,7 @@ for (const slug of ["mangalore", "kasaragod", "coastal-karnataka", "kerala"]) {
 // Site-wide checks across every public HTML page (not just the required list).
 // ---------------------------------------------------------------------------
 const SITE = "https://www.vanillasometh.in";
-const PRIVATE = /^(admin|onboard|cdn-cgi|estimator)\//;
+const PRIVATE = /^(admin|onboard|quote|cdn-cgi|estimator)\//;
 const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((d) => {
   const rel = dir ? `${dir}/${d.name}` : d.name;
   return d.isDirectory() ? walk(rel) : rel.endsWith(".html") ? [rel] : [];
@@ -265,7 +265,7 @@ for (const loc of sitemapLocs) {
 const robots = read("robots.txt");
 if (!/^Sitemap:\s*https:\/\/www\.vanillasometh\.in\/sitemap\.xml\s*$/m.test(robots)) errors.push("robots.txt: Sitemap line missing or wrong");
 if (/^Disallow:\s*\/\s*$/m.test(robots)) errors.push("robots.txt: site-wide Disallow");
-for (const p of ["/admin/", "/onboard/"]) if (!robots.includes(`Disallow: ${p}`)) errors.push(`robots.txt: should disallow ${p}`);
+for (const p of ["/admin/", "/onboard/", "/quote/"]) if (!robots.includes(`Disallow: ${p}`)) errors.push(`robots.txt: should disallow ${p}`);
 
 // Template placeholder copy must never return: check the built pages and the
 // site source (site/src holds the project data the pages are generated from).
