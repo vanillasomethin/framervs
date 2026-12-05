@@ -1,0 +1,212 @@
+{
+ "ref": "VSQ-2026-PADIL",
+ "contact": {
+  "whatsapp": "917411324448",
+  "email": "hello@vanillasometh.in"
+ },
+ "area": {
+  "min": 2000,
+  "max": 3600,
+  "default": 2750
+ },
+ "rates": [
+  {
+   "label": "Basic",
+   "rate": 1750,
+   "note": "economy finishes"
+  },
+  {
+   "label": "Standard",
+   "rate": 2000,
+   "note": "typical local spec",
+   "default": true
+  },
+  {
+   "label": "Premium",
+   "rate": 2500,
+   "note": "better finishes"
+  },
+  {
+   "label": "High-end",
+   "rate": 3500,
+   "note": "premium throughout"
+  }
+ ],
+ "fee": {
+  "percent": 0.03,
+  "perSqft": 100,
+  "gst": 0.18,
+  "advance": 0.1
+ },
+ "visits": {
+  "rate": 3500,
+  "default": 6,
+  "max": 15
+ },
+ "brief": [
+  "Vastu-based site planning and architectural design",
+  "Ground floor: owner's living, 3 bedrooms, kitchen, dining, pooja room, common toilet",
+  "Independent 1BHK rental unit with separate access",
+  "First-floor owner's duplex with internal staircase and future expansion",
+  "Car parking and garden on the north (front) side",
+  "Domestic well with water, drainage and septic arrangements",
+  "Modern, practical 3D front elevation",
+  "Architectural working / GFC drawings",
+  "Structural drawings: foundation, footings, columns, beams, slabs, staircase",
+  "Electrical and plumbing (MEP) drawings",
+  "Material specifications and construction details",
+  "PDF and editable AutoCAD DWG files"
+ ],
+ "items": [
+  {
+   "id": "plan",
+   "short": "Planning and architectural design",
+   "name": "Vastu-based site planning and architectural design",
+   "required": true,
+   "weight": 30,
+   "covers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    12
+   ],
+   "weeksText": "about 3 weeks",
+   "includes": [
+    "Site visit and study of the plot's shape, levels, setbacks and FAR",
+    "Two Vastu-based layout options for the ground floor (3 bedrooms, pooja room), the independent 1BHK with its own entrance, and the first-floor duplex with internal stair and room to expand",
+    "North-side parking and garden, with positions for the well, septic tank and soak pit",
+    "Final plans, sections and elevations of the chosen option"
+   ]
+  },
+  {
+   "id": "elev",
+   "short": "3D front elevation",
+   "name": "3D front elevation",
+   "covers": [
+    7
+   ],
+   "weeksText": "about 2 weeks",
+   "includes": [
+    "Two elevation design options",
+    "3D model of the house, with elevation drawings",
+    "Three rendered 3D views of the final design",
+    "Colour and material palette for the facade"
+   ],
+   "perSqft": 13
+  },
+  {
+   "id": "permit",
+   "short": "Building permission drawings",
+   "name": "Drawings for building permission",
+   "tag": "Recommended",
+   "weight": 5,
+   "covers": [
+    1
+   ],
+   "weeksText": "about 1 week, alongside the working drawings",
+   "includes": [
+    "Drawing set and area statement for the Mangaluru City Corporation submission",
+    "Responses to authority queries on the drawings"
+   ]
+  },
+  {
+   "id": "gfc",
+   "short": "Working (GFC) drawings",
+   "name": "Architectural working (GFC) drawings",
+   "weight": 25,
+   "covers": [
+    8,
+    12
+   ],
+   "weeksText": "about 4 weeks",
+   "includes": [
+    "Dimensioned plans, sections and elevations for construction",
+    "Staircase, toilet, kitchen and compound wall details",
+    "Door and window schedule, flooring and finishes layout"
+   ]
+  },
+  {
+   "id": "str",
+   "short": "Structural drawings",
+   "name": "Structural drawings",
+   "weight": 15,
+   "covers": [
+    9
+   ],
+   "weeksText": "about 3 weeks, alongside the working drawings",
+   "includes": [
+    "Foundation and footing layout and details",
+    "Column, beam and slab layouts with reinforcement",
+    "Staircase structure, designed for the future first-floor expansion"
+   ]
+  },
+  {
+   "id": "mep",
+   "short": "Electrical and plumbing drawings",
+   "name": "Electrical and plumbing (MEP) drawings",
+   "weight": 10,
+   "covers": [
+    6,
+    10
+   ],
+   "weeksText": "about 2 weeks, alongside the working drawings",
+   "includes": [
+    "Electrical points, lighting and DB layouts, with separate metering for the rental unit",
+    "Water supply from the well and sump to the overhead tank",
+    "Drainage, septic tank, soak pit and rainwater layouts"
+   ]
+  },
+  {
+   "id": "spec",
+   "short": "Specifications and details",
+   "name": "Material specifications and construction details",
+   "weight": 5,
+   "covers": [
+    11
+   ],
+   "weeksText": "about 1 week",
+   "includes": [
+    "Specification of materials and finishes for your contractor to price",
+    "Typical construction details: waterproofing, sunshades, parapets, joinery"
+   ]
+  }
+ ],
+ "booking": {
+  "discount": 0.05,
+  "until": "2026-12-12"
+ },
+ "timeline": {
+  "base": 3,
+  "after": [
+   [
+    "elev",
+    2
+   ],
+   [
+    "spec",
+    1
+   ]
+  ],
+  "parallel": [
+   [
+    "gfc",
+    4
+   ],
+   [
+    "str",
+    3
+   ],
+   [
+    "mep",
+    2
+   ],
+   [
+    "permit",
+    1
+   ]
+  ]
+ }
+}

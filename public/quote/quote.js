@@ -1,82 +1,70 @@
-// Client quote pages: /quote/<slug>/ sets window.QUOTE (the client's brief, scope items and fee
-// rule) and loads this script, which lets the client pick their scope, area and construction
-// standard and see the fee, payment stages and timeline update as they go.
+// Client quote pages: /quote/<slug>/ loads /quote/calc.js and this script with
+// data-quote="<slug>". The quote's settings (brief, scope items, rates, fee rule, booking
+// offer) are in /quote/<slug>/quote.json; the arithmetic is in calc.js, shared with the
+// booking function so the amount paid is the amount shown.
 //
-// Fee rule: the design fee is the higher of
-//   percent  x estimated construction cost (area x construction rate), and
-//   perSqft  x built-up area.
-// Each scope item takes its weight's share of that fee; site visits are priced per visit.
-// The selection is kept in the address (#a=..&r=..&x=..&v=..), so a link reopens the same quote.
+// The client picks their scope, area and construction standard and sees the fee, payment
+// stages and timeline update. The selection is kept in the address (#a=..&r=..&x=..&v=..),
+// so a link reopens the same quote. While the early-booking offer is open they can book
+// by paying the advance through Razorpay (netlify/functions/quote.js).
 
-(() => {
-  const Q = window.QUOTE;
+(async () => {
+  const slug = document.currentScript.dataset.quote;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const inr = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
   const lakh = (n) => (n >= 1e5 ? `₹${(n / 1e5).toLocaleString("en-IN", { maximumFractionDigits: 2 })} lakh` : inr(n));
-  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const pct = (f) => `${Math.round(f * 100)}%`;
+  const fmtDay = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
+  const { calc, normalise, bookingOpen } = window.quoteCalc;
+
+  const Q = await (await fetch(`/quote/${slug}/quote.json`, { cache: "no-cache" })).json();
+  const api = (action, data) =>
+    fetch("/.netlify/functions/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, slug, ...data }) })
+      .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j; });
 
   // ---- state (from the address, else defaults) ----
   const hash = new URLSearchParams(location.hash.slice(1));
-  const state = {
-    area: clamp(Number(hash.get("a")) || Q.area.default, Q.area.min, Q.area.max),
-    rate: Number(hash.get("r")) || Q.rates.find((r) => r.default).rate,
-    items: new Set(hash.has("x") ? hash.get("x").split(",").filter(Boolean) : Q.items.filter((i) => i.default !== false).map((i) => i.id)),
-    visits: clamp(hash.has("v") ? Number(hash.get("v")) : Q.visits.default, 0, Q.visits.max),
-  };
-  Q.items.filter((i) => i.required).forEach((i) => state.items.add(i.id));
-
-  // ---- maths ----
-  const calc = () => {
-    const cost = state.area * state.rate;
-    const byPercent = cost * Q.fee.percent;
-    const bySqft = state.area * Q.fee.perSqft;
-    const fullFee = Math.max(byPercent, bySqft);
-    const chosen = Q.items.filter((i) => state.items.has(i.id));
-    const share = (i) => Math.round((fullFee * i.weight) / 1000) * 10;
-    const lines = chosen.map((i) => ({ item: i, amount: share(i) }));
-    const design = lines.reduce((n, l) => n + l.amount, 0);
-    const visits = state.visits * Q.visits.rate;
-    const subtotal = design + visits;
-    const gst = Math.round(subtotal * Q.fee.gst);
-    const has = (id) => state.items.has(id);
-    const weeks = Q.timeline(has);
-    return { share, cost, byPercent, bySqft, fullFee, basis: byPercent >= bySqft ? "percent" : "sqft", lines, design, visits, subtotal, gst, total: subtotal + gst, weeks };
-  };
+  const start = normalise(Q, { a: hash.get("a"), r: hash.get("r"), x: hash.has("x") ? hash.get("x") : Q.items.filter((i) => i.default !== false).map((i) => i.id), v: hash.get("v") });
+  const state = { area: start.area, rate: start.rate, items: start.items, visits: start.visits };
+  const sel = () => ({ a: state.area, r: state.rate, x: [...state.items], v: state.visits });
+  let online = { onlinePayment: false, open: bookingOpen(Q) };
+  let booked = null;
 
   // ---- static parts ----
-  const rateOptions = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}</small></label>`).join("");
-  $("#rates").innerHTML = rateOptions + `<label><input type="radio" name="rate" value="custom"><b>My own figure</b><small>From the estimator or a contractor</small></label>`;
+  $("#rates").innerHTML = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}</small></label>`).join("")
+    + `<label><input type="radio" name="rate" value="custom"><b>My own figure</b><small>From the estimator or a contractor</small></label>`;
   $("#items").innerHTML = Q.items.map((i) => `<label class="item">
       <input type="checkbox" name="item" value="${i.id}"${i.required ? " disabled" : ""}>
       <div><h3>${esc(i.name)}${i.required ? '<span class="tag req">Core</span>' : i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}</h3>
         <ul>${i.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <div class="meta">Covers your points ${i.covers.join(", ")} · ${esc(i.weeksText)}</div></div>
       <div class="amt" data-amt="${i.id}"></div></label>`).join("");
+  document.querySelectorAll("[data-pct]").forEach((el) => { el.textContent = pct(el.dataset.pct === "discount" ? Q.booking.discount : Q.fee.advance); });
+  if (Q.booking) $("#offer-until").textContent = fmtDay(Q.booking.until);
 
   // ---- inputs ----
   const areaRange = $("#area-range"), areaNum = $("#area-num"), customRate = $("#rate-custom"), visitsRange = $("#visits");
   areaRange.min = areaNum.min = Q.area.min; areaRange.max = areaNum.max = Q.area.max; areaRange.step = 50;
   visitsRange.max = Q.visits.max;
   const presetRate = Q.rates.some((r) => r.rate === state.rate);
-  document.querySelectorAll('input[name=rate]').forEach((el) => { el.checked = presetRate ? Number(el.value) === state.rate : el.value === "custom"; });
+  document.querySelectorAll("input[name=rate]").forEach((el) => { el.checked = presetRate ? Number(el.value) === state.rate : el.value === "custom"; });
   customRate.value = presetRate ? "" : state.rate;
-  document.querySelectorAll('input[name=item]').forEach((el) => { el.checked = state.items.has(el.value); });
+  $("#custom-row").hidden = presetRate;
+  document.querySelectorAll("input[name=item]").forEach((el) => { el.checked = state.items.has(el.value); });
 
   const onRate = () => {
-    const picked = document.querySelector('input[name=rate]:checked').value;
+    const picked = document.querySelector("input[name=rate]:checked").value;
     $("#custom-row").hidden = picked !== "custom";
-    if (picked === "custom") state.rate = clamp(Number(customRate.value) || 2000, 1000, 10000);
-    else state.rate = Number(picked);
+    state.rate = picked === "custom" ? normalise(Q, { r: customRate.value || 2000 }).rate : Number(picked);
     render();
   };
   areaRange.addEventListener("input", () => { state.area = Number(areaRange.value); render(); });
-  areaNum.addEventListener("change", () => { state.area = clamp(Math.round(Number(areaNum.value) || Q.area.default), Q.area.min, Q.area.max); render(); });
+  areaNum.addEventListener("change", () => { state.area = normalise(Q, { a: areaNum.value }).area; render(); });
   $("#rates").addEventListener("change", onRate);
   customRate.addEventListener("input", onRate);
   $("#items").addEventListener("change", (e) => { if (e.target.name === "item") { e.target.checked ? state.items.add(e.target.value) : state.items.delete(e.target.value); render(); } });
   visitsRange.addEventListener("input", () => { state.visits = Number(visitsRange.value); render(); });
-  $("#custom-row").hidden = presetRate;
 
   // ---- output ----
   const summaryText = (c) => [
@@ -89,36 +77,45 @@
   ].join("\n");
 
   const render = () => {
-    const c = calc();
+    const c = calc(Q, sel());
     areaRange.value = state.area; areaNum.value = state.area;
     $("#visits-out").textContent = state.visits ? `${state.visits} visit${state.visits === 1 ? "" : "s"} · ${inr(c.visits)}` : "None";
     $("#cost-out").textContent = `Estimated construction cost: ${lakh(c.cost)} (${state.area.toLocaleString("en-IN")} sq.ft × ${inr(state.rate)})`;
-    Q.items.forEach((i) => {
-      const amt = c.share(i);
-      $(`[data-amt="${i.id}"]`).innerHTML = `${inr(amt)}<small>${state.items.has(i.id) ? "included" : "not selected"}</small>`;
-    });
+    Q.items.forEach((i) => { $(`[data-amt="${i.id}"]`).innerHTML = `${inr(c.share(i))}<small>${state.items.has(i.id) ? "included" : "not selected"}</small>`; });
     $("#summary-rows").innerHTML = [
       ...c.lines.map((l) => `<div class="sum-row"><span>${esc(l.item.short)}</span><span>${inr(l.amount)}</span></div>`),
       state.visits ? `<div class="sum-row"><span>Site visits (${state.visits})</span><span>${inr(c.visits)}</span></div>` : "",
       `<div class="sum-row"><span>Subtotal</span><span>${inr(c.subtotal)}</span></div>`,
-      `<div class="sum-row"><span>GST ${Math.round(Q.fee.gst * 100)}%</span><span>${inr(c.gst)}</span></div>`,
+      `<div class="sum-row"><span>GST ${pct(Q.fee.gst)}</span><span>${inr(c.gst)}</span></div>`,
       `<div class="sum-row total"><span>Total</span><span>${inr(c.total)}</span></div>`,
     ].join("");
-    $("#basis").innerHTML = `Full design fee: the higher of ${Q.fee.percent * 100}% of construction cost (${inr(c.byPercent)}) and ${inr(Q.fee.perSqft)}/sq.ft (${inr(c.bySqft)}), so <b>${inr(c.fullFee)}</b>. Your selection is ${Math.round((c.design / c.fullFee) * 100)}% of it.`;
+    const fixed = Q.items.filter((i) => i.perSqft);
+    $("#basis").innerHTML = `Fee basis: the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(Q.fee.perSqft)}/sq.ft (${inr(c.bySqft)}), so <b>${inr(c.fullFee)}</b>; each drawing package is a fixed share of it.${fixed.map((i) => ` ${esc(i.short)} is priced on its own at ${inr(i.perSqft)}/sq.ft of built-up area (${inr(c.share(i))}).`).join("")}`;
     $("#weeks").textContent = `About ${c.weeks} weeks for the selected design work, if each submission is approved within 7 days.`;
 
+    // Early-booking offer (discounted figures).
+    const d = calc(Q, sel(), { discount: true });
+    $("#offer").hidden = !online.open || Boolean(booked);
+    $("#wa").classList.toggle("ghost", !$("#offer").hidden);
+    $("#o-fee").textContent = inr(d.designNet);
+    $("#o-save").textContent = inr(c.total - d.total);
+    $("#o-total").textContent = inr(d.total);
+    $("#o-adv").textContent = $("#o-adv2").textContent = inr(d.advanceTotal);
+    const mbar = $("#mbar-total");
+    if (mbar) mbar.textContent = inr(online.open && !booked ? d.total : c.total);
+
     // Payment stages: an advance on appointment, then each item on delivery; visits as they happen.
-    const advance = Math.round(c.design * Q.fee.advance);
-    let left = c.design - advance;
+    let left = c.design - c.advance;
     const stages = c.lines.map((l, idx) => {
       const amt = idx === c.lines.length - 1 ? left : Math.round(l.amount * (1 - Q.fee.advance));
       left -= amt;
       return [`On delivery: ${l.item.short}`, amt];
     });
     $("#payments").innerHTML = `<thead><tr><th>Stage</th><th class="n">Amount</th><th class="n">With GST</th></tr></thead><tbody>${[
-      [`Advance on appointment (${Q.fee.advance * 100}% of the design fee)`, advance], ...stages,
+      [`Advance on appointment (${pct(Q.fee.advance)} of the design fee)`, c.advance], ...stages,
       ...(state.visits ? [[`Site visits, billed after each visit (${inr(Q.visits.rate)} each)`, c.visits]] : []),
     ].map(([s, a]) => `<tr><td>${esc(s)}</td><td class="n">${inr(a)}</td><td class="n">${inr(a * (1 + Q.fee.gst))}</td></tr>`).join("")}</tbody>`;
+    $("#pay-note").textContent = online.open ? `Book online by ${fmtDay(Q.booking.until)} and ${pct(Q.booking.discount)} comes off the design fee, so every stage above is ${pct(Q.booking.discount)} lower.` : "";
 
     // Requirement checklist: which of the client's points the selection covers.
     $("#map").innerHTML = Q.brief.map((b, n) => {
@@ -127,16 +124,62 @@
       return `<tr><td>${n + 1}</td><td>${esc(b)}</td><td>${inSel.length ? `<span class="ok">✓</span> ${inSel.map((i) => esc(i.short)).join(", ")}` : `<span class="hint">Not selected (${by.map((i) => esc(i.short)).join(", ")})</span>`}</td></tr>`;
     }).join("");
 
-    const bar = $("#mbar-total");
-    if (bar) bar.textContent = inr(c.total);
-
-    // Keep the selection in the address so the link reopens it.
-    const h = `a=${state.area}&r=${state.rate}&x=${[...state.items].join(",")}&v=${state.visits}`;
-    history.replaceState(null, "", `#${h}`);
+    history.replaceState(null, "", `#a=${state.area}&r=${state.rate}&x=${[...state.items].join(",")}&v=${state.visits}`);
     const text = summaryText(c);
     $("#wa").href = `https://wa.me/${Q.contact.whatsapp}?text=${encodeURIComponent(text)}`;
     $("#mail").href = `mailto:${Q.contact.email}?subject=${encodeURIComponent(`Quote ${Q.ref}: my selection`)}&body=${encodeURIComponent(text)}`;
   };
+
+  // ---- booking ----
+  const dlg = $("#book-dlg"), form = $("#book-form"), err = $("#book-err"), payBtn = $("#book-pay");
+  $("#book-open").addEventListener("click", () => {
+    const d = calc(Q, sel(), { discount: true });
+    if (!online.onlinePayment) {
+      // Offer still applies; book by message while online payment isn't set up.
+      const text = `Hello Vanilla & Somethin', I'd like to book with the early-booking discount (quote ${Q.ref}). Total after discount ${inr(d.total)}, booking advance ${inr(d.advanceTotal)}.\nMy selection: ${location.href}`;
+      window.open(`https://wa.me/${Q.contact.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      return;
+    }
+    $("#book-sum").textContent = `You pay ${inr(d.advanceTotal)} now (${pct(Q.fee.advance)} advance plus GST). Your total after the ${pct(Q.booking.discount)} early-booking discount is ${inr(d.total)}.`;
+    err.textContent = "";
+    dlg.showModal();
+  });
+  $("#book-cancel").addEventListener("click", () => dlg.close());
+  const loadCheckout = () => window.Razorpay ? Promise.resolve() : new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = () => fail(new Error("Could not load the payment window. Please check your connection."));
+    document.head.appendChild(s);
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(form));
+    err.textContent = ""; payBtn.disabled = true; payBtn.textContent = "Opening payment…";
+    try {
+      const res = await api("book", { selection: sel(), name: v.name, phone: v.phone, email: v.email });
+      await loadCheckout();
+      dlg.close();
+      const paid = await new Promise((ok, fail) => {
+        const rz = new window.Razorpay({
+          key: res.razorpay.key, amount: res.razorpay.amount, currency: "INR", order_id: res.razorpay.orderId,
+          name: "Vanilla & Somethin'", description: `Booking advance · ${Q.ref}`,
+          prefill: { name: v.name, contact: v.phone, email: v.email }, notes: { booking: res.booking }, theme: { color: "#380100" },
+          handler: (p) => api("verify", p).then(ok, fail),
+          modal: { ondismiss: () => fail(new Error("cancelled")) },
+        });
+        rz.on("payment.failed", (r) => fail(new Error((r.error && r.error.description) || "The payment didn't go through.")));
+        rz.open();
+      });
+      booked = paid.booking;
+      $("#booked").hidden = false;
+      $("#booked").innerHTML = `<p class="offer-h">Booked. Thank you!</p><p class="basis" style="margin:0">Booking <b>${esc(booked.id)}</b> · advance ${inr(booked.advanceTotal)} received (Razorpay ${esc(booked.paymentId)}). We'll call you within one working day to fix the site visit. Your total after the discount is ${inr(booked.total)}.</p>`;
+      if (window.gtag) gtag("event", "purchase", { transaction_id: booked.id, value: booked.advanceTotal, currency: "INR" });
+      render();
+    } catch (x) {
+      if (x.message !== "cancelled") { if (!dlg.open) dlg.showModal(); err.textContent = x.message; }
+    } finally {
+      payBtn.disabled = false; payBtn.textContent = "Pay securely";
+    }
+  });
 
   $("#copy").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = "Link copied"; } catch { prompt("Copy this link:", location.href); }
@@ -144,4 +187,5 @@
   });
   $("#print").addEventListener("click", () => print());
   render();
+  api("config", {}).then((cfg) => { online = cfg; render(); }).catch(() => {});
 })();
