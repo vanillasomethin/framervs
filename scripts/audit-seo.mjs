@@ -97,6 +97,7 @@ if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasom
 const projectPageSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/app/project-showcase/[slug]/page.tsx"), "utf8");
 const projectDataSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/lib/projects.ts"), "utf8");
 if (!projectDataSource.includes("noindex: p.noindex === true")) errors.push("CMS showcase projects must preserve the admin noindex flag");
+if (!projectDataSource.includes('fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true }')) errors.push("CMS edits to designed showcase projects must preserve the admin noindex flag");
 if (!projectPageSource.includes("robots: project.fromCms?.noindex ? { index: false, follow: false }")) errors.push("CMS showcase metadata must emit noindex for projects marked noindex");
 
 const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
