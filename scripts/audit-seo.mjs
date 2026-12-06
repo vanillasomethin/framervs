@@ -94,6 +94,21 @@ if (!siteLayout.includes("https://news.google.com/swg/js/v1/publisher.js")) erro
 if (!siteFooter.includes("google-add-preferred-source-btn")) errors.push("Google Preferred Sources button missing from site footer");
 if (!siteFooter.includes("https://www.google.com/preferences/source?q=vanillasometh.in")) errors.push("Google Preferred Sources fallback link missing from site footer");
 
+// The budget guides point to the plot-size worked examples (they were linked only from the construction cost guide and each other).
+for (const guidePage of ["home-budget-allocation/index.html", "compare-construction-quotations/index.html"]) {
+  const guideHtml = read(guidePage);
+  for (const plotGuide of ["/30x40-house-construction-cost/", "/40x60-house-construction-cost/"]) {
+    if (!guideHtml.includes(`href="${plotGuide}"`)) errors.push(`${guidePage}: should link to ${plotGuide}`);
+  }
+}
+// A published, indexable project must not show placeholder wording in the snippet Google displays.
+const publishedCmsProjects = (JSON.parse(read("content.json")).cms?.projects || []);
+for (const project of publishedCmsProjects.filter((p) => p.status === "published" && !p.noindex)) {
+  for (const field of ["seoDescription", "summary"]) {
+    if (/to be confirmed|scope to confirm|\btbd\b|to be added/i.test(project[field] || "")) errors.push(`CMS project ${project.slug}: ${field} contains placeholder wording ("${project[field]}")`);
+  }
+}
+
 const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
 if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) errors.push("Commercial project pages missing conditional service CTA");
 if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");
