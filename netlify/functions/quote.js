@@ -48,7 +48,7 @@ const razorpay = async (path, body) => {
 const syncCrm = async (store, booking) => {
   if (booking.crmSynced) return;
   const at = new Date().toISOString();
-  const notes = `Booked online from quote ${booking.ref}: paid booking advance ${inr(booking.advanceTotal)} (Razorpay ${booking.paymentId}). Scope: ${booking.lines.map((l) => l.name).join(", ")}; ${booking.selection.visits} site visits; ${booking.selection.area} sq.ft. Design fee after the early-booking discount ${inr(booking.designNet)}; total with visits and GST ${inr(booking.total)}.`;
+  const notes = `Booked online from quote ${booking.ref}: paid booking advance ${inr(booking.advanceTotal)} (Razorpay ${booking.paymentId}). Scope${booking.package ? ` (${booking.package})` : ""}: ${booking.lines.map((l) => l.name).join(", ")}; ${booking.visitsIncluded ? "site visits included in project management" : `${booking.selection.visits} site visits`}; ${booking.selection.area} sq.ft. Design fee after the early-booking discount ${inr(booking.designNet)}; total with visits and GST ${inr(booking.total)}.`;
   const activity = { id: id("ac_"), type: "note", notes: notes.slice(0, 600), at, by: "Website" };
   await mutate(store, "c/leads", (doc) => {
     const items = (doc && doc.items) || [];
@@ -102,6 +102,7 @@ exports.handler = async (event) => {
         quote: body.slug, ref: Q.ref, name, phone, email, createdAt: new Date().toISOString(), status: "awaiting_payment",
         selection: { area: c.sel.area, rate: c.sel.rate, items: [...c.sel.items], visits: c.sel.visits },
         lines: c.lines.map((l) => ({ id: l.item.id, name: l.item.name, amount: l.amount })),
+        package: c.package ? c.package.name : "", visitsIncluded: c.visitsIncluded,
         design: c.design, discount: c.discount, designNet: c.designNet, visits: c.visits, subtotal: c.subtotal, gst: c.gst, total: c.total,
         advance: c.advance, advanceGst: c.advanceGst, advanceTotal: c.advanceTotal,
       };

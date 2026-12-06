@@ -33,8 +33,13 @@
   }
  ],
  "fee": {
-  "percent": 0.03,
-  "perSqft": 100,
+  "tiers": [
+   {
+    "from": 3500,
+    "factor": 1.3,
+    "label": "High-end construction"
+   }
+  ],
   "gst": 0.18,
   "advance": 0.1
  },
@@ -63,7 +68,7 @@
    "short": "Planning and architectural design",
    "name": "Vastu-based site planning and architectural design",
    "required": true,
-   "weight": 30,
+   "perSqft": 17,
    "covers": [
     1,
     2,
@@ -78,13 +83,14 @@
     "Site visit and study of the plot's shape, levels, setbacks and FAR",
     "Two Vastu-based layout options for the ground floor (3 bedrooms, pooja room), the independent 1BHK with its own entrance, and the first-floor duplex with internal stair and room to expand",
     "North-side parking and garden, with positions for the well, septic tank and soak pit",
-    "Final plans, sections and elevations of the chosen option"
+    "Final plans and concept sections of the chosen option"
    ]
   },
   {
    "id": "elev",
    "short": "3D front elevation",
    "name": "3D front elevation",
+   "perSqft": 13,
    "covers": [
     7
    ],
@@ -92,17 +98,16 @@
    "includes": [
     "Two elevation design options",
     "3D model of the house, with elevation drawings",
-    "Three rendered 3D views of the final design",
+    "Five rendered exterior views of the final design",
     "Colour and material palette for the facade"
-   ],
-   "perSqft": 13
+   ]
   },
   {
    "id": "permit",
    "short": "Building permission drawings",
    "name": "Drawings for building permission",
    "tag": "Recommended",
-   "weight": 5,
+   "perSqft": 5,
    "covers": [
     1
    ],
@@ -113,26 +118,10 @@
    ]
   },
   {
-   "id": "gfc",
-   "short": "Working (GFC) drawings",
-   "name": "Architectural working (GFC) drawings",
-   "weight": 25,
-   "covers": [
-    8,
-    12
-   ],
-   "weeksText": "about 4 weeks",
-   "includes": [
-    "Dimensioned plans, sections and elevations for construction",
-    "Staircase, toilet, kitchen and compound wall details",
-    "Door and window schedule, flooring and finishes layout"
-   ]
-  },
-  {
    "id": "str",
    "short": "Structural drawings",
    "name": "Structural drawings",
-   "weight": 15,
+   "perSqft": 12,
    "covers": [
     9
    ],
@@ -144,33 +133,135 @@
    ]
   },
   {
+   "id": "gfc",
+   "short": "Civil working drawings",
+   "name": "Civil working (GFC) drawings",
+   "perSqft": 13,
+   "covers": [
+    8,
+    12
+   ],
+   "weeksText": "about 4 weeks",
+   "includes": [
+    "Dimensioned plans, sections and elevations for construction",
+    "Centre-line, setting-out and masonry layouts",
+    "Staircase, toilet, kitchen and compound wall details",
+    "Lighting layout (fixture positions; wiring is in the electrical drawings)"
+   ]
+  },
+  {
    "id": "mep",
-   "short": "Electrical and plumbing drawings",
-   "name": "Electrical and plumbing (MEP) drawings",
-   "weight": 10,
+   "short": "Electrical, plumbing and AC drawings",
+   "name": "Services: electrical, plumbing and AC (MEP) drawings",
+   "perSqft": 12,
    "covers": [
     6,
     10
    ],
    "weeksText": "about 2 weeks, alongside the working drawings",
    "includes": [
-    "Electrical points, lighting and DB layouts, with separate metering for the rental unit",
+    "Electrical points, wiring, conduit and DB layouts, with separate metering for the rental unit",
     "Water supply from the well and sump to the overhead tank",
-    "Drainage, septic tank, soak pit and rainwater layouts"
+    "Drainage, septic tank, soak pit and rainwater layouts",
+    "AC and ventilation points"
    ]
   },
   {
    "id": "spec",
-   "short": "Specifications and details",
-   "name": "Material specifications and construction details",
-   "weight": 5,
+   "short": "Doors, finishes and specifications",
+   "name": "Doors and windows, finishes, false ceiling and specifications",
+   "perSqft": 8,
    "covers": [
     11
    ],
    "weeksText": "about 1 week",
    "includes": [
+    "Door and window schedule and details",
+    "Flooring and finishes layout, and false ceiling plans",
     "Specification of materials and finishes for your contractor to price",
-    "Typical construction details: waterproofing, sunshades, parapets, joinery"
+    "Typical construction details: waterproofing, sunshades, parapets"
+   ]
+  },
+  {
+   "id": "int",
+   "short": "Interiors with 3D views",
+   "name": "Interior design with 3D views",
+   "default": false,
+   "perSqft": 25,
+   "covers": [],
+   "weeksText": "about 4 weeks, alongside the working drawings",
+   "includes": [
+    "Furniture layouts for every room",
+    "3D views of the living, dining, kitchen and bedrooms",
+    "Furnishing, artefact and appliance schedules",
+    "Joinery drawings for wardrobes, kitchen and TV units"
+   ]
+  },
+  {
+   "id": "land",
+   "short": "Landscape",
+   "name": "Landscape design",
+   "default": false,
+   "perSqft": 7,
+   "covers": [
+    5
+   ],
+   "weeksText": "about 2 weeks, alongside the working drawings",
+   "includes": [
+    "North garden, paving and parking layout",
+    "Planting plan and schedule",
+    "Compound wall, gate and well surround details",
+    "Garden lighting and drainage points"
+   ]
+  },
+  {
+   "id": "boq",
+   "short": "Bill of quantities",
+   "name": "Bill of quantities (BOQ)",
+   "default": false,
+   "perSqft": 5,
+   "covers": [
+    11
+   ],
+   "weeksText": "about 2 weeks, after the working drawings",
+   "includes": [
+    "Item-wise quantities from the drawings",
+    "A priced estimate at current Mangaluru rates",
+    "A format contractors can quote against, so their prices compare like for like"
+   ]
+  },
+  {
+   "id": "handover",
+   "short": "As-builts and handover",
+   "name": "As-built drawings and handover pack",
+   "default": false,
+   "perSqft": 3,
+   "billing": "At handover: as-built drawings and handover pack",
+   "covers": [
+    12
+   ],
+   "weeksText": "at the end of construction",
+   "includes": [
+    "Drawings updated to what was actually built",
+    "Services routes recorded for future repairs",
+    "Warranties, manuals and contacts in one handover file"
+   ]
+  },
+  {
+   "id": "pm",
+   "short": "Project and vendor management",
+   "name": "Project and vendor management (full service)",
+   "default": false,
+   "perSqft": 60,
+   "visitsIncluded": true,
+   "billing": "During construction: project and vendor management, billed in equal monthly parts",
+   "covers": [],
+   "weeksText": "through construction",
+   "includes": [
+    "Contractor and vendor shortlisting, tender and quotation comparison, appointment support",
+    "Project schedule and monitoring, procurement support and selections support",
+    "Monthly site supervision and stage inspections (site visits included)",
+    "Running bill verification, payment certification and handover"
    ]
   }
  ],
@@ -188,6 +279,10 @@
    [
     "spec",
     1
+   ],
+   [
+    "boq",
+    2
    ]
   ],
   "parallel": [
@@ -206,7 +301,89 @@
    [
     "permit",
     1
+   ],
+   [
+    "int",
+    4
+   ],
+   [
+    "land",
+    2
    ]
   ]
- }
+ },
+ "packages": [
+  {
+   "id": "brief",
+   "name": "Your brief",
+   "note": "The 12 points in your enquiry",
+   "items": [
+    "plan",
+    "elev",
+    "permit",
+    "str",
+    "gfc",
+    "mep",
+    "spec"
+   ]
+  },
+  {
+   "id": "A",
+   "name": "A · Basic",
+   "note": "Plans, 3D elevation, concept sections and 5 exterior renders",
+   "items": [
+    "plan",
+    "elev"
+   ]
+  },
+  {
+   "id": "B",
+   "name": "B · Structural + sanction",
+   "note": "A, plus permission, structural and civil working drawings",
+   "items": [
+    "plan",
+    "elev",
+    "permit",
+    "str",
+    "gfc"
+   ]
+  },
+  {
+   "id": "C",
+   "name": "C · Complete drawing set",
+   "note": "B, plus services, finishes, interiors, landscape, BOQ and as-builts",
+   "items": [
+    "plan",
+    "elev",
+    "permit",
+    "str",
+    "gfc",
+    "mep",
+    "spec",
+    "int",
+    "land",
+    "boq",
+    "handover"
+   ]
+  },
+  {
+   "id": "D",
+   "name": "D · Full service",
+   "note": "C, plus project and vendor management with monthly supervision",
+   "items": [
+    "plan",
+    "elev",
+    "permit",
+    "str",
+    "gfc",
+    "mep",
+    "spec",
+    "int",
+    "land",
+    "boq",
+    "handover",
+    "pm"
+   ]
+  }
+ ]
 }
