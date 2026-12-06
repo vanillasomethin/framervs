@@ -185,6 +185,14 @@ if (!rootSitemap.includes("sitemap-locations.xml")) errors.push("Sitemap index d
 if (!rootSitemap.includes("sitemap-cms.xml")) errors.push("Sitemap index does not reference CMS sitemap");
 const pages = fs.existsSync(path.join(root, "sitemap-pages.xml")) ? read("sitemap-pages.xml") : "";
 if (!pages.includes("/commercial-design/")) errors.push("Pages sitemap missing commercial design landing page");
+for (const slug of [
+  "interior-design-cost-karnataka", "2bhk-interior-design-cost", "3bhk-interior-design-cost",
+  "modular-kitchen-cost-karnataka", "wardrobe-cost-karnataka",
+  "30x40-house-construction-cost", "40x60-house-construction-cost"
+]) {
+  if (!pages.includes(`/${slug}/`)) errors.push(`Pages sitemap missing cost guide ${slug}`);
+}
+
 for (const slug of ["landscape-design", "project-management", "renovation-and-short-stay-design", "permits-and-licensing-support"]) {
   if (!pages.includes(`/${slug}/`)) errors.push(`Pages sitemap missing ${slug}`);
 }
