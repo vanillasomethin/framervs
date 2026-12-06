@@ -3,7 +3,7 @@
 // offer) are in /quote/<slug>/quote.json; the arithmetic is in calc.js, shared with the
 // booking function so the amount paid is the amount shown.
 //
-// The client picks their scope, area and construction standard and sees the fee, payment
+// The client picks a package (Q.packages) or their own mix of scope items, the area and construction standard and sees the fee, payment
 // stages and timeline update. The selection is kept in the address (#a=..&r=..&x=..&v=..),
 // so a link reopens the same quote. While the early-booking offer is open they can book
 // by paying the advance through Razorpay (netlify/functions/quote.js).
@@ -16,7 +16,7 @@
   const lakh = (n) => (n >= 1e5 ? `₹${(n / 1e5).toLocaleString("en-IN", { maximumFractionDigits: 2 })} lakh` : inr(n));
   const pct = (f) => `${Math.round(f * 100)}%`;
   const fmtDay = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
-  const { calc, normalise, bookingOpen } = window.quoteCalc;
+  const { calc, normalise, bookingOpen, tierFor, packageRate } = window.quoteCalc;
 
   const Q = await (await fetch(`/quote/${slug}/quote.json`, { cache: "no-cache" })).json();
   const api = (action, data) =>
@@ -32,15 +32,31 @@
   let booked = null;
 
   // ---- static parts ----
-  const feeFor = (rate) => ((Q.fee.tiers || []).filter((t) => rate >= t.from).sort((a, b) => b.from - a.from)[0] || Q.fee).perSqft;
-  $("#rates").innerHTML = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}${Q.fee.tiers ? ` · design fee ${inr(feeFor(r.rate))}/sq.ft` : ""}</small></label>`).join("")
+  const feeNote = (rate) => {
+    const t = tierFor(Q, rate);
+    if (t && t.factor) return ` · design fees +${pct(t.factor - 1)}`;
+    if (Q.fee.tiers && Q.fee.perSqft && !Q.fee.percent) return ` · design fee ${inr((t || Q.fee).perSqft)}/sq.ft`;
+    return "";
+  };
+  $("#rates").innerHTML = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}${feeNote(r.rate)}</small></label>`).join("")
     + `<label><input type="radio" name="rate" value="custom"><b>My own figure</b><small>From the estimator or a contractor</small></label>`;
   $("#items").innerHTML = Q.items.map((i) => `<label class="item">
       <input type="checkbox" name="item" value="${i.id}"${i.required ? " disabled" : ""}>
       <div><h3>${esc(i.name)}${i.required ? '<span class="tag req">Core</span>' : i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}</h3>
         <ul>${i.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-        <div class="meta">Covers your points ${i.covers.join(", ")} · ${esc(i.weeksText)}</div></div>
+        <div class="meta">${i.covers.length ? `Covers your points ${i.covers.join(", ")}` : "Beyond your brief"}${i.perSqft ? ` · ${inr(i.perSqft)}/sq.ft` : ""} · ${esc(i.weeksText)}</div></div>
       <div class="amt" data-amt="${i.id}"></div></label>`).join("");
+  const packages = Q.packages || [];
+  if (packages.length) {
+    $("#packages").innerHTML = packages.map((p) => `<label><input type="radio" name="pkg" value="${esc(p.id)}"><b>${esc(p.name)}</b><span class="r" data-pkg-rate="${esc(p.id)}"></span><small>${esc(p.note)}</small></label>`).join("");
+    $("#packages").addEventListener("change", (e) => {
+      const p = packages.find((x) => x.id === e.target.value);
+      if (!p) return;
+      state.items = normalise(Q, { x: p.items }).items;
+      document.querySelectorAll("input[name=item]").forEach((el) => { el.checked = state.items.has(el.value); });
+      render();
+    });
+  } else if ($("#packages")) $("#packages").closest(".panel").hidden = true;
   document.querySelectorAll("[data-pct]").forEach((el) => { el.textContent = pct(el.dataset.pct === "discount" ? Q.booking.discount : Q.fee.advance); });
   if (Q.booking) $("#offer-until").textContent = fmtDay(Q.booking.until);
 
@@ -71,8 +87,9 @@
   const summaryText = (c) => [
     `Hello Vanilla & Somethin', I'd like to go ahead with this scope (quote ${Q.ref}):`,
     `Built-up area: ${state.area.toLocaleString("en-IN")} sq.ft, construction at about ${inr(state.rate)}/sq.ft`,
+    ...(c.package ? [`Package: ${c.package.name}`] : []),
     ...c.lines.map((l) => `- ${l.item.name}: ${inr(l.amount)}`),
-    state.visits ? `- Construction-stage site visits: ${state.visits} x ${inr(Q.visits.rate)} = ${inr(c.visits)}` : "- No construction-stage site visits",
+    c.visitsIncluded ? "- Site visits: included in project management" : state.visits ? `- Construction-stage site visits: ${state.visits} x ${inr(Q.visits.rate)} = ${inr(c.visits)}` : "- No construction-stage site visits",
     `Total ${inr(c.subtotal)} + GST ${inr(c.gst)} = ${inr(c.total)}`,
     `My selection: ${location.href}`,
   ].join("\n");
@@ -80,22 +97,31 @@
   const render = () => {
     const c = calc(Q, sel());
     areaRange.value = state.area; areaNum.value = state.area;
-    $("#visits-out").textContent = state.visits ? `${state.visits} visit${state.visits === 1 ? "" : "s"} · ${inr(c.visits)}` : "None";
+    visitsRange.disabled = c.visitsIncluded;
+    $("#visits-out").textContent = c.visitsIncluded ? "Included in project management" : state.visits ? `${state.visits} visit${state.visits === 1 ? "" : "s"} · ${inr(c.visits)}` : "None";
     $("#cost-out").textContent = `Estimated construction cost: ${lakh(c.cost)} (${state.area.toLocaleString("en-IN")} sq.ft × ${inr(state.rate)})`;
     Q.items.forEach((i) => { $(`[data-amt="${i.id}"]`).innerHTML = `${inr(c.share(i))}<small>${state.items.has(i.id) ? "included" : "not selected"}</small>`; });
     $("#summary-rows").innerHTML = [
       ...c.lines.map((l) => `<div class="sum-row"><span>${esc(l.item.short)}</span><span>${inr(l.amount)}</span></div>`),
-      state.visits ? `<div class="sum-row"><span>Site visits (${state.visits})</span><span>${inr(c.visits)}</span></div>` : "",
+      c.visitsIncluded ? `<div class="sum-row"><span>Site visits</span><span>Included</span></div>` : state.visits ? `<div class="sum-row"><span>Site visits (${state.visits})</span><span>${inr(c.visits)}</span></div>` : "",
       `<div class="sum-row"><span>Subtotal</span><span>${inr(c.subtotal)}</span></div>`,
       `<div class="sum-row"><span>GST ${pct(Q.fee.gst)}</span><span>${inr(c.gst)}</span></div>`,
       `<div class="sum-row total"><span>Total</span><span>${inr(c.total)}</span></div>`,
     ].join("");
+    document.querySelectorAll("input[name=pkg]").forEach((el) => { el.checked = Boolean(c.package) && el.value === c.package.id; });
+    packages.forEach((p) => { $(`[data-pkg-rate="${p.id}"]`).textContent = `${inr(packageRate(Q, p, state.rate))}/sq.ft · ${inr(calc(Q, { ...sel(), x: p.items }).design)}`; });
+    if (packages.length) $("#pkg-out").textContent = c.package ? `Selected: ${c.package.name}.` : "Your own mix of the parts below.";
     const fixed = Q.items.filter((i) => i.perSqft);
     const tiers = (Q.fee.tiers || []).map((t) => `${inr(t.perSqft)}/sq.ft for ${esc(t.label)} (from ${inr(t.from)}/sq.ft)`).join(", ");
+    if (!Q.fee.perSqft && !Q.fee.percent) {
+      const up = (Q.fee.tiers || []).filter((t) => t.factor).map((t) => ` ${esc(t.label)} (from ${inr(t.from)}/sq.ft): all rates +${pct(t.factor - 1)}${c.tier === t ? ", applied here" : ""}.`).join("");
+      $("#basis").innerHTML = `Fee basis: each part is priced per sq.ft of built-up area. Your selection${c.package ? ` (${esc(c.package.name)})` : ""} is ${inr(c.ratePerSqft)}/sq.ft × ${state.area.toLocaleString("en-IN")} sq.ft = <b>${inr(c.design)}</b>.${up}`;
+    } else {
     const rule = Q.fee.percent
       ? `the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(c.feeRate)}/sq.ft (${inr(c.bySqft)})`
       : `${inr(Q.fee.perSqft)}/sq.ft of built-up area${tiers ? `, or ${tiers}` : ""}: ${state.area.toLocaleString("en-IN")} sq.ft × ${inr(c.feeRate)}`;
     $("#basis").innerHTML = `Fee basis: ${rule}, so <b>${inr(c.fullFee)}</b>; each drawing package is a fixed share of it.${fixed.map((i) => ` ${esc(i.short)} is priced on its own at ${inr(i.perSqft)}/sq.ft of built-up area (${inr(c.share(i))}).`).join("")}`;
+    }
     $("#weeks").textContent = `About ${c.weeks} weeks for the selected design work, if each submission is approved within 7 days.`;
 
     // Early-booking offer (discounted figures).
@@ -114,11 +140,11 @@
     const stages = c.lines.map((l, idx) => {
       const amt = idx === c.lines.length - 1 ? left : Math.round(l.amount * (1 - Q.fee.advance));
       left -= amt;
-      return [`On delivery: ${l.item.short}`, amt];
+      return [l.item.billing || `On delivery: ${l.item.short}`, amt];
     });
     $("#payments").innerHTML = `<thead><tr><th>Stage</th><th class="n">Amount</th><th class="n">With GST</th></tr></thead><tbody>${[
       [`Advance on appointment (${pct(Q.fee.advance)} of the design fee)`, c.advance], ...stages,
-      ...(state.visits ? [[`Site visits, billed after each visit (${inr(Q.visits.rate)} each)`, c.visits]] : []),
+      ...(state.visits && !c.visitsIncluded ? [[`Site visits, billed after each visit (${inr(Q.visits.rate)} each)`, c.visits]] : []),
     ].map(([s, a]) => `<tr><td>${esc(s)}</td><td class="n">${inr(a)}</td><td class="n">${inr(a * (1 + Q.fee.gst))}</td></tr>`).join("")}</tbody>`;
     $("#pay-note").textContent = online.open ? `Book online by ${fmtDay(Q.booking.until)} and ${pct(Q.booking.discount)} comes off the design fee, so every stage above is ${pct(Q.booking.discount)} lower.` : "";
 
