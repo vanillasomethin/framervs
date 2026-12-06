@@ -48,6 +48,11 @@ const sharedHead = () => {
     .filter((t) => !/ld\+json/.test(t))
     .join("\n");
 };
+// Next writes a robots tag only when a page sets one (a CMS noindex). That tag is the page's
+// own decision: never add a second, contradictory one beside it.
+const hasRobots = (html) => /<meta name="robots"/.test(html);
+const stripRobots = (head) => head.replace(/<meta name="robots"[^>]*>\n?/g, "");
+
 const cmsProjectHead = (rel, html) => {
   const SITE = "https://www.vanillasometh.in";
   const url = `${SITE}/${rel.replace(/index\.html$/, "")}`;
@@ -69,7 +74,7 @@ const cmsProjectHead = (rel, html) => {
   return [
     sharedHead(),
     `<link rel="canonical" href="${url}">`,
-    '<meta name="robots" content="index,follow,max-image-preview:large">',
+    ...(hasRobots(html) ? [] : ['<meta name="robots" content="index,follow,max-image-preview:large">']),
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:site_name" content="Vanilla &amp; Somethin'">`,
     '<meta name="twitter:card" content="summary_large_image">',
@@ -105,9 +110,10 @@ for (const file of walk(out)) {
     const got = html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
     const norm = (t) => (t || "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
     if (norm(want) !== norm(got)) throw new Error(`${rel}: built title "${got}" does not match site/seo ("${want}")`);
-    const rest = seo
+    const restAll = seo
       .replace(/<title>[\s\S]*?<\/title>\n?/, "")
       .replace(/<meta name="description"[^>]*>\n?/, "");
+    const rest = hasRobots(html) ? stripRobots(restAll) : restAll;
     html = html.replace(/<link rel="icon"[^>]*>/g, "").replace("</head>", `${rest}\n</head>`);
   } else if (rel.startsWith("project-showcase/")) {
     // A project added in the admin ("Page design: Showcase"): Next rendered its title,
