@@ -9,7 +9,8 @@ export type RichNode =
   | { type: "p"; text: string; lead?: string; bold?: boolean }
   | { type: "video"; src: string };
 
-export type GalleryImage = { src: string; position?: string };
+/** A gallery item: a photo (default), a video, or a 3D model (.glb) visitors can turn. */
+export type GalleryImage = { src: string; position?: string; kind?: "video" | "model"; alt?: string };
 
 export type Project = {
   slug: string;
@@ -24,6 +25,8 @@ export type Project = {
   overview?: string;
   /** Cover image: index cards, other-project cards and the detail parallax image. */
   cover: string;
+  /** Optional video shown at the top of the detail page instead of the cover (the cover is its poster). */
+  heroVideo?: string;
   /** object-position of the cover on the index grid card. */
   coverPosition: string;
   /** Wide image above [BEHIND THE DESIGN]. */

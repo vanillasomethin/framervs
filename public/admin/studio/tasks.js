@@ -26,6 +26,7 @@ export const openTask = (id, defaults = {}) => {
       { key: "status", label: "Status", type: "select", options: TASK_STATUS, half: true },
       { key: "priority", label: "Priority", type: "select", options: PRIORITY, half: true },
       { key: "assignee", label: "Assigned to", type: "team", half: true },
+      { key: "start", label: "Start date", type: "date", half: true },
       { key: "due", label: "Due date", type: "date", half: true },
       { key: "projectId", label: "Project", type: "select", options: activeProjects().concat(data.projects.filter((p) => p.id === values.projectId && !activeProjects().includes(p))).map((p) => ({ id: p.id, label: p.name })), blank: "No project" },
       { key: "labels", label: "Labels", type: "tags", placeholder: "e.g. drawings, client, site" },

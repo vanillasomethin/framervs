@@ -21,7 +21,7 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
 # Only these paths run the Worker; every other request is a free static file.
-run_worker_first = ["/.netlify/functions/*", "/team", "/team/", "/team.html", "/estimator/*", "!/estimator/assets/*"]
+run_worker_first = ["/.netlify/functions/*", "/media/*", "/team", "/team/", "/team.html", "/estimator/*", "!/estimator/assets/*"]
 
 # Private studio data (CRM, projects, proposals, outbox, HR, reviews, PageSpeed history).
 [[r2_buckets]]

@@ -6,7 +6,7 @@
 // one commit / one deploy. Previews use the same renderer as the live pages.
 
 import { renderShowcasePreview } from "/cms/showcase-preview.mjs";
-import { escapeHTML, slugify, formatDate, renderBlogPost, renderProject, projectPath, renderUpdates, renderShopProduct, renderShopList, AFFILIATE } from "/cms/render.mjs";
+import { escapeHTML, slugify, formatDate, renderBlogPost, renderProject, projectPath, isShowcaseProject, renderUpdates, renderShopProduct, renderShopList, AFFILIATE } from "/cms/render.mjs";
 import { session, SESSION_KEY, app, $, $$, clone, uid, api, toast } from "./core.js";
 import { data as studio, loadAll, refresh, sync, onData, hasPendingChanges, meId, team, setMe, isoDate } from "./studio/data.js";
 import { icon, drawerIsOpen } from "./studio/ui.js";
@@ -84,12 +84,11 @@ const TYPES = {
     indexPath: "/projects/",
     manualOrder: true,
     create: () => ({ id: uid(), title: "", slug: "", status: "draft", layout: "Showcase", design: "Case study", category: "", location: "", year: "", client: "", area: "", projectStatus: "Scope to confirm", summary: "", seoDescription: "", cover: { src: "", alt: "" }, body: "", tags: [], gallery: [] }),
-    // Showcase projects preview in the website's own design; simple pages in the journal style they publish with.
-    preview: (c, item) => (item.layout === "Showcase" ? renderShowcasePreview(item) : renderProject(c, item)),
+    // Projects with a main photo preview in the case-study design they publish with.
+    preview: (c, item) => (isShowcaseProject(item) ? renderShowcasePreview(item) : renderProject(c, item)),
     fields: [
       { key: "title", type: "title", placeholder: "Project name" },
-      { key: "slug", type: "slug", base: (item) => (item.layout === "Showcase" ? "/project-showcase/" : "/projects/") },
-      { key: "layout", type: "designpick", label: "Page design", hint: "How this project's page looks on the website. The three Showcase designs are listed on /project-showcase/ with the case studies and need a main photo." },
+      { key: "slug", type: "slug", base: (item) => (item.cover?.src ? "/project-showcase/" : "/projects/") },
       { row: [
         { key: "category", type: "text", label: "Type", placeholder: "e.g. Residential", list: PROJECT_TYPES },
         { key: "location", type: "text", label: "Location", placeholder: "e.g. Mangalore" },
@@ -103,7 +102,8 @@ const TYPES = {
       { key: "summary", type: "textarea", label: "One-line summary", hint: "Shown on the project card and under the title.", rows: 2 },
       { key: "seoDescription", type: "textarea", label: "Search description (optional)", hint: "A factual 150 to 160 character description for search results.", rows: 2 },
       { key: "tags", type: "tags", label: "Project keywords", hint: "Relevant services and project terms, separated by commas." },
-      { key: "cover", type: "image", label: "Main photo" },
+      { key: "cover", type: "image", label: "Main photo", hint: "Every project page uses the same design as the case studies, listed on /project-showcase/. It needs a main photo; until it has one, the project stays a plain draft page." },
+      { key: "video", type: "video", label: "Main video (optional)", hint: "Plays muted and looping at the top of the project page instead of the main photo, which stays its cover frame and the picture used on cards and in search. MP4, up to 95 MB." },
       { key: "body", type: "markdown", label: "Project story", hint: "Brief, design approach, materials, challenges, services and project outcome. Showcase design: a first paragraph before any heading is the Overview (where the page has one), \"## Heading\" starts a section, and a paragraph starting with **Bold words** gets a bold lead-in. The first gallery photo sits above the story; the rest form the gallery." },
       { key: "gallery", type: "gallery", label: "Project media", hint: "Upload multiple photos, renders, plans, technical drawings and PDF sheets. Choose a category for each item." },
     ],
@@ -369,11 +369,41 @@ const uploadPDF = async (file) => {
   return uploadBlob(file, file, "application/pdf");
 };
 
+const videoInner = (v) =>
+  v && v.src
+    ? `<div class="image-filled"><video src="${escapeHTML(v.src)}" muted loop playsinline controls preload="metadata"></video><div class="image-side"><div class="image-actions"><button type="button" class="btn small" data-video-replace>Replace</button><button type="button" class="btn small danger" data-video-remove>Remove</button></div></div></div>`
+    : `<div class="image-drop" data-video-pick><strong>Click to upload</strong> or drag a video here<span>MP4 (H.264) or WebM, up to 95 MB</span></div>`;
+
+// Videos and 3D models are too large for the repository: they go to the host's media
+// storage (Cloudflare R2) as soon as they're picked, with progress shown in `onProgress`.
+const MEDIA_EXT = { mp4: "video/mp4", webm: "video/webm", glb: "model/gltf-binary" };
+const mediaTypeOf = (file) => file.type in { "video/mp4": 1, "video/webm": 1, "model/gltf-binary": 1 } ? file.type : MEDIA_EXT[(file.name.split(".").pop() || "").toLowerCase()] || "";
+const isMediaFile = (file) => Boolean(mediaTypeOf(file));
+const uploadMedia = (file, onProgress = () => {}) =>
+  new Promise((resolve, reject) => {
+    const type = mediaTypeOf(file);
+    if (!type) return reject(new Error(`${file.name}: upload MP4 or WebM videos, or 3D models as .glb files.`));
+    if (file.size > 95 * 1024 * 1024) return reject(new Error(`${file.name} is larger than 95 MB. Please compress it first.`));
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/.netlify/functions/media?name=${encodeURIComponent(file.name)}&type=${encodeURIComponent(type)}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${session.token}`);
+    xhr.setRequestHeader("Content-Type", type);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let body = {};
+      try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status === 200 && body.url) resolve({ url: body.url, type });
+      else reject(new Error(body.error || (xhr.status === 404 ? "Video and 3D uploads work on the live site (Cloudflare), not on this preview." : `Upload failed (${xhr.status}).`)));
+    };
+    xhr.onerror = () => reject(new Error("Upload failed. Check the connection and try again."));
+    xhr.send(file);
+  });
+
 const pickFiles = (multiple) =>
   new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,.pdf";
+    input.accept = "image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,.pdf,video/mp4,video/webm,.mp4,.webm,.glb,model/gltf-binary";
     input.multiple = multiple;
     input.onchange = () => resolve(Array.from(input.files || []));
     input.click();
@@ -393,7 +423,7 @@ const showLogin = async () => {
     const status = await (await fetch("/.netlify/functions/cms")).json();
     if (status.missing.includes("ADMIN_PASSWORD")) {
       $("#setup-notice").hidden = false;
-      $("#setup-notice").innerHTML = `<strong>One-time setup needed.</strong> In Netlify → Site configuration → Environment variables, add:
+      $("#setup-notice").innerHTML = `<strong>One-time setup needed.</strong> In Cloudflare (Workers &amp; Pages → framervs → Settings → Variables and secrets), add as secrets:
         <ol><li><code>ADMIN_PASSWORD</code> — the password you want for this admin</li>
         <li><code>GITHUB_TOKEN</code> <em>(to publish website content)</em> — a GitHub fine-grained token with <em>Contents: read &amp; write</em> on <code>${escapeHTML(status.repo)}</code></li></ol>
         Then redeploy the site.`;
@@ -596,7 +626,7 @@ const needsGithub = (view) => {
   view.innerHTML = `<div class="page"><div class="page-head"><div><h1>Website content</h1><p>Journal, Portfolio and Updates are published through GitHub.</p></div></div>
     <div class="panel"><h2>Connect GitHub to manage website content</h2>
     <p class="muted">${escapeHTML(state.contentError || "The website content couldn't be loaded.")}</p>
-    <p class="muted">In Netlify → Site configuration → Environment variables, add <code>GITHUB_TOKEN</code> (a fine-grained token with <em>Contents: read &amp; write</em> on the repository), then redeploy. The studio tools (projects, tasks, clients, sites) work without it.</p>
+    <p class="muted">In Cloudflare (Workers &amp; Pages → framervs → Settings → Variables and secrets), set <code>GITHUB_TOKEN</code> as a secret: a fine-grained GitHub token with <em>Contents: read &amp; write</em> on the repository. It takes effect at once. The studio tools (projects, tasks, clients, sites) work without it.</p>
     <button class="btn" onclick="location.reload()">Check again</button></div></div>`;
 };
 
@@ -706,7 +736,6 @@ const listRow = (type, item, { compact = false, index = 0, total = 0 } = {}) => 
     type === "products" ? `<span>${item.type === AFFILIATE ? "Affiliate" : "Sold by us"}${item.price ? ` · ₹${escapeHTML(String(item.price))}` : ""}</span>` : "",
     type === "shopLists" ? `<span>${(item.productIds || []).length} products</span>` : "",
     item.location ? `<span>${escapeHTML(item.location)}</span>` : "",
-    type === "projects" ? `<span class="design-badge">${escapeHTML(designLabelOf(item))}</span>` : "",
   ].join("");
   const live = JSON.parse(state.savedJSON).cms?.[type]?.find((i) => i.id === item.id && i.status === "published");
   return `<div class="row" data-open="#/${routeOf(type)}/${item.id}">
@@ -765,7 +794,7 @@ const listFilters = {};
 
 const shopSettingsPanel = () => {
   const s = cms().shop;
-  return `<section class="showcase" id="shop-settings"><div class="showcase-head"><span class="eyebrow">Shop settings</span><p class="muted">Delivery and payment rules used at checkout. Orders appear under <a href="#/orders">Orders</a>. Online payment (cards, UPI) turns on when Razorpay keys are added in Netlify; until then customers pay on delivery.</p></div>
+  return `<section class="showcase" id="shop-settings"><div class="showcase-head"><span class="eyebrow">Shop settings</span><p class="muted">Delivery and payment rules used at checkout. Orders appear under <a href="#/orders">Orders</a>. Online payment (cards, UPI) turns on when Razorpay keys are added in the hosting settings (Cloudflare: Variables and secrets); until then customers pay on delivery.</p></div>
   <div class="shop-set panel">
     <label class="field"><span>Delivery charge (₹)</span><input type="text" data-shop="shippingFlat" value="${escapeHTML(s.shippingFlat)}" placeholder="0 = free"></label>
     <label class="field"><span>Free delivery over (₹)</span><input type="text" data-shop="freeShippingOver" value="${escapeHTML(s.freeShippingOver)}" placeholder="e.g. 15000"></label>
@@ -849,21 +878,6 @@ const renderList = (view, type) => {
 // Editor
 // ---------------------------------------------------------------------------
 
-// Page designs for website projects: one choice sets both "layout" (Showcase / Simple page)
-// and "design" (which Showcase template site/ builds the page with).
-const PAGE_DESIGNS = [
-  { id: "case-study", layout: "Showcase", design: "Case study", label: "Case study", text: "Same design as the ten case studies: title, wide photo, facts, the story, then a photo gallery.",
-    sketch: '<i class="s-title"></i><i class="s-img"></i><i class="s-cols"></i><i class="s-grid"></i>' },
-  { id: "editorial", layout: "Showcase", design: "Editorial", label: "Editorial", text: "Full-screen main photo with the name over it, a facts strip, and the story in numbered chapters, each with a photo.",
-    sketch: '<i class="s-hero"><em></em></i><i class="s-facts"></i><i class="s-chapter"></i><i class="s-img"></i>' },
-  { id: "photo-story", layout: "Showcase", design: "Photo story", label: "Photo story", text: "Short header, then every photo in one tall column beside the story. Best for render-led projects.",
-    sketch: '<i class="s-head"></i><span class="s-split"><i class="s-text"></i><i class="s-stack"></i></span>' },
-  { id: "simple", layout: "Simple page", design: "", label: "Simple page", text: "Older journal-style page under /projects/, not listed on Works. Only for a project with no photos yet: switch to a Showcase design once it has them.",
-    sketch: '<i class="s-title left"></i><i class="s-lines"></i><i class="s-lines short"></i>' },
-];
-const designChoiceOf = (item) => (item.layout !== "Showcase" ? "simple" : (PAGE_DESIGNS.find((d) => d.layout === "Showcase" && d.design === item.design) || PAGE_DESIGNS[0]).id);
-const designLabelOf = (item) => { const d = PAGE_DESIGNS.find((x) => x.id === designChoiceOf(item)); return d.id === "simple" ? "Simple page" : `Showcase · ${d.label}`; };
-
 const fieldHTML = (field, item) => {
   if (field.row) return `<div class="grid-${field.row.length}">${field.row.map((f) => fieldHTML(f, item)).join("")}</div>`;
   const value = getPath(item, field.key);
@@ -873,12 +887,6 @@ const fieldHTML = (field, item) => {
   switch (field.type) {
     case "title":
       return `<input id="${id}" class="title-input" type="text" data-field="${field.key}" placeholder="${escapeHTML(field.placeholder || "Title")}" value="${escapeHTML(value || "")}">`;
-    case "designpick": {
-      const current = designChoiceOf(item);
-      return `<div class="field">${label(field.label)}<div class="design-pick" role="radiogroup" aria-label="Page design">${PAGE_DESIGNS.map((d) => `<button type="button" role="radio" aria-checked="${d.id === current}" class="design-card${d.id === current ? " on" : ""}" data-design-pick="${d.id}">
-        <span class="design-sketch ${d.id}" aria-hidden="true">${d.sketch}</span>
-        <b>${escapeHTML(d.label)}</b><span class="design-text">${escapeHTML(d.text)}</span></button>`).join("")}</div></div>`;
-    }
     case "slug":
       return `<label class="url-preview" for="${id}">Web address: <span data-url-base>vanillasometh.in${typeof field.base === "function" ? field.base(item) : field.base}</span><input id="${id}" type="text" data-field="slug" value="${escapeHTML(value || "")}" placeholder="auto from title"><span>/</span></label>`;
     case "text":
@@ -910,6 +918,8 @@ const fieldHTML = (field, item) => {
           </div>
           <textarea id="${id}" class="body-input" data-field="${field.key}" rows="${field.rows || 16}" placeholder="Start writing… Use the buttons above for headings, lists, links and photos.">${escapeHTML(value || "")}</textarea>
         </div></div>`;
+    case "video":
+      return `<div class="field">${label(field.label)}<div class="image-field" data-video="${field.key}">${videoInner(value)}</div></div>`;
     case "image":
       return `<div class="field">${label(field.label)}<div class="image-field" data-image="${field.key}">${imageInner(value)}</div></div>`;
     case "productpick":
@@ -935,15 +945,21 @@ const imageInner = (image) =>
 const galleryInner = (gallery) => `<div class="gallery-grid">
     ${gallery.map((g, i) => {
       const isPDF = g.mediaType === "application/pdf" || (g.src || "").toLowerCase().split("?")[0].endsWith(".pdf");
+      const isVideo = g.kind === "video" || /^video\//.test(g.mediaType || "");
+      const isModel = g.kind === "model" || g.mediaType === "model/gltf-binary";
       const preview = isPDF
         ? `<a class="gallery-document" href="${escapeHTML(resolveSrc(g.src))}" target="_blank" rel="noopener"><strong>PDF</strong><span>${escapeHTML(g.alt || "Open drawing")}</span></a>`
-        : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}">`;
+        : isVideo
+          ? `<video class="gallery-video" src="${escapeHTML(g.src)}" muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"></video>`
+          : isModel
+            ? `<a class="gallery-document" href="${escapeHTML(g.src)}" target="_blank" rel="noopener"><strong>3D</strong><span>${escapeHTML(g.alt || "3D model (.glb)")}</span></a>`
+            : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}">`;
       return `<div class="gallery-item">${preview}
-        <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${[["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]].map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${(isVideo ? [["video","Video"]] : isModel ? [["model","3D model"]] : [["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]]).map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="gallery-alt-label">Caption / alt text<input type="text" data-gallery-alt="${i}" value="${escapeHTML(g.alt || "")}" placeholder="Describe this image or drawing"></label>
         <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><button type="button" title="Remove" data-gallery-remove="${i}">✕</button></div></div>`;
     }).join("")}
-    <div class="gallery-add" data-gallery-add>＋ Add photos or PDFs<br>or drag them here</div>
+    <div class="gallery-add" data-gallery-add>＋ Add photos, videos, 3D models (.glb) or PDFs<br>or drag them here</div>
   </div>`;
 
 const renderEditor = (view, type, id) => {
@@ -1060,20 +1076,6 @@ const renderEditor = (view, type, id) => {
   });
   slugInput?.addEventListener("blur", () => (slugInput.value = item.slug));
 
-  // Page design picker ---------------------------------------------------------
-  $$("[data-design-pick]", view).forEach((card) =>
-    card.addEventListener("click", () => {
-      const d = PAGE_DESIGNS.find((x) => x.id === card.dataset.designPick);
-      item.layout = d.layout;
-      if (d.design) item.design = d.design;
-      $$("[data-design-pick]", view).forEach((c) => { c.classList.toggle("on", c === card); c.setAttribute("aria-checked", String(c === card)); });
-      const base = $("[data-url-base]", view);
-      const slugField = config.fields.find((f) => f.type === "slug");
-      if (base && slugField && typeof slugField.base === "function") base.textContent = `vanillasometh.in${slugField.base(item)}`;
-      if (d.layout === "Showcase" && !item.cover?.src) toast("Showcase designs need a <strong>main photo</strong> before the page can be built.");
-      touch();
-    })
-  );
 
   // Markdown toolbar ---------------------------------------------------------
   $$(".md-toolbar", view).forEach((bar) => {
@@ -1137,6 +1139,38 @@ const renderEditor = (view, type, id) => {
   });
 
   // Single images ----------------------------------------------------------
+  $$("[data-video]", view).forEach((box) => {
+    const key = box.dataset.video;
+    const set = async (file) => {
+      if (!file) return;
+      if (!/^video\//.test(mediaTypeOf(file))) return toast("Choose an MP4 or WebM video.", { error: true });
+      const drop = $("[data-video-pick]", box);
+      try {
+        const { url, type } = await uploadMedia(file, (pct) => { if (drop) drop.innerHTML = `<strong>Uploading… ${pct}%</strong>`; });
+        setPath(item, key, { src: url, type });
+        touch();
+      } catch (error) {
+        toast(escapeHTML(error.message), { error: true });
+      }
+      draw();
+    };
+    const pick = () => new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "video/mp4,video/webm,.mp4,.webm";
+      input.onchange = () => resolve(input.files[0]);
+      input.click();
+    });
+    const draw = () => {
+      box.innerHTML = videoInner(getPath(item, key));
+      $("[data-video-pick]", box)?.addEventListener("click", async () => set(await pick()));
+      $("[data-video-replace]", box)?.addEventListener("click", async () => set(await pick()));
+      $("[data-video-remove]", box)?.addEventListener("click", () => { setPath(item, key, null); touch(); draw(); });
+    };
+    enableDrop(box, (files) => set(files[0]));
+    draw();
+  });
+
   $$("[data-image]", view).forEach((box) => {
     const key = box.dataset.image;
     const set = async (file) => {
@@ -1194,6 +1228,15 @@ const renderEditor = (view, type, id) => {
       box.classList.add("uploading");
       for (const file of files) {
         try {
+          if (isMediaFile(file)) {
+            const add = $("[data-gallery-add]", box);
+            const { url, type } = await uploadMedia(file, (pct) => { if (add) add.textContent = `Uploading ${file.name}… ${pct}%`; });
+            const model = type === "model/gltf-binary";
+            list().push({ src: url, alt: altFromName(file.name), kind: model ? "model" : "video", mediaType: type });
+            touch();
+            draw();
+            continue;
+          }
           const isPDF = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
           const url = isPDF ? await uploadPDF(file) : await uploadImage(file);
           list().push({ src: url, alt: altFromName(file.name), kind: isPDF ? "drawing" : "photo", mediaType: isPDF ? "application/pdf" : file.type });

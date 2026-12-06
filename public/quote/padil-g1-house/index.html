@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Proposal · G+1 House, Padil | Vanilla &amp; Somethin'</title>
+<meta name="description" content="Design consultancy proposal for a G+1 residence with a 1BHK rental unit at Padil, Mangaluru. Choose your scope and see the fee, payment stages and timeline.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/icons/favicon.ico">
+<link rel="preload" href="/sites/vanillasomethin/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/quote/quote.css">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-88SHPS1HB3");</script>
+<script>(function(){var d=0;function l(){if(d)return;d=1;var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id=G-88SHPS1HB3";document.head.appendChild(s)}["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,l,{once:true,passive:true})});addEventListener("load",function(){setTimeout(l,3500)})})();</script>
+</head>
+<body><div class="wrap">
+<div class="top"><a class="brand" href="/">VANILLA &amp; SOMETHIN'</a><div class="ref">Proposal VSQ-2026-PADIL · 5 December 2026<br>Valid until 4 January 2027</div></div>
+
+<header class="hero">
+  <div class="eyebrow">Design consultancy proposal</div>
+  <h1>G+1 house with rental unit, Padil</h1>
+  <p class="lead">Thank you for your enquiry. Below is our scope and fee for your house. Every requirement you listed is covered. Untick anything you don't need, set the area and construction standard, and the fee, payment stages and timeline update as you go. Use the buttons at the end to send us your selection or save it as a PDF.</p>
+  <div class="facts">
+    <div><span>Site</span><b>Padil, Mangaluru</b></div>
+    <div><span>Plot</span><b>≈ 2,613 sq.ft (6 cents), north-facing, irregular</b></div>
+    <div><span>Access</span><b>6 m road, north side</b></div>
+    <div><span>Proposed built-up</span><b>2,500–3,000 sq.ft, G+1</b></div>
+  </div>
+</header>
+
+<section aria-labelledby="build-h">
+  <h2 id="build-h">1 · Build your scope</h2>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="field">
+          <label for="area-num">Built-up area (sq.ft, all floors)</label>
+          <div class="row"><input type="number" id="area-num" inputmode="numeric" step="50"><span class="hint">You mentioned 2,500–3,000 sq.ft; the final figure depends on setbacks and FAR for the plot.</span></div>
+          <input type="range" id="area-range" aria-label="Built-up area in square feet">
+        </div>
+        <div class="field">
+          <span class="label" id="rates-label">Construction standard (for the estimated construction cost)</span>
+          <div class="seg" id="rates" role="radiogroup" aria-labelledby="rates-label"></div>
+          <div class="row" id="custom-row" style="margin-top:10px"><label for="rate-custom" class="hint">Your figure, ₹ per sq.ft</label><input type="number" id="rate-custom" inputmode="numeric" min="1000" max="10000" step="50" placeholder="e.g. 2400"></div>
+          <p class="hint" id="cost-out"></p>
+          <p class="hint">For a detailed figure based on your choice of finishes, use our <a href="/estimator/calculate" target="_blank" rel="noopener">construction cost estimator</a>, then pick "My own figure" and enter its cost per sq.ft.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:18px">
+        <div class="field" style="margin:0">
+          <span class="label" id="pkg-label">Start from a package, then add or remove any part below</span>
+          <div class="seg pkgs" id="packages" role="radiogroup" aria-labelledby="pkg-label"></div>
+          <p class="hint" id="pkg-out" style="margin-top:8px"></p>
+        </div>
+      </div>
+
+      <div class="items" id="items" style="margin-top:18px"></div>
+
+      <div class="panel" style="margin-top:18px">
+        <div class="field" style="margin:0">
+          <label for="visits">Construction-stage site visits and technical clarification</label>
+          <div class="row" style="justify-content:space-between"><span class="hint">₹3,500 per visit within Mangaluru, with a short written note after each. Suggested: 6 visits.</span><b id="visits-out"></b></div>
+          <input type="range" id="visits" min="0" step="1" aria-label="Number of site visits">
+          <ul class="plain hint" style="margin-top:8px">
+            <li>Suggested stages: setting out, footing reinforcement, plinth beam, ground-floor slab reinforcement, first-floor slab reinforcement, and plastering and finishes.</li>
+            <li>For your contractor, drawing clarifications by phone or WhatsApp are included throughout construction whenever visits are booked.</li>
+            <li>These are design-observation visits, not full-time supervision. The contractor stays responsible for workmanship, materials and site safety.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <aside class="summary panel" aria-labelledby="sum-h">
+      <h2 id="sum-h" style="font-size:18px">Your quote</h2>
+      <div id="summary-rows" aria-live="polite"></div>
+      <p class="basis" id="basis"></p>
+      <p class="basis" id="weeks"></p>
+      <div class="offer noprint" id="offer" hidden>
+        <p class="offer-h">Book by <b id="offer-until"></b> and save <span data-pct="discount"></span></p>
+        <div class="sum-row"><span>Design fee after <span data-pct="discount"></span> off</span><span id="o-fee"></span></div>
+        <div class="sum-row"><span>You save (with GST)</span><span id="o-save"></span></div>
+        <div class="sum-row total"><span>New total</span><span id="o-total"></span></div>
+        <p class="basis">Confirm your booking now with a <span data-pct="advance"></span> advance of <b id="o-adv"></b> (including GST), by UPI, card or netbanking. It is the first payment stage, so nothing extra.</p>
+        <button type="button" class="btn" id="book-open">Book now and pay <span id="o-adv2"></span></button>
+      </div>
+      <div class="offer" id="booked" hidden></div>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Send my selection on WhatsApp</a>
+      <a class="btn ghost" id="mail">Send by email</a>
+      <button type="button" class="btn ghost noprint" id="print">Save as PDF</button>
+      <button type="button" class="btn ghost noprint" id="copy">Copy link to this selection</button>
+    </aside>
+  </div>
+</section>
+
+<section aria-labelledby="map-h">
+  <h2 id="map-h">2 · Your requirements, point by point</h2>
+  <table class="map"><thead><tr><th>#</th><th>Your requirement</th><th>Covered by</th></tr></thead><tbody id="map"></tbody></table>
+  <p class="note">Every drawing set is issued as PDF and as editable AutoCAD DWG files (point 12).</p>
+</section>
+
+<section aria-labelledby="pay-h">
+  <h2 id="pay-h">3 · Payment stages</h2>
+  <table id="payments"></table>
+  <p class="note" id="pay-note"></p>
+  <p class="note">Each stage is invoiced on delivery and payable within 7 days. Work on the next stage begins once the invoice is settled.</p>
+</section>
+
+<section aria-labelledby="terms-h">
+  <h2 id="terms-h">4 · Revisions, timeline and terms</h2>
+  <div class="cols">
+    <div>
+      <h3>Revisions included</h3>
+      <ul>
+        <li>Planning: two layout options, then two rounds of revisions on the chosen option.</li>
+        <li>3D elevation: two design options, then two rounds of revisions. Charged at ₹13 per sq.ft of built-up area, as it includes the full 3D model and renders.</li>
+        <li>Working, structural and MEP drawings: one round of revisions after your review, plus corrections of our own errors at any time.</li>
+        <li>Changes after a stage is approved, or further rounds, are quoted before we start them.</li>
+      </ul>
+      <h3 style="margin-top:18px">Timeline</h3>
+      <ul>
+        <li>Planning and Vastu layouts: about 3 weeks from the site visit and survey.</li>
+        <li>3D elevation: about 2 weeks after the layout is approved.</li>
+        <li>Working, structural and MEP drawings: about 4 weeks, prepared in parallel.</li>
+        <li>Specifications and details: about 1 week to finish.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not included</h3>
+      <ul>
+        <li>Building permission, authority and statutory fees (we prepare the drawings if you select them).</li>
+        <li>Land survey and soil test. We'll tell you when these are needed and who can do them locally.</li>
+        <li>Bill of quantities, interiors, landscape, as-builts and project management, unless you select them (packages C and D include them).</li>
+        <li>Full-time site supervision: even the full service is monthly supervision and stage inspections.</li>
+        <li>Groundwater yield of the well: we plan its position and its distance from the septic tank and soak pit, but cannot guarantee water.</li>
+        <li>Printing of drawing sets, and travel outside Mangaluru (at actuals, agreed beforehand).</li>
+      </ul>
+      <h3 style="margin-top:18px">How we work</h3>
+      <ul>
+        <li>Structural drawings are prepared and signed by a licensed structural engineer working with us, and coordinated with the architecture.</li>
+        <li>Vastu is applied to room placement, entrances, the staircase, the kitchen, the pooja room, the well and the septic tank, balanced against light, ventilation and the plot's shape.</li>
+        <li>You get a shared project dashboard with milestones, drawings and decisions, and weekly updates during construction. <a href="/project-management/" target="_blank" rel="noopener">See how it works</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="studio-h">
+  <h2 id="studio-h">5 · About the studio</h2>
+  <p>Vanilla &amp; Somethin' is an architecture and interior design studio in Mangaluru, also working in Riyadh. We design homes, interiors and commercial spaces, and stay involved through construction. <a href="/residential-architecture/" target="_blank" rel="noopener">Our residential work</a> · <a href="/duplex-rental-home-design/" target="_blank" rel="noopener">Designing a home with a rental unit</a> · <a href="/project-showcase/" target="_blank" rel="noopener">All projects</a></p>
+  <div class="work">
+    <a href="/project-showcase/nord-terra/" target="_blank" rel="noopener"><img src="/sites/vanillasomethin/images/projects/nord-terra/hero.webp" alt="Nord Terra House exterior" loading="lazy"><div><b>Nord Terra House</b><span>Independent residence · Kozhikode · 2024</span></div></a>
+    <a href="/project-showcase/bnb/" target="_blank" rel="noopener"><img src="/sites/vanillasomethin/images/projects/bnb/hero.webp" alt="BNB House interior with indoor garden" loading="lazy"><div><b>BNB House</b><span>Residential interiors · Kadri, Mangaluru · 2025</span></div></a>
+    <a href="/project-showcase/mak/" target="_blank" rel="noopener"><img src="/sites/vanillasomethin/images/projects/mak/hero.webp" alt="MAK Park Square apartment interior" loading="lazy"><div><b>MAK Park Square</b><span>Apartment interiors · Mangaluru · 2025</span></div></a>
+  </div>
+</section>
+
+<div class="sign"><div>For Vanilla &amp; Somethin'</div><div>Accepted by the client, with date</div></div>
+<footer class="foot">Vanilla &amp; Somethin' · Mangaluru, India · <a href="mailto:hello@vanillasometh.in">hello@vanillasometh.in</a> · <a href="tel:+917411324448">+91 74113 24448</a><br>Fees are in Indian rupees. GST is charged at 18%. The fee is adjusted to the final approved built-up area. This proposal is valid for 30 days. Either party may end the appointment with 14 days' written notice; fees are payable for work completed up to that date. Drawings remain the studio's intellectual property, licensed to you for this house on this site.</footer>
+</div>
+
+<dialog id="book-dlg" aria-labelledby="book-h">
+  <form id="book-form" method="dialog">
+    <h2 id="book-h" style="font-size:20px">Confirm your booking</h2>
+    <p class="hint" id="book-sum"></p>
+    <label class="field"><span class="label">Your name</span><input name="name" autocomplete="name" required maxlength="120"></label>
+    <label class="field"><span class="label">Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+    <label class="field"><span class="label">Email (for the receipt)</span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
+    <label class="check"><input type="checkbox" name="agree" required> I accept the scope, payment stages and terms in this proposal.</label>
+    <p class="err" id="book-err" role="alert"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn ghost" id="book-cancel" style="width:auto;margin:0">Cancel</button><button type="submit" class="btn" id="book-pay" style="width:auto;margin:0">Pay securely</button></div>
+    <p class="hint" style="margin:10px 0 0">Payments are processed by Razorpay. We never see your card or UPI details.</p>
+  </form>
+</dialog>
+<a class="mbar noprint" href="#sum-h"><span>Your total, with GST</span><b id="mbar-total"></b></a>
+<script src="/quote/calc.js"></script>
+<script src="/quote/quote.js" data-quote="padil-g1-house"></script>
+</body>
+</html>

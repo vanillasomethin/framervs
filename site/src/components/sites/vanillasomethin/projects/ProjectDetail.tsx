@@ -1,7 +1,9 @@
 import Image from "next/image";
 import type { GalleryImage, Project } from "../data-projects";
 import { Reveal } from "../primitives/Reveal";
+import { LazyVideo } from "./LazyVideo";
 import { Marquee } from "./Marquee";
+import { ModelViewer } from "./ModelViewer";
 import { OtherProjectCard } from "./OtherProjectCard";
 import { PageTitle } from "./PageTitle";
 import { ParallaxImage } from "./ParallaxImage";
@@ -16,8 +18,16 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Gallery tile with the source's scroll reveal (fades in while unfolding from a tilted, small card). */
+/** Gallery tile with the source's scroll reveal (fades in while unfolding from a tilted, small card).
+ *  A tile can hold a photo, a looping video, or a 3D model visitors can turn. */
 function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: string; className: string }) {
+  if (image.kind === "model") {
+    return (
+      <Reveal from={{ opacity: 0, y: 40 }} duration={0.8} bounce={0} delay={0} amount={0.1} className={`relative overflow-hidden ${className}`}>
+        <ModelViewer src={image.src} alt={image.alt || alt} className="h-full w-full" />
+      </Reveal>
+    );
+  }
   return (
     <Reveal
       from={{ opacity: 0, scale: 0.2, rotateX: 80 }}
@@ -28,15 +38,19 @@ function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: stri
       amount={0.1}
       className={`relative overflow-hidden ${className}`}
     >
-      <Image
-        src={image.src}
-        alt={alt}
-        fill
-        loading="lazy"
-        sizes="(max-width: 809px) 100vw, 1400px"
-        className="object-cover"
-        style={image.position ? { objectPosition: image.position } : undefined}
-      />
+      {image.kind === "video" ? (
+        <LazyVideo src={image.src} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <Image
+          src={image.src}
+          alt={image.alt || alt}
+          fill
+          loading="lazy"
+          sizes="(max-width: 809px) 100vw, 1400px"
+          className="object-cover"
+          style={image.position ? { objectPosition: image.position } : undefined}
+        />
+      )}
     </Reveal>
   );
 }
@@ -60,7 +74,14 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
         </Reveal>
 
         <div className="mt-10 min-[810px]:mt-20">
-          <ParallaxImage src={project.cover} alt={project.name} />
+          {project.heroVideo ? (
+            // Main video: plays muted and looping; the cover is its first frame and the picture search engines see.
+            <div className="relative h-[400px] w-full overflow-hidden min-[810px]:h-[600px]">
+              <video src={project.heroVideo} poster={project.cover} autoPlay muted loop playsInline preload="metadata" aria-label={project.name} className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+          ) : (
+            <ParallaxImage src={project.cover} alt={project.name} />
+          )}
         </div>
 
         <div className="mt-10 flex flex-col gap-5 min-[810px]:flex-row min-[810px]:gap-0">

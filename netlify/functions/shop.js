@@ -13,6 +13,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const { json, sessionSecret, safeEqual, isAuthorized, parseBody } = require("./lib/auth");
 const { getStudioStore, readDoc, mutate } = require("./lib/store");
+const { siteFile } = require("./lib/site-file");
 
 const CUSTOMER_DAYS = 30;
 const STATUSES = ["new", "confirmed", "shipped", "delivered", "cancelled"];
@@ -48,9 +49,7 @@ let cache = { at: 0, cms: null };
 const loadCms = async (event) => {
   if (process.env.SHOP_CONTENT_FILE) return JSON.parse(fs.readFileSync(process.env.SHOP_CONTENT_FILE, "utf8")).cms || {};
   if (cache.cms && Date.now() - cache.at < 30000) return cache.cms;
-  const host = (event.headers["x-forwarded-host"] || event.headers.host || "").split(",")[0];
-  const proto = host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https";
-  const response = await fetch(`${proto}://${host}/content.json`, { headers: { "Cache-Control": "no-cache" } });
+  const response = await siteFile(event, "/content.json");
   if (!response.ok) throw new Error("The product catalogue is unavailable right now.");
   cache = { at: Date.now(), cms: (await response.json()).cms || {} };
   return cache.cms;
