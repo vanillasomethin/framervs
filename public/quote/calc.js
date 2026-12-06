@@ -1,8 +1,9 @@
 // Quote arithmetic, shared by the quote page (browser) and the booking function
 // (netlify/functions/quote.js), so the amount a client pays is the amount they saw.
 //
-// Design fee = the higher of fee.percent x construction cost (area x rate) and
-// fee.perSqft x area. Each scope item takes its weight's share (rounded to ₹10);
+// Design fee = fee rate x area. The fee rate is fee.perSqft, or the rate of the highest
+// fee.tiers entry whose `from` (construction cost per sq.ft) the selection reaches; if
+// fee.percent is set, the fee is at least that share of construction cost (area x rate). Each scope item takes its weight's share (rounded to ₹10);
 // an item with its own perSqft (e.g. the 3D elevation) is priced at that rate x area instead.
 // Early booking takes booking.discount off the design fee; the booking advance is
 // fee.advance of the (discounted) design fee, plus GST. Site visits are per visit.
@@ -36,8 +37,10 @@
   const calc = (Q, sel, opts = {}) => {
     const s = normalise(Q, sel);
     const cost = s.area * s.rate;
-    const byPercent = cost * Q.fee.percent;
-    const bySqft = s.area * Q.fee.perSqft;
+    const tier = (Q.fee.tiers || []).filter((t) => s.rate >= t.from).sort((a, b) => b.from - a.from)[0] || null;
+    const feeRate = tier ? tier.perSqft : Q.fee.perSqft;
+    const byPercent = cost * (Q.fee.percent || 0);
+    const bySqft = s.area * feeRate;
     const fullFee = Math.max(byPercent, bySqft);
     const share = (i) => (i.perSqft ? Math.round((s.area * i.perSqft) / 10) * 10 : Math.round((fullFee * i.weight) / 1000) * 10);
     const lines = Q.items.filter((i) => s.items.has(i.id)).map((i) => ({ item: i, amount: share(i) }));
@@ -50,7 +53,7 @@
     const advance = Math.round(designNet * Q.fee.advance);
     const advanceGst = Math.round(advance * Q.fee.gst);
     return {
-      sel: s, share, cost, byPercent, bySqft, fullFee, basis: byPercent >= bySqft ? "percent" : "sqft",
+      sel: s, share, cost, byPercent, bySqft, fullFee, feeRate, tier, basis: byPercent > bySqft ? "percent" : "sqft",
       lines, design, discount, designNet, visits, subtotal, gst, total: subtotal + gst,
       advance, advanceGst, advanceTotal: advance + advanceGst,
       weeks: weeksOf(Q, (id) => s.items.has(id)),

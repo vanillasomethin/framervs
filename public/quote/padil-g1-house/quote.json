@@ -33,8 +33,14 @@
   }
  ],
  "fee": {
-  "percent": 0.03,
   "perSqft": 100,
+  "tiers": [
+   {
+    "from": 3500,
+    "perSqft": 130,
+    "label": "high-end construction"
+   }
+  ],
   "gst": 0.18,
   "advance": 0.1
  },

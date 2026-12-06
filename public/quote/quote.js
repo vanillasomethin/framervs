@@ -32,7 +32,8 @@
   let booked = null;
 
   // ---- static parts ----
-  $("#rates").innerHTML = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}</small></label>`).join("")
+  const feeFor = (rate) => ((Q.fee.tiers || []).filter((t) => rate >= t.from).sort((a, b) => b.from - a.from)[0] || Q.fee).perSqft;
+  $("#rates").innerHTML = Q.rates.map((r) => `<label><input type="radio" name="rate" value="${r.rate}"><b>${esc(r.label)}</b><small>${inr(r.rate)}/sq.ft · ${esc(r.note)}${Q.fee.tiers ? ` · design fee ${inr(feeFor(r.rate))}/sq.ft` : ""}</small></label>`).join("")
     + `<label><input type="radio" name="rate" value="custom"><b>My own figure</b><small>From the estimator or a contractor</small></label>`;
   $("#items").innerHTML = Q.items.map((i) => `<label class="item">
       <input type="checkbox" name="item" value="${i.id}"${i.required ? " disabled" : ""}>
@@ -90,7 +91,11 @@
       `<div class="sum-row total"><span>Total</span><span>${inr(c.total)}</span></div>`,
     ].join("");
     const fixed = Q.items.filter((i) => i.perSqft);
-    $("#basis").innerHTML = `Fee basis: the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(Q.fee.perSqft)}/sq.ft (${inr(c.bySqft)}), so <b>${inr(c.fullFee)}</b>; each drawing package is a fixed share of it.${fixed.map((i) => ` ${esc(i.short)} is priced on its own at ${inr(i.perSqft)}/sq.ft of built-up area (${inr(c.share(i))}).`).join("")}`;
+    const tiers = (Q.fee.tiers || []).map((t) => `${inr(t.perSqft)}/sq.ft for ${esc(t.label)} (from ${inr(t.from)}/sq.ft)`).join(", ");
+    const rule = Q.fee.percent
+      ? `the higher of ${pct(Q.fee.percent)} of construction cost (${inr(c.byPercent)}) and ${inr(c.feeRate)}/sq.ft (${inr(c.bySqft)})`
+      : `${inr(Q.fee.perSqft)}/sq.ft of built-up area${tiers ? `, or ${tiers}` : ""}: ${state.area.toLocaleString("en-IN")} sq.ft × ${inr(c.feeRate)}`;
+    $("#basis").innerHTML = `Fee basis: ${rule}, so <b>${inr(c.fullFee)}</b>; each drawing package is a fixed share of it.${fixed.map((i) => ` ${esc(i.short)} is priced on its own at ${inr(i.perSqft)}/sq.ft of built-up area (${inr(c.share(i))}).`).join("")}`;
     $("#weeks").textContent = `About ${c.weeks} weeks for the selected design work, if each submission is approved within 7 days.`;
 
     // Early-booking offer (discounted figures).
