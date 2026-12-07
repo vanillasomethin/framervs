@@ -6,7 +6,7 @@ const IMG = "/sites/vanillasomethin/images";
 
 export const NAV_LINKS = [
   { label: "ABOUT", href: "#section-about" },
-  { label: "PRICING", href: "/pricing" },
+  { label: "PRICING", href: "/estimator/" },
   { label: "WORKS", href: "/project-showcase/" },
   { label: "CONTACT", href: "/contact/" },
 ] as const;

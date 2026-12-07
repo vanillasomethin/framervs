@@ -36,9 +36,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const project = findProject(slug);
   if (!project) notFound();
   const others = project.others.map(findProject).filter((p): p is Project => Boolean(p));
+  // Other commercial case studies for the commercial call to action (never a page held out of search).
+  const commercial = project.category.startsWith("Commercial")
+    ? allProjects().filter((p) => p.slug !== slug && p.category.startsWith("Commercial") && !p.fromCms?.noindex).slice(0, 4)
+    : [];
   return (
     <PageShell>
-      <ProjectDetail project={project} others={others} />
+      <ProjectDetail project={project} others={others} commercial={commercial} />
     </PageShell>
   );
 }

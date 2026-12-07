@@ -361,13 +361,13 @@ input[type=radio],input[type=checkbox]{accent-color:#f21d2f}
 `;
 
 const NAV = [
-  { href: "/project-showcase", label: "Work" },
+  { href: "/project-showcase/", label: "Work" },
   { href: "/projects/", label: "Projects", key: "projects" },
   { href: "/blog/", label: "Journal", key: "blog" },
   { href: "/updates/", label: "Updates", key: "updates" },
   { href: "/shop/", label: "Shop", key: "shop" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/contact", label: "Contact" },
+  { href: "/estimator/", label: "Pricing" },
+  { href: "/contact/", label: "Contact" },
 ];
 
 export const layout = ({ title, description, path, image, section, body, cms, jsonLd, noindex, shop }) => {
@@ -519,7 +519,7 @@ export const renderProjectsIndex = (cms) => {
 <p class="lede">${escapeHTML(intro.description || "Architecture, interiors and landscape projects by Vanilla & Somethin.")}</p>
 ${intro.body ? `<div class="narrow prose">${markdownToHTML(intro.body)}</div>` : ""}
 ${projects.length ? `<div class="grid">${projects.map(projectCard).join("\n")}</div>` : '<p class="empty">New projects are on the way.</p>'}
-<p class="more"><a class="btn" href="/project-showcase">See the full showcase →</a></p>`,
+<p class="more"><a class="btn" href="/project-showcase/">See the full showcase →</a></p>`,
   });
 };
 
@@ -577,7 +577,7 @@ ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><
 ${project.cover?.src ? `<div class="cover">${img(project.cover)}</div>` : ""}
 ${project.body ? `<div class="narrow prose">${markdownToHTML(project.body)}</div>` : ""}
 ${mediaGroups}
-<p class="more"><a class="btn" href="/contact">Start a project with us →</a></p>
+<p class="more"><a class="btn" href="/contact/">Start a project with us →</a></p>
 ${others.length ? `<div class="more"><p class="eyebrow">[More projects]</p><div class="grid" style="margin-top:20px">${others.map(projectCard).join("\n")}</div></div>` : ""}`,
   });
 };
@@ -679,7 +679,7 @@ ${canBuy && options.length ? `<div class="opt" data-options>${options.map((o, i)
 ${canBuy ? `<button class="sbtn" data-add data-id="${escapeHTML(p.id)}" data-slug="${safeSlug(p.slug)}" data-title="${escapeHTML(p.title)}" data-price="${price}" data-image="${escapeHTML(p.gallery?.[0]?.src || "")}">Add to bag</button>
 <p class="note">Delivery and returns are confirmed at checkout. Pay by card, UPI or netbanking when online payment is on, or cash on delivery.</p>` : ""}
 ${affiliate ? `${url ? `<a class="sbtn" href="${escapeHTML(url)}" target="_blank" rel="sponsored nofollow noopener">Buy${p.affiliateStore ? ` at ${escapeHTML(p.affiliateStore)}` : ""} ↗</a>` : ""}<p class="note">${SHOP_NOTE} Price and stock are set by the partner store.</p>` : ""}
-${!affiliate && p.inStock === "No" ? '<p class="note">Currently out of stock. <a href="/contact">Ask us when it returns</a>.</p>' : ""}
+${!affiliate && p.inStock === "No" ? '<p class="note">Currently out of stock. <a href="/contact/">Ask us when it returns</a>.</p>' : ""}
 ${p.body ? `<div class="desc prose" style="margin-top:0">${markdownToHTML(p.body)}</div>` : ""}
 </div></div>
 ${related.length ? `<div class="more"><p class="eyebrow">[More ${escapeHTML(p.category)}]</p><div class="pgrid">${related.map(productCard).join("\n")}</div></div>` : ""}`,

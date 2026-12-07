@@ -306,6 +306,124 @@ for (const file of [...allPages.map((f) => path.join(root, f)), ...walkSrc(siteS
 const PAID_CONSULTATION = /consultation fee|consultation is paid|paid first-step consultation|paid consultation/i;
 for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(file))) errors.push(`${file}: describes the Clarity Consultation as paid; it is free`);
 
+// --- commercial and technical (agent C) ---
+{
+  const ORIGIN = "https://www.vanillasometh.in";
+  const walkHtml = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const full = path.join(dir, d.name);
+    if (d.isDirectory()) return ["_next", "node_modules", "cdn-cgi", "uploads", "sites"].includes(d.name) ? [] : walkHtml(full);
+    return d.name.endsWith(".html") ? [full] : [];
+  });
+  const htmlPages = walkHtml(root).map((full) => {
+    const rel = path.relative(root, full).split(path.sep).join("/");
+    const html = fs.readFileSync(full, "utf8");
+    const url = rel === "index.html" ? "/" : rel.endsWith("/index.html") ? `/${rel.slice(0, -10)}` : `/${rel}`;
+    const robotsTags = [...html.matchAll(/<meta\s+name=["']robots["']\s+content=["']([^"']*)["']/gi)].map((m) => m[1]);
+    const canonicals = [...html.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/gi)].map((m) => m[1]);
+    // _headers sends X-Robots-Tag: noindex for these folders, so they are not indexable either.
+    const headerNoindex = /^(admin|onboard|quote)\//.test(rel);
+    const noindex = headerNoindex || robotsTags.some((r) => /noindex/i.test(r));
+    return { rel, url, html, robotsTags, canonicals, noindex };
+  });
+  const byUrl = new Map(htmlPages.map((p) => [p.url, p]));
+
+  // Sitemap completeness: every indexable page is listed, and no noindex page is.
+  const sitemapPaths = new Set();
+  for (const file of ["sitemap-pages.xml", "sitemap-locations.xml", "sitemap-projects.xml", "sitemap-cms.xml"]) {
+    if (!fs.existsSync(path.join(root, file))) continue;
+    for (const m of read(file).matchAll(/<loc>https:\/\/www\.vanillasometh\.in(\/[^<]*)<\/loc>/g)) sitemapPaths.add(m[1]);
+  }
+  for (const page of htmlPages) {
+    if (page.rel === "404.html") continue;
+    if (page.robotsTags.length > 1) errors.push(`${page.rel}: ${page.robotsTags.length} robots meta tags (conflicting or duplicate)`);
+    if (page.canonicals.length > 1) errors.push(`${page.rel}: ${page.canonicals.length} canonical links`);
+    if (page.noindex && sitemapPaths.has(page.url)) errors.push(`${page.rel}: noindex page is listed in a sitemap`);
+    if (!page.noindex && !sitemapPaths.has(page.url)) errors.push(`${page.rel}: indexable page is missing from the sitemaps`);
+    if (!page.noindex && page.canonicals[0] !== `${ORIGIN}${page.url}`) errors.push(`${page.rel}: canonical ${page.canonicals[0]} is not the page's own URL`);
+    if (page.noindex && page.canonicals.length && /^\/(project-showcase|projects)\//.test(page.url) && page.canonicals[0] !== `${ORIGIN}${page.url}`) errors.push(`${page.rel}: noindex project page canonical must be its own URL`);
+  }
+
+  // Crawl and performance hygiene on every indexable page.
+  for (const page of htmlPages.filter((p) => !p.noindex && p.rel !== "404.html")) {
+    const unsized = new Set();
+    for (const tag of page.html.matchAll(/<img\b[^>]*>/gi)) {
+      if (!/\balt=/.test(tag[0])) errors.push(`${page.rel}: <img> without an alt attribute: ${tag[0].slice(0, 90)}`);
+      else if (/\balt="[\d\s._-]+"/.test(tag[0]) && /\balt="[^"]*\d/.test(tag[0])) errors.push(`${page.rel}: <img> alt text is only a number: ${tag[0].slice(0, 90)}`);
+      if (!/data-nimg=/.test(tag[0]) && !(/\bwidth=/.test(tag[0]) && /\bheight=/.test(tag[0]))) unsized.add((tag[0].match(/src="([^"]*)"/) || [])[1]);
+    }
+    if (unsized.size) warnings.push(`${page.rel}: ${unsized.size} image(s) without width and height attributes (layout shift risk): ${[...unsized].slice(0, 3).join(", ")}`);
+    const head = page.html.split("</head>")[0];
+    for (const tag of head.matchAll(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/gi)) {
+      if (!/\b(async|defer|noModule|type=["']module["'])/i.test(tag[0])) errors.push(`${page.rel}: render-blocking <script src> in <head>: ${tag[0].slice(0, 90)}`);
+    }
+    // An internal link that only redirects wastes crawl budget: /contact -> /contact/, /pricing -> /estimator -> /estimator/.
+    for (const m of page.html.matchAll(/\shref=["'](\/[^"'#?]*)["']/g)) {
+      const href = m[1];
+      if (href === "/" || href.endsWith("/") || /\.[a-z0-9]+$/i.test(href) || href.startsWith("/_next") || href.startsWith("/.netlify")) continue;
+      if (href === "/pricing" || fs.existsSync(path.join(root, href.slice(1), "index.html"))) errors.push(`${page.rel}: internal link ${href} redirects (use ${href === "/pricing" ? "/estimator/" : `${href}/`})`);
+    }
+  }
+
+  // llms.txt must only point at pages that exist, are indexable and are canonical at that exact URL.
+  const llms = read("llms.txt");
+  const llmsUrls = [...llms.matchAll(/\]\((https:\/\/www\.vanillasometh\.in\/[^)\s]*)\)/g)].map((m) => m[1]);
+  for (const url of llmsUrls) {
+    const p = byUrl.get(url.slice(ORIGIN.length));
+    if (url === `${ORIGIN}/estimator/`) continue; // the estimator is a separate app, built into the deploy
+    if (!p) errors.push(`llms.txt: ${url} has no built page`);
+    else if (p.noindex) errors.push(`llms.txt: ${url} is noindex`);
+    else if (p.canonicals[0] !== url) errors.push(`llms.txt: ${url} is not that page's canonical URL (${p.canonicals[0]})`);
+  }
+
+  // Commercial landing page and commercial case studies link to each other, with schema and alt text.
+  const projectRecords = JSON.parse(read("content.json")).cms?.projects || [];
+  const liveProjects = projectRecords.filter((p) => p.status === "published" && !p.noindex);
+  const commercialLive = liveProjects.filter((p) => /^Commercial/.test(p.category || ""));
+  const hiddenProjects = projectRecords.filter((p) => p.status !== "published" || p.noindex);
+  const draftProjects = projectRecords.filter((p) => p.status !== "published");
+  const commercialHtml = read("commercial-design/index.html");
+  if (!/"@type":"BreadcrumbList"/.test(commercialHtml)) errors.push("commercial-design/index.html: BreadcrumbList schema missing");
+  if (commercialLive.length < 6) errors.push(`commercial-design/index.html: expected at least six published commercial case studies, found ${commercialLive.length}`);
+  const eyebrows = [...commercialHtml.matchAll(/class="eyebrow">(\d\d) \//g)].map((m) => m[1]);
+  if (new Set(eyebrows).size !== eyebrows.length) errors.push("commercial-design/index.html: duplicate section numbers");
+  for (const project of commercialLive) {
+    const href = `/project-showcase/${project.slug}/`;
+    const label = `${project.title} (${project.slug})`;
+    if (!commercialHtml.includes(`href="${href}"`)) errors.push(`commercial-design/index.html: missing link to commercial case study ${label}`);
+    const page = byUrl.get(href);
+    if (!page) { errors.push(`commercial case study ${label}: no built page at ${href}`); continue; }
+    if (!page.html.includes('href="/commercial-design/"')) errors.push(`${page.rel}: missing link back to /commercial-design/`);
+    const related = new Set([...page.html.matchAll(/href="(\/project-showcase\/[a-z0-9-]+\/)"/g)].map((m) => m[1]).filter((u) => u !== href && byUrl.has(u)));
+    if (related.size < 2) errors.push(`${page.rel}: fewer than two related-project links`);
+    for (const u of related) if (byUrl.get(u).noindex) errors.push(`${page.rel}: related-project link to noindex page ${u}`);
+    const title = page.html.match(/<title>([^<]*)<\/title>/)?.[1] || "";
+    const description = page.html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "";
+    if (title.length < 20 || description.length < 60) errors.push(`${page.rel}: title or description too thin to be specific`);
+    if (/\b(lorem|placeholder|untitled|to be confirmed|scope to confirm)\b/i.test(`${title} ${description}`)) errors.push(`${page.rel}: title or description contains placeholder wording`);
+    const graphs = [...page.html.matchAll(/<script\s+type=["']application\/ld\+json["']\s*>([\s\S]*?)<\/script>/gi)].flatMap((m) => { try { const j = JSON.parse(m[1]); return j["@graph"] || [j]; } catch { return []; } });
+    const work = graphs.find((g) => g["@type"] === "CreativeWork");
+    const crumbs = graphs.find((g) => g["@type"] === "BreadcrumbList");
+    if (!work) errors.push(`${page.rel}: CreativeWork schema missing`);
+    else {
+      if (work.url !== `${ORIGIN}${href}`) errors.push(`${page.rel}: CreativeWork url does not match the page`);
+      if (!work.creator?.name) errors.push(`${page.rel}: CreativeWork creator missing`);
+      if (!fs.existsSync(path.resolve(process.cwd(), `site/seo/project-showcase/${project.slug}.html`)) && !(work.image && work.locationCreated)) errors.push(`${page.rel}: CMS project CreativeWork needs image and locationCreated from the project record`);
+    }
+    if (!crumbs || crumbs.itemListElement?.length !== 3 || crumbs.itemListElement[2].item !== `${ORIGIN}${href}`) errors.push(`${page.rel}: BreadcrumbList must have three items ending at the page`);
+    for (const tag of page.html.matchAll(/<img\b[^>]*>/gi)) {
+      if (/\balt=""/.test(tag[0]) && /\bdata-nimg=/.test(tag[0])) errors.push(`${page.rel}: project photograph has empty alt text: ${(tag[0].match(/src="([^"]*)"/) || [])[1]}`);
+    }
+    if (!llms.includes(`(${ORIGIN}${href})`)) errors.push(`llms.txt: missing published commercial case study ${label}`);
+  }
+  // Drafts are never linked from any page; noindex projects are never in llms.txt, a sitemap or a related-project link.
+  for (const project of draftProjects) {
+    for (const page of htmlPages) {
+      if (page.url === `/project-showcase/${project.slug}/` || page.url === `/projects/${project.slug}/`) continue;
+      if (page.html.includes(`/project-showcase/${project.slug}/`) || page.html.includes(`/projects/${project.slug}/`)) errors.push(`${page.rel}: links to hidden project ${project.slug} (draft or noindex)`);
+    }
+  }
+  for (const project of hiddenProjects) if (llms.includes(project.slug)) errors.push(`llms.txt: lists hidden project ${project.slug}`);
+}
 console.log(`SEO audit: ${errors.length} error(s), ${warnings.length} warning(s)`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
