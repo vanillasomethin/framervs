@@ -306,6 +306,45 @@ for (const file of [...allPages.map((f) => path.join(root, f)), ...walkSrc(siteS
 const PAID_CONSULTATION = /consultation fee|consultation is paid|paid first-step consultation|paid consultation/i;
 for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(file))) errors.push(`${file}: describes the Clarity Consultation as paid; it is free`);
 
+// --- local search (agent A) ---
+{
+  const decodeEnt = (v) => v.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'");
+  const locPages = Object.fromEntries(["mangalore", "kasaragod", "coastal-karnataka", "kerala"].map((slug) => [slug, read(`locations/${slug}/index.html`)]));
+  const areaNames = (html) => {
+    const names = [];
+    for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      let data; try { data = JSON.parse(json); } catch { continue; }
+      const walk = (n) => { if (Array.isArray(n)) n.forEach(walk); else if (n && typeof n === "object") { if (n["@type"] === "ProfessionalService" && Array.isArray(n.areaServed)) names.push(n.areaServed.map((a) => a.name).join("|")); Object.values(n).forEach(walk); } };
+      walk(data);
+    }
+    return names;
+  };
+  const expectedAreas = "Mangaluru|Dakshina Kannada|Kasaragod|Coastal Karnataka|Kerala";
+  for (const [slug, html] of Object.entries(locPages)) {
+    const found = areaNames(html);
+    if (!found.length) errors.push(`locations/${slug}: no ProfessionalService areaServed in structured data`);
+    for (const f of found) if (f !== expectedAreas) errors.push(`locations/${slug}: areaServed "${f}" differs from the shared list (${expectedAreas})`);
+    for (const other of Object.keys(locPages)) if (other !== slug && !locPages[slug].includes(`href="/locations/${other}/"`)) errors.push(`locations/${slug}: should link to the ${other} location page`);
+  }
+  for (const [file, label] of [["site/seo/index.html", "homepage"], ["site/seo/contact.html", "contact page"]]) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), file), "utf8");
+    if (!src.includes('"@id": "https://www.vanillasometh.in/#organization"') || !src.includes('"areaServed"')) errors.push(`${file}: ${label} organization entity should share the #organization id and areaServed`);
+  }
+  const kas = locPages.kasaragod;
+  if (!/Kasaragod is the northernmost district of Kerala/.test(kas)) errors.push("locations/kasaragod: must state that Kasaragod is in Kerala");
+  for (const term of ["Kerala rules", "Monsoon", "Laterite", "Coastal Regulation Zone"]) if (!kas.includes(term)) errors.push(`locations/kasaragod: missing planning consideration "${term}"`);
+  for (const href of ["/residential-architecture/", "/interior-design/", "/permits-and-licensing-support/", "/home-renovation-planning-checklist/", "/home-project-clarity-consultation/", "/house-construction-cost-karnataka/"]) if (!kas.includes(`href="${href}"`)) errors.push(`locations/kasaragod: missing link to ${href}`);
+  const mang = locPages.mangalore;
+  for (const href of ["/project-showcase/koan/", "/project-showcase/bnb/", "/project-showcase/pipe-nova/", "/project-showcase/mak/", "/project-showcase/flutecase/", "/residential-architecture/", "/interior-design/", "/permits-and-licensing-support/"]) if (!mang.includes(`href="${href}"`)) errors.push(`locations/mangalore: missing link to ${href}`);
+  if (!/id="areas"/.test(mang)) errors.push("locations/mangalore: missing 'Areas we work in' block");
+  for (const [slug, html] of Object.entries(locPages)) {
+    if (/\b(award|top[- ]rated|best architects?|no\.? ?1|\d+\+? (?:happy )?(?:clients|reviews))\b/i.test(decodeEnt(html))) errors.push(`locations/${slug}: unsupported superlative, award or review claim`);
+    if (/(our|a) (?:kasaragod|kerala|udupi) (?:office|branch)/i.test(decodeEnt(html)) && !/do not have a Kasaragod office|does not imply a local|not a staffed branch|do not claim an office/i.test(decodeEnt(html))) errors.push(`locations/${slug}: implies a local office`);
+  }
+  if (!/Architects &amp; Interior Designers in Mangalore/.test(mang) || !/Architects &amp; Interior Designers in Kasaragod/.test(kas)) errors.push("location pages: Mangalore and Kasaragod titles should name both architects and interior designers");
+  if (/king abdullah park/i.test(Object.values(locPages).join(" "))) errors.push("location pages must not mention the noindex King Abdullah Park project");
+}
+
 console.log(`SEO audit: ${errors.length} error(s), ${warnings.length} warning(s)`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
