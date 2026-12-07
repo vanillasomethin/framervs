@@ -1,0 +1,436 @@
+{
+  "generatedAt": "2026-12-07T11:41:42.247Z",
+  "formFactor": "desktop",
+  "lighthouse": "12.8.2",
+  "pages": [
+    {
+      "url": "https://www.vanillasometh.in/",
+      "scores": {
+        "performance": 97,
+        "accessibility": 91,
+        "best-practices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 1147.4820000000002,
+        "cls": 0.017758199095500693,
+        "tbtMs": 0,
+        "fcpMs": 808.558,
+        "speedIndexMs": 808.558,
+        "bytes": 941276
+      },
+      "failing": [
+        {
+          "id": "aria-prohibited-attr",
+          "title": "Elements use prohibited ARIA attributes",
+          "display": ""
+        },
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "display": ""
+        },
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "display": ""
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "2 resources found"
+        },
+        {
+          "id": "render-blocking-resources",
+          "title": "Eliminate render-blocking resources",
+          "display": "Est savings of 0 ms"
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "display": "Est savings of 114 KiB"
+        },
+        {
+          "id": "uses-responsive-images",
+          "title": "Properly size images",
+          "display": "Est savings of 396 KiB"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 24 KiB"
+        },
+        {
+          "id": "dom-size",
+          "title": "Avoid an excessive DOM size",
+          "display": "1,502 elements"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 38 KiB"
+        },
+        {
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "display": "Est savings of 214 KiB"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "display": "Est savings of 14 KiB"
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render blocking requests",
+          "display": "Est savings of 210 ms"
+        }
+      ]
+    },
+    {
+      "url": "https://www.vanillasometh.in/locations/mangalore/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 94,
+        "best-practices": 96,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 532.5894999999999,
+        "cls": 0.00011264308330818846,
+        "tbtMs": 0,
+        "fcpMs": 430.7534,
+        "speedIndexMs": 430.7534,
+        "bytes": 118464
+      },
+      "failing": [
+        {
+          "id": "errors-in-console",
+          "title": "Browser errors were logged to the console",
+          "display": ""
+        },
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "display": ""
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "1 resource found"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 10 KiB"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 4 KiB"
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        }
+      ]
+    },
+    {
+      "url": "https://www.vanillasometh.in/project-showcase/",
+      "scores": {
+        "performance": 97,
+        "accessibility": 98,
+        "best-practices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 1254.8958499999997,
+        "cls": 0.019251469968062273,
+        "tbtMs": 0,
+        "fcpMs": 760.2300499999999,
+        "speedIndexMs": 760.2300499999999,
+        "bytes": 1541354
+      },
+      "failing": [
+        {
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "display": "1.3 s"
+        },
+        {
+          "id": "largest-contentful-paint-element",
+          "title": "Largest Contentful Paint element",
+          "display": "1,250 ms"
+        },
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "display": ""
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "2 resources found"
+        },
+        {
+          "id": "render-blocking-resources",
+          "title": "Eliminate render-blocking resources",
+          "display": "Est savings of 0 ms"
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "display": "Est savings of 114 KiB"
+        },
+        {
+          "id": "modern-image-formats",
+          "title": "Serve images in next-gen formats",
+          "display": "Est savings of 54 KiB"
+        },
+        {
+          "id": "uses-responsive-images",
+          "title": "Properly size images",
+          "display": "Est savings of 939 KiB"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 24 KiB"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 38 KiB"
+        },
+        {
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "display": "Est savings of 847 KiB"
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "display": "Est savings of 14 KiB"
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render blocking requests",
+          "display": "Est savings of 170 ms"
+        }
+      ]
+    },
+    {
+      "url": "https://www.vanillasometh.in/project-showcase/nord-terra/",
+      "scores": {
+        "performance": 99,
+        "accessibility": 98,
+        "best-practices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 893.4604,
+        "cls": 0.019737165144095816,
+        "tbtMs": 0,
+        "fcpMs": 568.9042000000001,
+        "speedIndexMs": 568.9042000000001,
+        "bytes": 764484
+      },
+      "failing": [
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "display": ""
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "2 resources found"
+        },
+        {
+          "id": "render-blocking-resources",
+          "title": "Eliminate render-blocking resources",
+          "display": "Est savings of 0 ms"
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "display": "Est savings of 114 KiB"
+        },
+        {
+          "id": "uses-responsive-images",
+          "title": "Properly size images",
+          "display": "Est savings of 152 KiB"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 24 KiB"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 38 KiB"
+        },
+        {
+          "id": "image-delivery-insight",
+          "title": "Improve image delivery",
+          "display": "Est savings of 123 KiB"
+        },
+        {
+          "id": "lcp-discovery-insight",
+          "title": "LCP request discovery",
+          "display": ""
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render blocking requests",
+          "display": "Est savings of 100 ms"
+        }
+      ]
+    },
+    {
+      "url": "https://www.vanillasometh.in/house-construction-cost-karnataka/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 473.56909999999993,
+        "cls": 0,
+        "tbtMs": 0,
+        "fcpMs": 422.1576,
+        "speedIndexMs": 422.1576,
+        "bytes": 18375
+      },
+      "failing": [
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "1 resource found"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 10 KiB"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 4 KiB"
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        }
+      ]
+    },
+    {
+      "url": "https://www.vanillasometh.in/contact/",
+      "scores": {
+        "performance": 99,
+        "accessibility": 98,
+        "best-practices": 100,
+        "seo": 92
+      },
+      "metrics": {
+        "lcpMs": 789.4005999999999,
+        "cls": 0.013038000662869715,
+        "tbtMs": 0,
+        "fcpMs": 699.9399999999999,
+        "speedIndexMs": 699.9399999999999,
+        "bytes": 427381
+      },
+      "failing": [
+        {
+          "id": "heading-order",
+          "title": "Heading elements are not in a sequentially-descending order",
+          "display": ""
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "title": "Serve static assets with an efficient cache policy",
+          "display": "2 resources found"
+        },
+        {
+          "id": "render-blocking-resources",
+          "title": "Eliminate render-blocking resources",
+          "display": "Est savings of 0 ms"
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "display": "Est savings of 114 KiB"
+        },
+        {
+          "id": "legacy-javascript",
+          "title": "Avoid serving legacy JavaScript to modern browsers",
+          "display": "Est savings of 24 KiB"
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is not valid",
+          "display": "1 error found"
+        },
+        {
+          "id": "cache-insight",
+          "title": "Use efficient cache lifetimes",
+          "display": "Est savings of 38 KiB"
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "display": ""
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render blocking requests",
+          "display": "Est savings of 170 ms"
+        }
+      ]
+    }
+  ]
+}
