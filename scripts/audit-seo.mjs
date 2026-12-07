@@ -378,7 +378,9 @@ for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(fi
   // Commercial landing page and commercial case studies link to each other, with schema and alt text.
   const projectRecords = JSON.parse(read("content.json")).cms?.projects || [];
   const liveProjects = projectRecords.filter((p) => p.status === "published" && !p.noindex);
-  const commercialLive = liveProjects.filter((p) => /^Commercial/.test(p.category || ""));
+  // Mirrors isShowcaseProject() in cms/render.mjs: a project with no cover photo is served at /projects/<slug>/,
+  // not as a case study, so it is neither listed on the commercial page nor required to have a showcase page.
+  const commercialLive = liveProjects.filter((p) => /^Commercial/.test(p.category || "") && p.cover && p.cover.src);
   const hiddenProjects = projectRecords.filter((p) => p.status !== "published" || p.noindex);
   const draftProjects = projectRecords.filter((p) => p.status !== "published");
   const commercialHtml = read("commercial-design/index.html");
