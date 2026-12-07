@@ -1,0 +1,108 @@
+{
+ "note": "Default design-fee schedule. The admin (Settings, Design fee schedule) saves changes over these; /.netlify/functions/quote (action: fees) serves the result to the estimator. Client quote pages keep the rates they were sent with.",
+ "parts": [
+  {
+   "id": "plan",
+   "short": "Planning and design",
+   "name": "Planning and architectural design",
+   "perSqft": 17,
+   "required": true,
+   "includes": ["Site visit and study of the plot, levels, setbacks and FAR", "Two layout options (Vastu on request), then revisions on the chosen one", "Final plans and concept sections"]
+  },
+  {
+   "id": "elev",
+   "short": "3D elevation",
+   "name": "3D elevation and exterior renders",
+   "perSqft": 13,
+   "includes": ["Two elevation design options", "3D model of the building, with elevation drawings", "Five rendered exterior views", "Colour and material palette for the facade"]
+  },
+  {
+   "id": "permit",
+   "short": "Permission drawings",
+   "name": "Building permission (sanction) drawings",
+   "perSqft": 5,
+   "includes": ["Drawing set and area statement for the local authority", "Responses to authority queries on the drawings"]
+  },
+  {
+   "id": "str",
+   "short": "Structural drawings",
+   "name": "Structural drawings",
+   "perSqft": 12,
+   "includes": ["Foundation, column, beam and slab layouts with reinforcement", "Staircase and water-tank structure", "Prepared and signed by a licensed structural engineer"]
+  },
+  {
+   "id": "gfc",
+   "short": "Civil working drawings",
+   "name": "Civil working (GFC) drawings",
+   "perSqft": 13,
+   "includes": ["Dimensioned plans, sections and elevations for construction", "Centre-line, setting-out and masonry layouts", "Staircase, toilet, kitchen and compound wall details", "Lighting layout"]
+  },
+  {
+   "id": "mep",
+   "short": "Electrical, plumbing and AC",
+   "name": "Services: electrical, plumbing and AC drawings",
+   "perSqft": 12,
+   "includes": ["Electrical points, wiring, conduit and DB layouts", "Water supply, drainage, septic and rainwater layouts", "AC and ventilation points"]
+  },
+  {
+   "id": "spec",
+   "short": "Doors, finishes and specs",
+   "name": "Doors and windows, finishes, false ceiling and specifications",
+   "perSqft": 8,
+   "includes": ["Door and window schedule and details", "Flooring and finishes layout, false ceiling plans", "Material and finish specifications for contractors to price"]
+  },
+  {
+   "id": "int",
+   "short": "Interiors with 3D views",
+   "name": "Interior design with 3D views",
+   "perSqft": 25,
+   "includes": ["Furniture layouts for every room", "3D views of the main rooms", "Furnishing, artefact and appliance schedules", "Joinery drawings for wardrobes, kitchen and TV units"]
+  },
+  {
+   "id": "land",
+   "short": "Landscape",
+   "name": "Landscape design",
+   "perSqft": 7,
+   "includes": ["Garden, paving and parking layout", "Planting plan and schedule", "Garden lighting and drainage points"]
+  },
+  {
+   "id": "boq",
+   "short": "Bill of quantities",
+   "name": "Bill of quantities (BOQ)",
+   "perSqft": 5,
+   "includes": ["Item-wise quantities from the drawings", "A priced estimate at current local rates", "A format contractors quote against, so prices compare like for like"]
+  },
+  {
+   "id": "handover",
+   "short": "As-builts and handover",
+   "name": "As-built drawings and handover pack",
+   "perSqft": 3,
+   "includes": ["Drawings updated to what was built", "Warranties, manuals and contacts in one handover file"]
+  },
+  {
+   "id": "pm",
+   "short": "Project management",
+   "name": "Project and vendor management",
+   "perSqft": 60,
+   "visitsIncluded": true,
+   "includes": ["Contractor and vendor shortlisting, tender and quotation comparison", "Project schedule, monitoring, procurement and selections support", "Monthly site supervision and stage inspections (site visits included)", "Running bill verification, payment certification and handover"]
+  }
+ ],
+ "packages": [
+  {"id": "A", "name": "A · Basic", "note": "Plans, 3D elevation, concept sections and 5 exterior renders", "parts": ["plan", "elev"]},
+  {"id": "B", "name": "B · Structural + sanction", "note": "A, plus permission, structural and civil working drawings", "parts": ["plan", "elev", "permit", "str", "gfc"]},
+  {"id": "C", "name": "C · Complete drawing set", "note": "B, plus services, finishes, interiors, landscape, BOQ and as-builts", "parts": ["plan", "elev", "permit", "str", "gfc", "mep", "spec", "int", "land", "boq", "handover"]},
+  {"id": "D", "name": "D · Full service", "note": "C, plus project and vendor management with monthly supervision", "parts": ["plan", "elev", "permit", "str", "gfc", "mep", "spec", "int", "land", "boq", "handover", "pm"]}
+ ],
+ "highEnd": {"from": 3500, "factor": 1.3},
+ "qualities": [
+  {"label": "Basic", "rate": 1750},
+  {"label": "Standard", "rate": 2000},
+  {"label": "Premium", "rate": 2500},
+  {"label": "High-end", "rate": 3500}
+ ],
+ "visitRate": 3500,
+ "gst": 0.18,
+ "advance": 0.1,
+ "estimatorPackage": "C"
+}
