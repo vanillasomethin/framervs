@@ -121,6 +121,9 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     heroVideo: p.video?.src || d.heroVideo,
     behindImage: first ? first.src : d.behindImage,
     gallery: first || rest.length ? rest.map((g) => (g.kind ? g : { ...g, position: crop.get(g.src) })) : d.gallery,
+    // The admin's noindex applies to an edited designed project too (its title and description still come
+    // from its own SEO file, so this carries only the flag).
+    fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
   };
 };
 
@@ -162,8 +165,11 @@ export function allProjects(): ShowcaseProject[] {
     .filter((p): p is ShowcaseProject => Boolean(p) && !designed.has((p as ShowcaseProject).slug));
   const list: ShowcaseProject[] = [...added, ...PROJECTS.map((d) => (edits.has(d.slug) ? withEdits(d, edits.get(d.slug) as CmsProject) : d))];
   // "Other project" cards: the designed pages keep their own; added ones show the next two.
+  // Keyed on "added in the CMS", not on fromCms: a CMS edit of a designed project also carries
+  // fromCms (for its noindex flag) but must keep the designed page's own "other project" cards.
+  const addedSlugs = new Set(added.map((p) => p.slug));
   cache = list.map((p, i) =>
-    p.fromCms ? { ...p, others: [list[(i + 1) % list.length].slug, list[(i + 2) % list.length].slug] } : p,
+    addedSlugs.has(p.slug) ? { ...p, others: [list[(i + 1) % list.length].slug, list[(i + 2) % list.length].slug] } : p,
   );
   return cache;
 }

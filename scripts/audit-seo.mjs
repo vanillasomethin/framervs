@@ -109,6 +109,16 @@ for (const project of publishedCmsProjects.filter((p) => p.status === "published
   }
 }
 
+const projectPageSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/app/project-showcase/[slug]/page.tsx"), "utf8");
+const projectDataSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/lib/projects.ts"), "utf8");
+if (!projectDataSource.includes("noindex: p.noindex === true")) errors.push("CMS showcase projects must preserve the admin noindex flag");
+if (!projectDataSource.includes('fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true }')) errors.push("CMS edits to designed showcase projects must preserve the admin noindex flag");
+if (!projectPageSource.includes("const robots = project.fromCms?.noindex ? { index: false, follow: true } : undefined;")) errors.push("CMS showcase metadata must emit noindex for projects marked noindex");
+if (!projectPageSource.includes("return robots ? { ...metadata, robots } : metadata;")) errors.push("A designed project with its own SEO file must still honour a CMS noindex");
+if (!projectDataSource.includes("addedSlugs.has(p.slug)")) errors.push("Only CMS-added showcase projects may get generated other-project links; a CMS edit must keep a designed project's own");
+const buildSiteSource = fs.readFileSync(path.resolve(process.cwd(), "scripts/build-site.mjs"), "utf8");
+if (!buildSiteSource.includes("hasRobots(html) ? [] :") || !buildSiteSource.includes("hasRobots(html) ? stripRobots(restAll)")) errors.push("build-site.mjs must not add an indexable robots tag beside a page's own noindex tag");
+
 const projectDetailSource = fs.readFileSync(path.resolve(process.cwd(), "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
 if (!projectDetailSource.includes('project.category.startsWith("Commercial")')) errors.push("Commercial project pages missing conditional service CTA");
 if (!projectDetailSource.includes('href="/commercial-design/"')) errors.push("Commercial project pages missing link to commercial design landing page");

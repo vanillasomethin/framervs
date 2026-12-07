@@ -18,12 +18,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const project = findProject(slug);
   if (!project) return {};
-  if (hasSeoFile(`project-showcase/${slug}`)) return seoMetadata(`project-showcase/${slug}`);
+  // A project held out of search in the admin ("noindex") stays out of search here too, whether it was
+  // added in the CMS or is a designed project edited there (which keeps its own SEO-file title and description).
+  const robots = project.fromCms?.noindex ? { index: false, follow: true } : undefined;
+  if (hasSeoFile(`project-showcase/${slug}`)) {
+    const metadata = seoMetadata(`project-showcase/${slug}`);
+    return robots ? { ...metadata, robots } : metadata;
+  }
   // A project added in the admin: its title, place and search description from the CMS record.
   const title = `${project.name}${project.location ? `, ${project.location.split(",")[0]}` : ""} | Vanilla & Somethin'`;
   const description = project.fromCms?.seoDescription || project.description;
-  // A project held out of search in the admin ("noindex") stays out of search here too.
-  const robots = project.fromCms?.noindex ? { index: false, follow: true } : undefined;
   return { title: { absolute: title }, description, robots, openGraph: { type: "article", title, description, images: [project.cover] } };
 }
 
