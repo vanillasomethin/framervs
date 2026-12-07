@@ -306,6 +306,50 @@ for (const file of [...allPages.map((f) => path.join(root, f)), ...walkSrc(siteS
 const PAID_CONSULTATION = /consultation fee|consultation is paid|paid first-step consultation|paid consultation/i;
 for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(file))) errors.push(`${file}: describes the Clarity Consultation as paid; it is free`);
 
+// --- cost cluster (agent B) ---
+{
+  const pillar = "house-construction-cost-karnataka";
+  const clusterSlugs = [
+    pillar, "30x40-house-construction-cost", "40x60-house-construction-cost", "home-budget-allocation",
+    "compare-construction-quotations", "interior-design-cost-karnataka", "2bhk-interior-design-cost",
+    "3bhk-interior-design-cost", "modular-kitchen-cost-karnataka", "wardrobe-cost-karnataka",
+  ];
+  const ldBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { const j = JSON.parse(m[1]); return Array.isArray(j) ? j : [j]; } catch { return [{ __bad: true }]; } });
+  const plain = (t) => t.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+  for (const slug of clusterSlugs) {
+    const file = `${slug}/index.html`;
+    if (!fs.existsSync(path.join(root, file))) { errors.push(`cost cluster: missing ${file}`); continue; }
+    const html = read(file);
+    // Every page points to the pillar (or is it), the estimator and the free consultation.
+    if (slug !== pillar && !html.includes(`href="/${pillar}/"`)) errors.push(`${file}: cost cluster page does not link the pillar /${pillar}/`);
+    if (!html.includes('href="/estimator/"')) errors.push(`${file}: does not point to /estimator/`);
+    if (!/href="\/home-project-clarity-consultation\/"|service=clarity-consultation/.test(html)) errors.push(`${file}: does not point to the Home Project Clarity Consultation`);
+    // Structured data parses, has an Article and a BreadcrumbList ending on this page.
+    const ld = ldBlocks(html);
+    if (ld.some((x) => x.__bad)) errors.push(`${file}: invalid JSON-LD`);
+    if (!ld.some((x) => x["@type"] === "Article")) errors.push(`${file}: missing Article schema`);
+    const crumb = ld.find((x) => x["@type"] === "BreadcrumbList");
+    if (!crumb) errors.push(`${file}: missing BreadcrumbList schema`);
+    else if (!String(crumb.itemListElement.at(-1)?.item || "").endsWith(`/${slug}/`)) errors.push(`${file}: BreadcrumbList does not end on this page`);
+    // FAQPage answers must appear in the visible page text.
+    const visible = plain(html.replace(/<script[\s\S]*?<\/script>/g, ""));
+    for (const faq of ld.filter((x) => x["@type"] === "FAQPage"))
+      for (const q of faq.mainEntity || []) if (!visible.includes(plain(q.acceptedAnswer.text))) errors.push(`${file}: FAQ schema answer not matching visible text: "${q.name}"`);
+    // Cost figures must be framed as indicative, never as a quotation or guarantee.
+    if (!/indicative|illustrative/i.test(visible)) errors.push(`${file}: cost figures are not labelled indicative or illustrative`);
+    if (/(?<!not )(?<!no )(guaranteed (price|rate)|fixed price|lowest price guarantee)/i.test(visible)) errors.push(`${file}: makes a price guarantee`);
+  }
+  // The pillar links every sibling in the cluster.
+  const pillarHtml = read(`${pillar}/index.html`);
+  for (const slug of clusterSlugs.filter((x) => x !== pillar)) if (!pillarHtml.includes(`href="/${slug}/"`)) errors.push(`${pillar}: does not link /${slug}/`);
+  // The pillar's headline rate range stays consistent with its FAQ and the generated plot guides.
+  for (const slug of ["30x40-house-construction-cost", "40x60-house-construction-cost"]) {
+    const html = read(`${slug}/index.html`);
+    if (!/1,750/.test(html) || !/3,500/.test(html)) errors.push(`${slug}/index.html: lost the ₹1,750-₹3,500 reference rates used by the pillar`);
+    if (!/indicative|not quotes|not a quot/i.test(html)) errors.push(`${slug}/index.html: reference rates not labelled as indicators`);
+  }
+}
+
 console.log(`SEO audit: ${errors.length} error(s), ${warnings.length} warning(s)`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
