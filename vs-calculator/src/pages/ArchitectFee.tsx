@@ -22,6 +22,9 @@ export default function ArchitectFee() {
   const [rate, setRate] = useState(2000);
   const [parts, setParts] = useState<Set<string>>(() => new Set(['plan', 'elev', 'permit', 'str', 'gfc']));
   const [visits, setVisits] = useState(6);
+  const [name, setName] = useState('');
+  const [place, setPlace] = useState('');
+  const [floors, setFloors] = useState('G+1');
   const contentRef = useRef<HTMLDivElement>(null);
 
   const q = useMemo(() => feeQuote(schedule, area, rate, parts, visits), [schedule, area, rate, parts, visits]);
@@ -37,6 +40,9 @@ export default function ArchitectFee() {
 
   const summary = [
     `Hi! I'd like a formal design-fee quote.`,
+    ...(name.trim() ? [`Name: ${name.trim()}`] : []),
+    ...(place.trim() ? [`Site location: ${place.trim()}`] : []),
+    `Floors: ${floors}`,
     `Built-up area: ${area.toLocaleString('en-IN')} sq.ft, construction at about ${inr(rate)}/sq.ft`,
     q.pkg ? `Package: ${q.pkg.name}` : `My own mix of parts`,
     ...q.lines.map((l) => `- ${l.part.name}: ${inr(l.amount)}`),
@@ -102,6 +108,24 @@ export default function ArchitectFee() {
 
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
           <div className="space-y-6">
+            {/* Basic details */}
+            <section className="glass-card border border-primary/5 rounded-2xl p-5">
+              <p className="text-sm font-medium text-vs-dark mb-3">About your project</p>
+              <div className="grid sm:grid-cols-3 gap-3">
+                <label className="text-xs text-muted-foreground">Your name
+                  <input value={name} onChange={(e) => setName(e.target.value.slice(0, 80))} placeholder="Optional" autoComplete="name" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark" />
+                </label>
+                <label className="text-xs text-muted-foreground">Site location
+                  <input value={place} onChange={(e) => setPlace(e.target.value.slice(0, 80))} placeholder="e.g. Mangaluru" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark" />
+                </label>
+                <label className="text-xs text-muted-foreground">Floors
+                  <select value={floors} onChange={(e) => setFloors(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark bg-white">
+                    {['Ground only', 'G+1', 'G+2', 'G+3 or more'].map((f) => <option key={f}>{f}</option>)}
+                  </select>
+                </label>
+              </div>
+            </section>
+
             {/* Area and construction standard */}
             <section className="glass-card border border-primary/5 rounded-2xl p-5">
               <label htmlFor="fee-area" className="block text-sm font-medium text-vs-dark mb-2">Built-up area (sq.ft, all floors)</label>
@@ -228,7 +252,8 @@ export default function ArchitectFee() {
           <div ref={contentRef} style={{ fontFamily: 'Inter, sans-serif', color: '#1a1a1a' }}>
             <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Design fee estimate</h1>
             <p style={{ color: '#666', marginBottom: 16 }}>Vanilla &amp; Somethin' · vanillasometh.in</p>
-            <p style={{ marginBottom: 4 }}>Built-up area: {area.toLocaleString('en-IN')} sq.ft · construction at about {inr(rate)}/sq.ft</p>
+            {(name.trim() || place.trim()) && <p style={{ marginBottom: 4 }}>{[name.trim() && `For ${name.trim()}`, place.trim() && `Site: ${place.trim()}`].filter(Boolean).join(' · ')}</p>}
+            <p style={{ marginBottom: 4 }}>Built-up area: {area.toLocaleString('en-IN')} sq.ft ({floors}) · construction at about {inr(rate)}/sq.ft</p>
             <p style={{ marginBottom: 16 }}>{q.pkg ? `Package: ${q.pkg.name}` : 'Custom mix of parts'} · {inr(q.ratePerSqft)}/sq.ft</p>
             {breakdown}
             <p style={{ marginTop: 16, fontSize: 12, color: '#666' }}>
