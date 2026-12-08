@@ -526,3 +526,10 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .gantt-milestones { min-height: 52px; }
 .gantt-note { margin-top: 10px; }
 .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; } .linkish:hover { text-decoration: underline; }
+
+/* Settings: design fee schedule */
+.fee-table th.c, .fee-table td.c { text-align: center; width: 44px; }
+.fee-table th.r, .fee-table td.r { text-align: right; width: 110px; }
+.fee-table input[type="text"] { width: 100%; min-width: 180px; }
+.fee-table input[type="number"] { width: 90px; text-align: right; }
+.fee-table tfoot td { border-top: 1px solid var(--line); }

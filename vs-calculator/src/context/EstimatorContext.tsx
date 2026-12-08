@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import { ProjectEstimate, ComponentOption } from "@/types/estimator";
 import { useToast } from "@/hooks/use-toast";
 import { getLocationMultiplier } from "@/utils/locationCost";
+import { useFeeSchedule, budgetArchitectFee } from "@/utils/feeSchedule";
 
 interface EstimatorContextType {
   step: number;
@@ -179,6 +180,7 @@ export const EstimatorProvider = ({ children }: { children: React.ReactNode }) =
   const [estimate, setEstimate] = useState<ProjectEstimate>(initialEstimate);
   const [isCalculating, setIsCalculating] = useState(false);
   const { toast } = useToast();
+  const feeSchedule = useFeeSchedule();
   const totalSteps = 5;
 
   // Get location multiplier
@@ -536,17 +538,25 @@ export const EstimatorProvider = ({ children }: { children: React.ReactNode }) =
 
     const subtotal = baseSubtotal * combinedMultiplier + amenitiesCost;
 
-    // 5. Professional fees — COA minimum scale of charges. The architectural fee
-    //    rate varies by project type (7.5% individual house / interiors, 5% for
-    //    apartment blocks, commercial & mixed-use), plus COA's documentation &
-    //    communication charge of a further 10% of the professional fee.
-    const architectFeeRate = getArchitectFeeRate(
-      currentEstimate.projectType,
-      currentEstimate.constructionSubtype
-    );
-    const architecturalFees = subtotal * architectFeeRate;
-    const documentationFees = architecturalFees * 0.10;
-    const professionalFees = architecturalFees + documentationFees;
+    // 5. Professional fees. A new or renovated house is priced on the studio's own
+    //    fee schedule (admin: Settings, Design fee schedule): the estimator package
+    //    (C, the complete drawing set, by default) per sq.ft of built-up area, with
+    //    the high-end uplift for luxury construction. Other projects use the COA
+    //    minimum scale (5% for apartment blocks, commercial & mixed-use; 7.5% for
+    //    interiors-only work) plus COA's 10% documentation & communication charge.
+    const isHouse = currentEstimate.projectType === "residential" && currentEstimate.constructionSubtype !== "apartment" && hasConstruction;
+    let professionalFees: number;
+    if (isHouse) {
+      const highEnd = currentEstimate.civilQuality === "luxury";
+      professionalFees = budgetArchitectFee(feeSchedule, areaInSqM / 0.092903, highEnd).fee;
+    } else {
+      const architectFeeRate = getArchitectFeeRate(
+        currentEstimate.projectType,
+        currentEstimate.constructionSubtype
+      );
+      const architecturalFees = subtotal * architectFeeRate;
+      professionalFees = architecturalFees + architecturalFees * 0.10;
+    }
 
     // 6. Contingency (5%)
     const contingency = subtotal * 0.05;
@@ -608,7 +618,7 @@ export const EstimatorProvider = ({ children }: { children: React.ReactNode }) =
       },
       timeline,
     };
-  }, [calculateConstructionCost, calculateComponentCosts, getProjectTypeMultiplier, getFoundationMultiplier, getArchitectFeeRate, calculateTimeline]);
+  }, [calculateConstructionCost, calculateComponentCosts, getProjectTypeMultiplier, getFoundationMultiplier, getArchitectFeeRate, calculateTimeline, feeSchedule]);
 
   // Auto-adjust component selections based on work types
   useEffect(() => {
@@ -695,6 +705,7 @@ export const EstimatorProvider = ({ children }: { children: React.ReactNode }) =
     estimate.furnishings,
     estimate.appliances,
     estimate.artefacts,
+    calculateFullEstimate, // changes when the live fee schedule loads
   ]);
 
   const updateEstimate = useCallback((key: keyof ProjectEstimate, value: any) => {

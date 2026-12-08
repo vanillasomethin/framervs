@@ -87,7 +87,7 @@ const DetailedBreakdownSection = ({ estimate }: DetailedBreakdownSectionProps) =
       category: "Professional Fees & Taxes",
       value: cb.fees,
       items: [
-        { name: "Architectural & documentation fees (8.25%)", level: undefined },
+        { name: estimate.projectType === "residential" && estimate.constructionSubtype !== "apartment" && estimate.workTypes?.includes("construction") ? "Architect's fee: complete drawing set, per sq.ft" : "Architectural & documentation fees (COA scale)", level: undefined },
         { name: "Contingency (5%)", level: undefined },
         { name: "GST (6%)", level: undefined },
       ],
