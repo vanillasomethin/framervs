@@ -16,10 +16,10 @@ const options = [
   {
     title: "Get an architect fee quote",
     description:
-      "COA-compliant professional fees for design & architecture. Priced per sqft or as a percentage of build cost, whichever suits you.",
+      "Our design fee by package, from plans and 3D elevation to the complete drawing set and full project management. Priced per sqft of built-up area.",
     to: "/architect-fee",
     cta: "Calculate fees",
-    points: ["₹/sqft or COA percentage", "Transparent fee breakdown", "Payment schedule included"],
+    points: ["Packages A–D, or your own mix", "Line-by-line fee breakdown", "Payment schedule included"],
   },
 ];
 

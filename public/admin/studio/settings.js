@@ -7,6 +7,7 @@ import { DEFAULT_POLICY } from "./leave.js";
 import { data, team, saveSettings, DEFAULT_CHECKLIST, ONBOARDING, loadAll, meId, setMe, isoDate, waitForSave, discardQueue } from "./data.js";
 import { icon, esc, optionsHTML, confirmBox } from "./ui.js";
 import { seedDemo, clearDemo, hasDemoData } from "./demo.js";
+import { renderFeeSchedule } from "./fees.js";
 
 // Restores a "complete copy" (Settings, Moving hosts) record by record. Shared by both
 // restore buttons, so picking the copy under "Restore from backup" works too.
@@ -69,6 +70,7 @@ export const renderStudioSettings = (container) => {
           <label class="field wide"><span class="lbl">Bank details</span><textarea data-company="bank" rows="3" placeholder="Account name, number, IFSC, bank and branch">${esc((data.settings.company || {}).bank || "")}</textarea></label>
           <label class="field wide"><span class="lbl">Terms printed on documents</span><textarea data-company="terms" rows="3" placeholder="Payment terms, scope notes, validity">${esc((data.settings.company || {}).terms || "")}</textarea></label></div>
       </div>
+      <div class="panel" id="fee-panel"></div>
       <div class="panel">
         <h2>Leave policy</h2><p class="muted">Defaults follow the ALIVE team policy. Earned leave accrues 1 day for every N days worked. The office works the 2nd and 4th Saturdays.</p>
         <div class="form-grid">${[["casualPerYear", "Casual days a year"], ["casualMaxRun", "Casual: max in a row"], ["sickPerYear", "Sick days a year"], ["sickCertificateOver", "Certificate needed over (days)"], ["earnedPerDaysWorked", "Earned: 1 day per N days worked"], ["earnedMaxPerYear", "Earned: max a year"], ["earnedCarryCap", "Earned: carry-over cap"], ["choicePerYear", "Choice days a year"]].map(([k, l]) => `<label class="field half"><span class="lbl">${l}</span><input type="number" min="0" data-policy="${k}" value="${esc(((data.settings.leavePolicy || {})[k]) ?? DEFAULT_POLICY[k])}"></label>`).join("")}</div>
@@ -87,6 +89,7 @@ export const renderStudioSettings = (container) => {
         <div class="panel-actions"><button class="btn" data-full-export>${icon("download", 15)} Download complete copy</button><button class="btn" data-full-import>${icon("upload", 15)} Restore complete copy…</button></div>
         <p class="small muted" data-full-progress></p>
       </div>`;
+    renderFeeSchedule($("#fee-panel", section));
   };
   draw();
 

@@ -1,282 +1,64 @@
-import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { calculateArchitectFee } from '@/utils/feeCalculations';
+import React, { useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import AnimatedText from '@/components/AnimatedText';
 import DiscoverySessionCard from '@/components/estimator/DiscoverySessionCard';
-import {
-  Home,
-  Building2,
-  Building,
-  Users,
-  Zap,
-  FileText,
-  AlertCircle,
-  Check,
-  ChevronRight,
-  ChevronLeft,
-  Info,
-  Download,
-  Mail
-} from 'lucide-react';
+import { Check, Download, MessageCircle, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { useFeeSchedule, feeQuote, packageRate, qualityFactor } from '@/utils/feeSchedule';
+
+// Architect's fee calculator: the studio's own package pricing (per sq.ft of built-up
+// area), the same schedule client quotes use. Rates come from the admin (Settings,
+// Design fee schedule) via useFeeSchedule, with bundled defaults as the fallback.
+
+const WHATSAPP_NUMBER = '917411324448';
+const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 export default function ArchitectFee() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [projectType, setProjectType] = useState<string>('');
-  const [constructionCost, setConstructionCost] = useState<string>('');
-  const [area, setArea] = useState<string>('');
-  const [clientType, setClientType] = useState<string>('');
-  const [complexity, setComplexity] = useState<string>('');
-  const [clientInvolvement, setClientInvolvement] = useState<string>('');
-  const [includeFFE, setIncludeFFE] = useState(false);
-  const [includeLandscape, setIncludeLandscape] = useState(false);
-  const [vizPackage, setVizPackage] = useState('None');
-  const [isRush, setIsRush] = useState(false);
-  const [currency, setCurrency] = useState('INR');
-
+  const schedule = useFeeSchedule();
+  const [area, setArea] = useState(2500);
+  const [rate, setRate] = useState(2000);
+  const [parts, setParts] = useState<Set<string>>(() => new Set(['plan', 'elev', 'permit', 'str', 'gfc']));
+  const [visits, setVisits] = useState(6);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const projectTypes = [
-    {
-      id: 'Individual House',
-      name: 'Individual House',
-      icon: Home,
-      description: 'Single residential unit design',
-      baseRate: '₹200–250/sqft or 7.5% (COA), whichever is higher',
-      minFee: '₹20,000'
-    },
-    {
-      id: 'Residential Block',
-      name: 'Residential Block',
-      icon: Building2,
-      description: 'Multi-unit residential complex',
-      baseRate: '₹200–250/sqft or 5% (COA), whichever is higher',
-      minFee: '₹50,000'
-    },
-    {
-      id: 'Commercial',
-      name: 'Commercial',
-      icon: Building,
-      description: 'Office, retail, or commercial space',
-      baseRate: '5% of construction cost (COA)',
-      minFee: '₹80,000'
-    }
-  ];
+  const q = useMemo(() => feeQuote(schedule, area, rate, parts, visits), [schedule, area, rate, parts, visits]);
+  const factor = qualityFactor(schedule, rate);
+  const highEndPct = Math.round((schedule.highEnd.factor - 1) * 100);
 
-  const clientTypes = [
-    {
-      id: 'Friend/Family',
-      name: 'Friend/Family',
-      description: 'Special discounted rate for close connections',
-      multiplier: '0.85×',
-      discount: '-15%'
-    },
-    {
-      id: 'Individual',
-      name: 'Individual',
-      description: 'Standard client rate for individual homeowners',
-      multiplier: '1.0×',
-      discount: 'Standard'
-    },
-    {
-      id: 'Corporate',
-      name: 'Corporate',
-      description: 'Corporate/business client projects',
-      multiplier: '1.15×',
-      discount: '+15%'
-    },
-    {
-      id: 'Developer',
-      name: 'Developer',
-      description: 'Real estate developer partnerships',
-      multiplier: '1.10×',
-      discount: '+10%'
-    }
-  ];
-
-  const complexityLevels = [
-    {
-      id: 'Simple',
-      name: 'Simple',
-      description: 'Straightforward design with minimal customization. Basic layouts, standard materials, simple elevations.',
-      multiplier: '0.9×'
-    },
-    {
-      id: 'Standard',
-      name: 'Standard',
-      description: 'Moderate complexity with custom elements. Custom layouts, mixed materials, detailed elevations, basic 3D views.',
-      multiplier: '1.0×'
-    },
-    {
-      id: 'Premium',
-      name: 'Premium',
-      description: 'High-end design with advanced features. Complex layouts, premium materials, advanced elevations, multiple 3D renderings.',
-      multiplier: '1.2×'
-    },
-    {
-      id: 'Luxury',
-      name: 'Luxury',
-      description: 'Ultra-luxury with bespoke design elements. Bespoke layouts, luxury finishes, architectural features, extensive 3D work.',
-      multiplier: '1.5×'
-    }
-  ];
-
-  const involvementLevels = [
-    {
-      id: 'Minimal',
-      name: 'Minimal',
-      description: 'Provide clear brief, trust design decisions. 2 design presentation rounds, email updates.',
-      multiplier: '1.035×',
-      premium: '+3.5%'
-    },
-    {
-      id: 'Low',
-      name: 'Low',
-      description: 'Occasional input on major decisions only. 3 design review rounds, bi-weekly updates.',
-      multiplier: '1.075×',
-      premium: '+7.5%'
-    },
-    {
-      id: 'Moderate',
-      name: 'Moderate',
-      description: 'Regular reviews and feedback on key milestones. 4 design review rounds, phone & email support.',
-      multiplier: '1.125×',
-      premium: '+12.5%'
-    },
-    {
-      id: 'High',
-      name: 'High',
-      description: 'Frequent involvement, detailed reviews, multiple revisions. Unlimited review rounds, priority support.',
-      multiplier: '1.175×',
-      premium: '+17.5%'
-    }
-  ];
-
-  const vizPackages = [
-    { id: 'None', name: 'No Visualization', price: 0, description: '2D drawings only' },
-    { id: 'Standard', name: 'Standard', price: 25000, description: '3-4 exterior views, basic materials, HD resolution' },
-    { id: 'Premium', name: 'Premium', price: 50000, description: '6-8 views (exterior + interior), realistic materials, 4K resolution' },
-    { id: 'Luxury', name: 'Luxury', price: 100000, description: 'Photorealistic renders + 360° walkthrough, 10+ views' }
-  ];
-
-  const architectFee = React.useMemo(() => {
-    // Construction cost is optional — with just the area, the per-sqft tiers
-    // still produce a fee. When a cost is supplied, the COA percentage floors it.
-    if (!projectType || !clientType || !complexity || !clientInvolvement || !area) {
-      return {
-        baseFee: 0,
-        cifAdjustment: 0,
-        ffeFee: 0,
-        landscapeFee: 0,
-        vizFee: 0,
-        overheadAllocation: 0,
-        profit: 0,
-        tax: 0,
-        totalFee: 0,
-        feeBasis: 'sqft' as const,
-        perSqftRate: 0,
-      };
-    }
-
-    return calculateArchitectFee(
-      projectType,
-      parseFloat(constructionCost) || 0,
-      parseFloat(area) || 0,
-      clientType,
-      complexity,
-      includeFFE,
-      includeLandscape,
-      vizPackage,
-      isRush,
-      currency,
-      clientInvolvement
-    );
-  }, [projectType, constructionCost, area, clientType, complexity, includeFFE, includeLandscape, vizPackage, isRush, currency, clientInvolvement]);
-
-  const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : '€';
-
-  const canProceed = () => {
-    switch (currentStep) {
-      case 1: return projectType !== '';
-      // Area is required; construction cost is optional (per-sqft tiers cover it).
-      case 2: return area !== '' && parseFloat(area) > 0 && (constructionCost === '' || parseFloat(constructionCost) > 0);
-      case 3: return clientType !== '';
-      case 4: return complexity !== '';
-      case 5: return clientInvolvement !== '';
-      default: return true;
-    }
+  const pickPackage = (ids: string[]) => setParts(new Set(ids));
+  const togglePart = (id: string) => {
+    const next = new Set(parts);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setParts(next);
   };
 
-  const nextStep = () => {
-    if (canProceed() && currentStep < 6) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
+  const summary = [
+    `Hi! I'd like a formal design-fee quote.`,
+    `Built-up area: ${area.toLocaleString('en-IN')} sq.ft, construction at about ${inr(rate)}/sq.ft`,
+    q.pkg ? `Package: ${q.pkg.name}` : `My own mix of parts`,
+    ...q.lines.map((l) => `- ${l.part.name}: ${inr(l.amount)}`),
+    q.visitsIncluded ? '- Site visits: included in project management' : visits ? `- ${visits} site visits: ${inr(q.visits)}` : '- No site visits',
+    `Estimated total ${inr(q.subtotal)} + GST ${inr(q.gst)} = ${inr(q.total)}`,
+  ].join('\n');
 
   const exportToPDF = async () => {
     if (!contentRef.current) return;
-
     try {
-      const clonedContent = contentRef.current.cloneNode(true) as HTMLElement;
-      const tempContainer = document.createElement('div');
-      tempContainer.style.position = 'absolute';
-      tempContainer.style.left = '-9999px';
-      tempContainer.style.width = '210mm';
-      tempContainer.style.padding = '20mm';
-      tempContainer.style.backgroundColor = 'white';
-      document.body.appendChild(tempContainer);
-
-      const logoDiv = document.createElement('div');
-      logoDiv.style.textAlign = 'center';
-      logoDiv.style.marginBottom = '20px';
-      const logo = document.createElement('img');
-      logo.src = '/estimator/lovable-uploads/1938f286-8b49-49bf-bc47-3ac7ef7d6cab.png';
-      logo.style.height = '80px';
-      logo.style.margin = '0 auto';
-      logoDiv.appendChild(logo);
-
-      tempContainer.appendChild(logoDiv);
-      tempContainer.appendChild(clonedContent);
-
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      const canvas = await html2canvas(tempContainer, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
-
-      document.body.removeChild(tempContainer);
-
-      const imgData = canvas.toDataURL('image/png');
+      const holder = document.createElement('div');
+      Object.assign(holder.style, { position: 'absolute', left: '-9999px', width: '210mm', padding: '16mm', background: '#fff' });
+      holder.appendChild(contentRef.current.cloneNode(true));
+      document.body.appendChild(holder);
+      await new Promise((r) => setTimeout(r, 300));
+      const canvas = await html2canvas(holder, { scale: 2, backgroundColor: '#ffffff', logging: false });
+      document.body.removeChild(holder);
       const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
-      const imgY = 0;
-
-      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      const w = pdf.internal.pageSize.getWidth();
+      const h = pdf.internal.pageSize.getHeight();
+      const ratio = Math.min(w / canvas.width, h / canvas.height);
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (w - canvas.width * ratio) / 2, 0, canvas.width * ratio, canvas.height * ratio);
       pdf.save('architect-fee-estimate.pdf');
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -284,736 +66,175 @@ export default function ArchitectFee() {
     }
   };
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 1:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="text-center mb-8">
-              <AnimatedText
-                text="What type of project are you planning?"
-                className="text-2xl font-display mb-2 text-vs-dark"
-              />
-              <p className="text-sm text-muted-foreground">Select your project category</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {projectTypes.map((type, index) => {
-                const Icon = type.icon;
-                return (
-                  <motion.div
-                    key={type.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.1 }}
-                    onClick={() => setProjectType(type.id)}
-                    className={cn(
-                      "group flex flex-col border rounded-xl p-6 cursor-pointer transition-all duration-300",
-                      projectType === type.id
-                        ? "border-vs bg-vs/5"
-                        : "border-gray-200 hover:border-vs/50"
-                    )}
-                  >
-                    <div className="flex items-start gap-3 mb-4">
-                      <div className={cn(
-                        "p-2 rounded-lg transition-colors",
-                        projectType === type.id ? "bg-vs text-white" : "bg-vs/10 text-vs"
-                      )}>
-                        <Icon className="size-6" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-medium text-vs-dark mb-1">{type.name}</h4>
-                        <p className="text-sm text-muted-foreground">{type.description}</p>
-                      </div>
-                      {projectType === type.id && (
-                        <Check className="size-5 text-vs flex-shrink-0" />
-                      )}
-                    </div>
-                    <div className="mt-auto pt-3 border-t border-gray-100 text-xs text-muted-foreground space-y-1">
-                      <div>Base: {type.baseRate}</div>
-                      <div>Minimum: {type.minFee}</div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.div>
-        );
-
-      case 2:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="mb-6">
-              <h3 className="text-lg font-medium mb-2 text-vs-dark">Project Details</h3>
-              <p className="text-sm text-muted-foreground">Enter your project specifications</p>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium mb-3 text-vs-dark">
-                  Construction Cost ({currencySymbol}) <span className="text-muted-foreground font-normal">— optional</span>
-                </label>
-                <input
-                  type="number"
-                  value={constructionCost}
-                  onChange={(e) => setConstructionCost(e.target.value)}
-                  placeholder="e.g., 5000000"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-vs focus:outline-none transition-colors"
-                />
-                <p className="text-xs text-muted-foreground mt-2">
-                  Leave blank to price purely per-sqft. If you add a cost, we charge the higher of the per-sqft rate and the COA percentage.{' '}
-                  <Link to="/calculate" className="text-vs font-medium underline hover:text-vs-dark">
-                    Don't know your build cost? Estimate it →
-                  </Link>
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-3 text-vs-dark">
-                  Built-up Area (sq.ft)
-                </label>
-                <input
-                  type="number"
-                  value={area}
-                  onChange={(e) => setArea(e.target.value)}
-                  placeholder="e.g., 2000"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-vs focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-3 text-vs-dark">Currency</label>
-                <div className="grid grid-cols-3 gap-3">
-                  {['INR', 'USD', 'EUR'].map(curr => (
-                    <button
-                      key={curr}
-                      onClick={() => setCurrency(curr)}
-                      className={cn(
-                        "px-4 py-3 rounded-lg border-2 transition-all font-medium",
-                        currency === curr
-                          ? "border-vs bg-vs/5 text-vs"
-                          : "border-gray-200 hover:border-vs/50"
-                      )}
-                    >
-                      {curr} ({curr === 'INR' ? '₹' : curr === 'USD' ? '$' : '€'})
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        );
-
-      case 3:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="mb-6">
-              <h3 className="text-lg font-medium mb-2 text-vs-dark">Client Type</h3>
-              <p className="text-sm text-muted-foreground">Select your client category</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {clientTypes.map(type => (
-                <div
-                  key={type.id}
-                  onClick={() => setClientType(type.id)}
-                  className={cn(
-                    "border-2 rounded-lg p-4 cursor-pointer transition-all",
-                    clientType === type.id
-                      ? "border-vs bg-vs/5"
-                      : "border-gray-200 hover:border-vs/50"
-                  )}
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <h4 className="font-medium text-vs-dark">{type.name}</h4>
-                    <Badge variant="outline" className={cn(
-                      "text-xs",
-                      clientType === type.id ? "border-vs text-vs" : "border-gray-300"
-                    )}>
-                      {type.discount}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">{type.description}</p>
-                  <p className="text-xs text-muted-foreground">Multiplier: {type.multiplier}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        );
-
-      case 4:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="mb-6">
-              <h3 className="text-lg font-medium mb-2 text-vs-dark">Design Complexity</h3>
-              <p className="text-sm text-muted-foreground">Choose the complexity level of your project</p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {complexityLevels.map(level => (
-                <TooltipProvider key={level.id} delayDuration={200}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => setComplexity(level.id)}
-                        className={cn(
-                          "relative p-4 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md",
-                          complexity === level.id
-                            ? "border-vs bg-vs/5 shadow-sm"
-                            : "border-gray-200 hover:border-vs/50"
-                        )}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-sm">{level.name}</span>
-                          <Info className="size-4 text-muted-foreground" />
-                        </div>
-                        <div className="text-xs text-vs">{level.multiplier}</div>
-                        {complexity === level.id && (
-                          <div className="absolute top-2 right-2 size-2 rounded-full bg-vs" />
-                        )}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-xs">
-                      <p className="text-sm">{level.description}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ))}
-            </div>
-          </motion.div>
-        );
-
-      case 5:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-2">
-                <Users className="size-5 text-vs" />
-                <h3 className="text-lg font-medium text-vs-dark">Client Involvement Level</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Select your expected involvement throughout the project
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {involvementLevels.map(level => (
-                <TooltipProvider key={level.id} delayDuration={200}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => setClientInvolvement(level.id)}
-                        className={cn(
-                          "relative p-4 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md",
-                          clientInvolvement === level.id
-                            ? "border-vs bg-vs/5 shadow-sm"
-                            : "border-gray-200 hover:border-vs/50"
-                        )}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-sm">{level.name}</span>
-                          <Info className="size-4 text-muted-foreground" />
-                        </div>
-                        <div className="text-xs text-vs">{level.premium}</div>
-                        {clientInvolvement === level.id && (
-                          <div className="absolute top-2 right-2 size-2 rounded-full bg-vs" />
-                        )}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-xs">
-                      <p className="text-sm">{level.description}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ))}
-            </div>
-          </motion.div>
-        );
-
-      case 6:
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="mb-6">
-              <h3 className="text-lg font-medium mb-2 text-vs-dark">Additional Services</h3>
-              <p className="text-sm text-muted-foreground">Optional add-ons to enhance your project</p>
-            </div>
-
-            <div className="space-y-6">
-              {/* Visualization Package */}
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-vs-dark">Visualization Package</label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {vizPackages.map(pkg => (
-                    <TooltipProvider key={pkg.id} delayDuration={200}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            onClick={() => setVizPackage(pkg.id)}
-                            className={cn(
-                              "relative p-4 rounded-lg border-2 transition-all text-left",
-                              vizPackage === pkg.id
-                                ? "border-vs bg-vs/5"
-                                : "border-gray-200 hover:border-vs/50"
-                            )}
-                          >
-                            <div className="font-medium text-sm mb-1">{pkg.name}</div>
-                            <div className="text-xs text-vs">
-                              {pkg.price === 0 ? 'Included' : `+${currencySymbol}${pkg.price.toLocaleString()}`}
-                            </div>
-                            {vizPackage === pkg.id && (
-                              <div className="absolute top-2 right-2 size-2 rounded-full bg-vs" />
-                            )}
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs">
-                          <p className="text-sm">{pkg.description}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  ))}
-                </div>
-              </div>
-
-              {/* Other Services */}
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-vs-dark">Other Services</label>
-                <div className="space-y-3">
-                  <div
-                    onClick={() => setIncludeFFE(!includeFFE)}
-                    className={cn(
-                      "p-4 rounded-lg border-2 cursor-pointer transition-all",
-                      includeFFE ? "border-vs bg-vs/5" : "border-gray-200 hover:border-vs/50"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "size-5 rounded border-2 flex items-center justify-center",
-                        includeFFE ? "bg-vs border-vs" : "border-gray-300"
-                      )}>
-                        {includeFFE && <Check className="size-3 text-white" />}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">FF&E Procurement</p>
-                        <p className="text-xs text-muted-foreground">Furniture, Fixtures & Equipment planning</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => setIncludeLandscape(!includeLandscape)}
-                    className={cn(
-                      "p-4 rounded-lg border-2 cursor-pointer transition-all",
-                      includeLandscape ? "border-vs bg-vs/5" : "border-gray-200 hover:border-vs/50"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "size-5 rounded border-2 flex items-center justify-center",
-                        includeLandscape ? "bg-vs border-vs" : "border-gray-300"
-                      )}>
-                        {includeLandscape && <Check className="size-3 text-white" />}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">Landscape Design</p>
-                        <p className="text-xs text-muted-foreground">Garden and outdoor space planning</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => setIsRush(!isRush)}
-                    className={cn(
-                      "p-4 rounded-lg border-2 cursor-pointer transition-all",
-                      isRush ? "border-vs bg-vs/5" : "border-gray-200 hover:border-vs/50"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "size-5 rounded border-2 flex items-center justify-center",
-                        isRush ? "bg-vs border-vs" : "border-gray-300"
-                      )}>
-                        {isRush && <Check className="size-3 text-white" />}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm flex items-center gap-2">
-                          Rush Project
-                          <Zap className="size-4 text-vs" />
-                        </p>
-                        <p className="text-xs text-muted-foreground">Expedited delivery with +25% premium</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  const totalSteps = 6;
-  const progress = (currentStep / totalSteps) * 100;
+  const breakdown = (
+    <div className="space-y-2 text-sm">
+      {q.lines.map((l) => (
+        <div key={l.part.id} className="flex justify-between gap-4 py-1.5 border-b border-gray-100">
+          <span className="text-muted-foreground">{l.part.short}</span>
+          <span className="font-medium tabular-nums">{inr(l.amount)}</span>
+        </div>
+      ))}
+      <div className="flex justify-between gap-4 py-1.5 border-b border-gray-100">
+        <span className="text-muted-foreground">Site visits{q.visitsIncluded ? '' : ` (${visits} × ${inr(schedule.visitRate)})`}</span>
+        <span className="font-medium tabular-nums">{q.visitsIncluded ? 'Included' : inr(q.visits)}</span>
+      </div>
+      <div className="flex justify-between gap-4 py-1.5 border-b border-gray-100">
+        <span className="text-muted-foreground">GST ({Math.round(schedule.gst * 100)}%)</span>
+        <span className="font-medium tabular-nums">{inr(q.gst)}</span>
+      </div>
+      <div className="flex justify-between gap-4 pt-2 text-base font-semibold">
+        <span>Total</span>
+        <span className="text-vs tabular-nums">{inr(q.total)}</span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-background py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="glass-card border border-primary/5 rounded-2xl p-4 md:p-5 lg:p-6">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-display mb-2 text-vs-dark">
-              Professional Fee Calculator
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              Calculate architect fees based on COA standards
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl md:text-4xl font-display mb-2 text-vs-dark">Architect's fee calculator</h1>
+          <p className="text-muted-foreground text-sm max-w-2xl mx-auto">
+            Our design fee is priced per sq.ft of built-up area, by package. Pick a package, then add or remove any part.
+            These are the same rates we use in our quotes.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+          <div className="space-y-6">
+            {/* Area and construction standard */}
+            <section className="glass-card border border-primary/5 rounded-2xl p-5">
+              <label htmlFor="fee-area" className="block text-sm font-medium text-vs-dark mb-2">Built-up area (sq.ft, all floors)</label>
+              <div className="flex items-center gap-3">
+                <input
+                  id="fee-area" type="number" inputMode="numeric" min={300} max={50000} step={50} value={area}
+                  onChange={(e) => setArea(Math.max(0, Math.min(50000, Number(e.target.value) || 0)))}
+                  className="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                />
+                <input type="range" min={500} max={10000} step={50} value={Math.min(area, 10000)} onChange={(e) => setArea(Number(e.target.value))} className="flex-1 accent-[#380100]" aria-label="Built-up area" />
+              </div>
+
+              <p className="block text-sm font-medium text-vs-dark mt-5 mb-2">Construction standard</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Construction standard">
+                {schedule.qualities.map((ql) => (
+                  <button
+                    key={ql.label} type="button" role="radio" aria-checked={rate === ql.rate} onClick={() => setRate(ql.rate)}
+                    className={cn('rounded-lg border-2 p-3 text-left text-sm transition-all', rate === ql.rate ? 'border-vs bg-vs/5' : 'border-gray-200 hover:border-vs/50')}
+                  >
+                    <span className="block font-medium">{ql.label}</span>
+                    <span className="block text-xs text-muted-foreground">~{inr(ql.rate)}/sq.ft build</span>
+                    {ql.rate >= schedule.highEnd.from && <span className="block text-xs text-vs mt-0.5">Fees +{highEndPct}%</span>}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                The fee is the same for Basic, Standard and Premium builds. High-end construction (from {inr(schedule.highEnd.from)}/sq.ft) adds {highEndPct}%, for the extra detailing it needs.
+                Not sure of your build cost? <a className="underline" href="/estimator/calculate">Use the construction cost estimator</a>.
+              </p>
+            </section>
+
+            {/* Packages */}
+            <section className="glass-card border border-primary/5 rounded-2xl p-5">
+              <p className="text-sm font-medium text-vs-dark mb-3">Start from a package</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {schedule.packages.map((p) => {
+                  const active = q.pkg?.id === p.id;
+                  const r = packageRate(schedule, p) * factor;
+                  return (
+                    <button
+                      key={p.id} type="button" onClick={() => pickPackage(p.parts)} aria-pressed={active}
+                      className={cn('relative rounded-xl border-2 p-4 text-left transition-all', active ? 'border-vs bg-vs/5' : 'border-gray-200 hover:border-vs/50')}
+                    >
+                      {active && <Check className="absolute top-3 right-3 size-4 text-vs" />}
+                      <span className="block font-medium text-vs-dark">{p.name}</span>
+                      <span className="block text-lg font-semibold text-vs mt-1">{inr(r)}/sq.ft <span className="text-sm font-normal text-muted-foreground">· {inr(area * r)}</span></span>
+                      <span className="block text-xs text-muted-foreground mt-1">{p.note}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground mt-3">{q.pkg ? `Selected: ${q.pkg.name}.` : 'Your own mix of the parts below.'}</p>
+            </section>
+
+            {/* Parts */}
+            <section className="space-y-2">
+              {schedule.parts.map((p) => {
+                const on = parts.has(p.id) || p.required;
+                const line = q.lines.find((l) => l.part.id === p.id);
+                return (
+                  <label key={p.id} className={cn('grid grid-cols-[20px_1fr_auto] gap-3 items-start rounded-xl border bg-white p-4 cursor-pointer', on ? 'border-vs' : 'border-gray-200')}>
+                    <input type="checkbox" checked={on} disabled={p.required} onChange={() => togglePart(p.id)} className="mt-1 size-4 accent-[#380100]" />
+                    <span>
+                      <span className="block font-medium text-sm text-vs-dark">{p.name}{p.required && <Badge variant="outline" className="ml-2 border-vs/40 text-vs text-[10px]">Core</Badge>}</span>
+                      <span className="block text-xs text-muted-foreground mt-1">{p.includes.join(' · ')}</span>
+                    </span>
+                    <span className="text-right text-sm tabular-nums">
+                      <span className="block font-medium">{inr(line ? line.amount : Math.round((area * p.perSqft * factor) / 10) * 10)}</span>
+                      <span className="block text-xs text-muted-foreground">{inr(p.perSqft * factor)}/sq.ft</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </section>
+
+            {/* Visits */}
+            <section className="glass-card border border-primary/5 rounded-2xl p-5">
+              <div className="flex justify-between items-baseline gap-3 mb-2">
+                <label htmlFor="fee-visits" className="text-sm font-medium text-vs-dark">Construction-stage site visits</label>
+                <span className="text-sm font-medium">{q.visitsIncluded ? 'Included in project management' : visits ? `${visits} · ${inr(q.visits)}` : 'None'}</span>
+              </div>
+              <input id="fee-visits" type="range" min={0} max={20} value={visits} disabled={q.visitsIncluded} onChange={(e) => setVisits(Number(e.target.value))} className="w-full disabled:opacity-40" />
+              <p className="text-xs text-muted-foreground mt-1">{inr(schedule.visitRate)} per visit, with a short written note after each. Most homes need about 6, at the key structural stages.</p>
+            </section>
+          </div>
+
+          {/* Summary */}
+          <aside className="lg:sticky lg:top-6 space-y-4">
+            <motion.div layout className="glass-card border border-vs/20 rounded-2xl p-5">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">Your design fee</p>
+              <p className="text-3xl font-light text-vs mt-1 tabular-nums">{inr(q.total)}</p>
+              <p className="text-xs text-muted-foreground mb-4">
+                {inr(q.ratePerSqft)}/sq.ft × {area.toLocaleString('en-IN')} sq.ft{factor > 1 ? ` (high-end +${highEndPct}%)` : ''}, with visits and GST
+              </p>
+              {breakdown}
+              <div className="mt-4 rounded-lg bg-vs/5 border border-vs/10 p-3 text-xs text-vs-dark space-y-1">
+                <p className="font-semibold uppercase tracking-wide text-vs">How you pay</p>
+                <p>{Math.round(schedule.advance * 100)}% advance ({inr(q.advance)} + GST) when you appoint us, then each part as it is delivered. {q.visitsIncluded ? "Project management is billed monthly during construction." : "Site visits are billed after each visit."}</p>
+              </div>
+              <div className="grid gap-2 mt-4">
+                <Button asChild className="bg-vs hover:bg-vs-light text-white rounded-full">
+                  <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="size-4 mr-2" /> Get this as a formal quote
+                  </a>
+                </Button>
+                <Button onClick={exportToPDF} variant="outline" className="border-vs text-vs hover:bg-vs/5 rounded-full">
+                  <Download className="size-4 mr-2" /> Download PDF
+                </Button>
+              </div>
+            </motion.div>
+            <p className="flex gap-2 text-xs text-muted-foreground px-1">
+              <Info className="size-4 flex-shrink-0" />
+              An estimate for a typical home. Your quote may differ after we see the site and brief. Authority fees, surveys and soil tests are extra.
+            </p>
+          </aside>
+        </div>
+
+        <div className="mt-8">
+          <DiscoverySessionCard contextNote={`I used the fee calculator: ${area} sq.ft, ${q.pkg ? q.pkg.name : 'a custom mix'}, about ${inr(q.total)}.`} />
+        </div>
+
+        {/* Content for the PDF */}
+        <div className="hidden">
+          <div ref={contentRef} style={{ fontFamily: 'Inter, sans-serif', color: '#1a1a1a' }}>
+            <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Design fee estimate</h1>
+            <p style={{ color: '#666', marginBottom: 16 }}>Vanilla &amp; Somethin' · vanillasometh.in</p>
+            <p style={{ marginBottom: 4 }}>Built-up area: {area.toLocaleString('en-IN')} sq.ft · construction at about {inr(rate)}/sq.ft</p>
+            <p style={{ marginBottom: 16 }}>{q.pkg ? `Package: ${q.pkg.name}` : 'Custom mix of parts'} · {inr(q.ratePerSqft)}/sq.ft</p>
+            {breakdown}
+            <p style={{ marginTop: 16, fontSize: 12, color: '#666' }}>
+              {Math.round(schedule.advance * 100)}% advance on appointment, then each part on delivery. Indicative estimate; a formal quote follows a site visit.
             </p>
           </div>
-
-          {/* Progress Bar */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Step {currentStep} of {totalSteps}</span>
-              <span className="text-sm text-vs font-medium">{Math.round(progress)}% Complete</span>
-            </div>
-            <div className="h-2 bg-vs/10 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-vs rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
-          </div>
-
-          {/* Step Indicator */}
-          <div className="flex items-center justify-center gap-2 mb-8">
-            {[1, 2, 3, 4, 5, 6].map(step => (
-              <div
-                key={step}
-                className={cn(
-                  "h-2 rounded-full transition-all duration-300",
-                  step === currentStep ? "w-8 bg-vs" :
-                  step < currentStep ? "w-6 bg-vs/60" : "w-6 bg-vs/20"
-                )}
-              />
-            ))}
-          </div>
-
-          {/* Step Content */}
-          <div className="mb-8">
-            <AnimatePresence mode="wait">
-              {renderStep()}
-            </AnimatePresence>
-          </div>
-
-          {/* Navigation */}
-          <div className="flex flex-col-reverse sm:flex-row gap-3 justify-between items-center pt-6 border-t">
-            {currentStep > 1 ? (
-              <Button
-                onClick={prevStep}
-                variant="outline"
-                className="border-vs text-vs hover:bg-vs/5 rounded-full w-full sm:w-auto"
-              >
-                <ChevronLeft className="size-4 mr-2" />
-                Previous
-              </Button>
-            ) : <div />}
-
-            {currentStep < 6 ? (
-              <Button
-                onClick={nextStep}
-                disabled={!canProceed()}
-                className="bg-vs hover:bg-vs-light text-white rounded-full w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-                <ChevronRight className="size-4 ml-2" />
-              </Button>
-            ) : (
-              <Button
-                onClick={() => setCurrentStep(7)}
-                disabled={!canProceed()}
-                className="bg-vs hover:bg-vs-light text-white rounded-full w-full sm:w-auto"
-              >
-                View Quote
-                <ChevronRight className="size-4 ml-2" />
-              </Button>
-            )}
-          </div>
-
-          {/* Live Cost Display */}
-          {architectFee.totalFee > 0 && currentStep < 7 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-6 p-4 bg-vs/5 border border-vs/20 rounded-lg text-center"
-            >
-              <p className="text-sm text-muted-foreground mb-1">Current Estimate</p>
-              <p className="text-2xl font-bold text-vs">
-                {currencySymbol}{architectFee.totalFee.toLocaleString()}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">Including GST @ 18%</p>
-            </motion.div>
-          )}
-
-          {/* Results Step */}
-          {currentStep === 7 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-6"
-            >
-              <div className="text-center py-6 border-b">
-                <h2 className="text-2xl font-display text-vs-dark mb-2">Your Professional Fee Quote</h2>
-                <p className="text-3xl md:text-5xl font-light text-vs mb-2">
-                  {currencySymbol}{architectFee.totalFee.toLocaleString()}
-                </p>
-                <p className="text-sm text-muted-foreground mb-3">Including GST @ 18%</p>
-                <Badge variant="outline" className="border-vs/40 text-vs">
-                  {architectFee.feeBasis === 'sqft'
-                    ? `Charged at ₹${architectFee.perSqftRate}/sqft of built-up area`
-                    : 'Charged at COA percentage of construction cost'}
-                </Badge>
-              </div>
-
-              {/* Hidden content for PDF */}
-              <div className="hidden">
-                <div ref={contentRef}>
-                  <div className="text-center mb-6">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Professional Fee Estimate</h1>
-                    <p className="text-gray-600">COA Compliant Architecture Services</p>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div><span className="font-medium">Project Type:</span> {projectType}</div>
-                      <div><span className="font-medium">Client Type:</span> {clientType}</div>
-                      <div><span className="font-medium">Construction Cost:</span> {constructionCost ? `${currencySymbol}${parseFloat(constructionCost).toLocaleString()}` : 'Not provided (priced per-sqft)'}</div>
-                      <div><span className="font-medium">Area:</span> {area} sq.ft</div>
-                      <div><span className="font-medium">Complexity:</span> {complexity}</div>
-                      <div><span className="font-medium">Involvement:</span> {clientInvolvement}</div>
-                    </div>
-                    <div className="border-t pt-4">
-                      <h3 className="font-semibold mb-3">Fee Breakdown</h3>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span>Base Design Fee</span>
-                          <span>{currencySymbol}{architectFee.baseFee.toLocaleString()}</span>
-                        </div>
-                        {architectFee.cifAdjustment > 0 && (
-                          <div className="flex justify-between">
-                            <span>Client Involvement Adjustment</span>
-                            <span>+{currencySymbol}{architectFee.cifAdjustment.toLocaleString()}</span>
-                          </div>
-                        )}
-                        {architectFee.ffeFee > 0 && (
-                          <div className="flex justify-between">
-                            <span>FF&E Procurement</span>
-                            <span>{currencySymbol}{architectFee.ffeFee.toLocaleString()}</span>
-                          </div>
-                        )}
-                        {architectFee.landscapeFee > 0 && (
-                          <div className="flex justify-between">
-                            <span>Landscape Design</span>
-                            <span>{currencySymbol}{architectFee.landscapeFee.toLocaleString()}</span>
-                          </div>
-                        )}
-                        {architectFee.vizFee > 0 && (
-                          <div className="flex justify-between">
-                            <span>Visualization Package</span>
-                            <span>{currencySymbol}{architectFee.vizFee.toLocaleString()}</span>
-                          </div>
-                        )}
-                        <div className="flex justify-between">
-                          <span>Overhead Allocation</span>
-                          <span>{currencySymbol}{architectFee.overheadAllocation.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Profit Margin (15%)</span>
-                          <span>{currencySymbol}{architectFee.profit.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>GST (18%)</span>
-                          <span>{currencySymbol}{architectFee.tax.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                          <span>Total Professional Fee</span>
-                          <span className="text-vs">{currencySymbol}{architectFee.totalFee.toLocaleString()}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Breakdown */}
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-muted-foreground">Base Design Fee</span>
-                  <span className="font-semibold">{currencySymbol}{architectFee.baseFee.toLocaleString()}</span>
-                </div>
-                {architectFee.cifAdjustment > 0 && (
-                  <div className="flex justify-between py-2 border-b">
-                    <span className="text-muted-foreground">Client Involvement ({clientInvolvement})</span>
-                    <span className="font-semibold text-vs">+{currencySymbol}{architectFee.cifAdjustment.toLocaleString()}</span>
-                  </div>
-                )}
-                {architectFee.ffeFee > 0 && (
-                  <div className="flex justify-between py-2 border-b">
-                    <span className="text-muted-foreground">FF&E Procurement</span>
-                    <span className="font-semibold">{currencySymbol}{architectFee.ffeFee.toLocaleString()}</span>
-                  </div>
-                )}
-                {architectFee.landscapeFee > 0 && (
-                  <div className="flex justify-between py-2 border-b">
-                    <span className="text-muted-foreground">Landscape Design</span>
-                    <span className="font-semibold">{currencySymbol}{architectFee.landscapeFee.toLocaleString()}</span>
-                  </div>
-                )}
-                {architectFee.vizFee > 0 && (
-                  <div className="flex justify-between py-2 border-b">
-                    <span className="text-muted-foreground">Visualization Package</span>
-                    <span className="font-semibold">{currencySymbol}{architectFee.vizFee.toLocaleString()}</span>
-                  </div>
-                )}
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-muted-foreground">Overhead Allocation</span>
-                  <span className="font-semibold">{currencySymbol}{architectFee.overheadAllocation.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-muted-foreground">Profit Margin (15%)</span>
-                  <span className="font-semibold">{currencySymbol}{architectFee.profit.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-muted-foreground">GST (18%)</span>
-                  <span className="font-semibold">{currencySymbol}{architectFee.tax.toLocaleString()}</span>
-                </div>
-              </div>
-
-              {/* Payment Schedule */}
-              <div className="bg-vs/5 rounded-lg p-4 border border-vs/10">
-                <p className="text-xs font-semibold uppercase tracking-wide text-vs mb-3">
-                  Payment Schedule (50-30-20)
-                </p>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>Upfront (50%)</span>
-                    <span className="font-semibold">{currencySymbol}{Math.round(architectFee.totalFee * 0.5).toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Submission (30%)</span>
-                    <span className="font-semibold">{currencySymbol}{Math.round(architectFee.totalFee * 0.3).toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Delivery (20%)</span>
-                    <span className="font-semibold">{currencySymbol}{Math.round(architectFee.totalFee * 0.2).toLocaleString()}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
-                <Button
-                  onClick={exportToPDF}
-                  variant="outline"
-                  className="border-vs text-vs hover:bg-vs/5 rounded-full"
-                >
-                  <Download className="size-4 mr-2" />
-                  Export to PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  className="border-vs text-vs hover:bg-vs/5 rounded-full"
-                >
-                  <Mail className="size-4 mr-2" />
-                  Send via Email
-                </Button>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <Button
-                  onClick={() => setCurrentStep(6)}
-                  variant="outline"
-                  className="flex-1 border-vs text-vs hover:bg-vs/5 rounded-full"
-                >
-                  Edit Selections
-                </Button>
-                <Button
-                  onClick={() => {
-                    setCurrentStep(1);
-                    setProjectType('');
-                    setConstructionCost('');
-                    setArea('');
-                    setClientType('');
-                    setComplexity('');
-                    setClientInvolvement('');
-                    setVizPackage('None');
-                    setIncludeFFE(false);
-                    setIncludeLandscape(false);
-                    setIsRush(false);
-                  }}
-                  variant="outline"
-                  className="flex-1 border-gray-300 rounded-full"
-                >
-                  Start Over
-                </Button>
-              </div>
-
-              {/* Paid-but-credited discovery session for warm leads */}
-              <div className="pt-2">
-                <DiscoverySessionCard
-                  contextNote={`I used the fee calculator for a ${area} sq.ft ${projectType} project.`}
-                />
-              </div>
-
-              {/* COA Compliance */}
-              <div className="mt-6 p-4 bg-vs/5 border border-vs/15 rounded-lg">
-                <div className="flex gap-3">
-                  <AlertCircle className="size-5 text-vs flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-vs-dark">
-                    <p className="font-medium mb-1">COA Compliant</p>
-                    <p>Pricing follows Council of Architecture guidelines and industry standards.</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
         </div>
       </div>
     </div>

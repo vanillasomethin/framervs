@@ -9,6 +9,7 @@
 //   config  { slug }                       -> { onlinePayment, open, until }
 //   book    { slug, selection, name, phone, email } -> Razorpay order to open checkout
 //   verify  { razorpay_order_id, razorpay_payment_id, razorpay_signature } -> booking
+//   fees    {}                             -> the design-fee schedule (packages, rates) for the estimator
 //
 // A paid booking is recorded in "quote-bookings" and added to the CRM (c/leads) as a
 // won lead with a "Start the project" action, so the studio sees it in the admin.
@@ -18,6 +19,7 @@ const { json, safeEqual, parseBody } = require("./lib/auth");
 const { getStudioStore, readDoc, mutate } = require("./lib/store");
 const { siteFile } = require("./lib/site-file");
 const { calc, bookingOpen } = require("../../public/quote/calc.js");
+const { loadSchedule } = require("./lib/fee-schedule");
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const clean = (v, max = 160) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -78,6 +80,11 @@ exports.handler = async (event) => {
   if (!body) return json(400, { error: "Invalid request" });
 
   try {
+    if (body.action === "fees") {
+      // Public: the studio's current design-fee schedule (admin: Settings, Design fee schedule).
+      return json(200, { schedule: await loadSchedule(getStudioStore(event)) });
+    }
+
     if (body.action === "config") {
       const Q = await loadQuote(event, body.slug);
       if (razorpayOn()) await syncPending(getStudioStore(event)).catch((e) => console.error("quote CRM retry failed", e));

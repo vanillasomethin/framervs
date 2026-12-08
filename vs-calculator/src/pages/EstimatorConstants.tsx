@@ -1,3 +1,4 @@
+import { DEFAULT_FEE_SCHEDULE, packageRate } from "@/utils/feeSchedule";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -92,10 +93,11 @@ const locationMultiplierRows: Row[] = [
 ];
 
 const feesRows: Row[] = [
-  { label: "Architectural fee — individual house / interiors", values: ["7.5% of subtotal (COA minimum scale)"] },
+  { label: "Architect's fee — new or renovated house", values: [`Package ${DEFAULT_FEE_SCHEDULE.estimatorPackage} of the studio fee schedule per sqft of built-up area (₹${packageRate(DEFAULT_FEE_SCHEDULE, DEFAULT_FEE_SCHEDULE.packages.find((p) => p.id === DEFAULT_FEE_SCHEDULE.estimatorPackage)!)}/sqft by default; × ${DEFAULT_FEE_SCHEDULE.highEnd.factor} for luxury civil quality). Editable in the admin.`] },
+  { label: "Architectural fee — interiors only", values: ["7.5% of subtotal (COA minimum scale)"] },
   { label: "Architectural fee — apartment block / commercial / mixed-use", values: ["5.0% of subtotal (COA minimum scale)"] },
   { label: "Documentation & communication", values: ["10% of the architectural fee (COA, all engagements)"] },
-  { label: "Combined professional fees", values: ["8.25% of subtotal for an individual house; 5.5% for apartment/commercial/mixed-use"] },
+  { label: "Combined professional fees (COA projects)", values: ["8.25% of subtotal for interiors only; 5.5% for apartment/commercial/mixed-use"] },
   { label: "Contingency", values: ["5% of subtotal"] },
   { label: "GST on professional fees", values: ["18% of professional fees (COA regulation — explicit line per COA guidelines)"] },
   { label: "GST on construction & contingency", values: ["6% of (subtotal + contingency) — net of input credits"] },
@@ -166,24 +168,15 @@ const fsiRows: Row[] = [
   { label: "Floor-area assumption (FSI → floors)", values: ["Typical floor area assumed at 70% of plot area (accounts for setbacks) when not otherwise specified"] },
 ];
 
+// Built from the bundled default fee schedule (public/quote/fee-schedule.json); the live
+// rates can be changed in the admin (Settings, Design fee schedule).
 const architectFeeCalcRows: Row[] = [
-  { label: "Individual House", values: ["8% of construction cost, min ₹20,000"] },
-  { label: "Residential Block", values: ["5% of construction cost, min ₹50,000"] },
-  { label: "Commercial", values: ["4% of construction cost, min ₹80,000"] },
-  { label: "FF&E Procurement add-on", values: ["10% of (15% of construction cost), min ₹30,000"] },
-  { label: "Landscape (detailed) add-on", values: ["₹150/sqm, min ₹25,000"] },
-  { label: "Client type multiplier", values: ["Friend/Family 0.85× · Individual 1.0× · Developer 1.10× · Corporate 1.15×"] },
-  { label: "Complexity multiplier", values: ["Simple 0.9× · Standard 1.0× · Premium 1.2× · Luxury 1.5×"] },
-  { label: "Client involvement multiplier", values: ["Minimal 1.035× · Low 1.075× · Moderate 1.125× · High 1.175× · Flexible 1.10×"] },
-  { label: "Rush-job multiplier", values: ["1.25× when rush delivery requested"] },
-  { label: "Visualisation package", values: ["None ₹0 · Standard ₹25,000 · Premium ₹50,000 · Luxury ₹1,00,000"] },
-  { label: "Extra render add-on", values: ["Interior ₹5,000 · Exterior ₹7,500"] },
-  { label: "Studio overhead allocation", values: ["₹80,000 ÷ 3 ≈ ₹26,667 added to every quote"] },
-  { label: "Studio minimum fee floor", values: ["₹50,000"] },
-  { label: "Profit margin", values: ["15% added on top of subtotal"] },
-  { label: "Tax rate (this calculator)", values: ["18% of (subtotal + profit)"] },
-  { label: "Currency conversion (illustrative)", values: ["USD ₹83/$ · EUR ₹90/€"] },
-];
+  ...DEFAULT_FEE_SCHEDULE.packages.map((p) => ({ label: p.name, values: [`₹${packageRate(DEFAULT_FEE_SCHEDULE, p)}/sqft of built-up area: ${p.note}`] })),
+  ...DEFAULT_FEE_SCHEDULE.parts.map((p) => ({ label: `Part: ${p.name}`, values: [`₹${p.perSqft}/sqft${p.visitsIncluded ? " (site visits included)" : ""}`] })),
+  { label: "High-end construction", values: [`All rates × ${DEFAULT_FEE_SCHEDULE.highEnd.factor} from ₹${DEFAULT_FEE_SCHEDULE.highEnd.from}/sqft (luxury civil quality in the estimator)`] },
+  { label: "Site visits", values: [`₹${DEFAULT_FEE_SCHEDULE.visitRate} per visit`] },
+  { label: "Advance and GST", values: [`${DEFAULT_FEE_SCHEDULE.advance * 100}% advance on appointment · GST ${DEFAULT_FEE_SCHEDULE.gst * 100}%`] },
+]
 
 const sections: Table[] = [
   {
@@ -262,8 +255,8 @@ const sections: Table[] = [
     rows: fsiRows,
   },
   {
-    title: "14. Standalone Architect Fee Calculator (/architect-fee page — separate from the main estimator)",
-    note: "This is a separate quoting tool for the studio's own design fees, not the construction-cost estimator. Listed here for completeness since it has its own independent set of constants.",
+    title: "14. Architect Fee Calculator (/architect-fee page) — studio fee schedule",
+    note: "The studio's own design fees by package, per sqft of built-up area. Defaults shown; the live rates come from the admin (Settings, Design fee schedule) and also set the house architect's fee in the main estimator.",
     columns: ["Line Item", "Rate"],
     rows: architectFeeCalcRows,
   },
@@ -351,7 +344,7 @@ const EstimatorConstants = () => {
         <p className="text-xs text-muted-foreground mt-10 pb-4">
           Source: <code>vs-calculator/src/context/EstimatorContext.tsx</code>,{" "}
           <code>vs-calculator/src/utils/fsiRules.ts</code>, and{" "}
-          <code>vs-calculator/src/utils/feeCalculations.ts</code>.
+          <code>vs-calculator/src/utils/feeSchedule.ts</code>.
         </p>
       </div>
     </div>
