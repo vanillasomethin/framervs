@@ -230,22 +230,7 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Preferred Contact
-                  </label>
-                  <select
-                    name="preferredContact"
-                    value={formData.preferredContact}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-vs/30 focus:border-vs"
-                  >
-                    <option value="whatsapp">WhatsApp</option>
-                    <option value="email">Email</option>
-                  </select>
-                </div>
-                
+              <div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">
                     Best Time
