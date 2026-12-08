@@ -9,6 +9,10 @@ import { PageTitle } from "./PageTitle";
 import { ParallaxImage } from "./ParallaxImage";
 import { RichText } from "./RichText";
 
+/** An admin gallery label that says nothing ("3", "IMG_0021.jpg") is no alt text: describe the project instead. */
+const usableAlt = (alt?: string) => (alt && alt.trim().length > 3 && !/^[\d\s._-]+$/.test(alt.trim()) && !/\.(jpe?g|png|webp|avif|gif)$/i.test(alt.trim()) ? alt.trim() : "");
+const where = (project: Project) => [project.name, project.location.split(",")[0].trim()].filter(Boolean).join(", ");
+
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-3">
@@ -24,7 +28,7 @@ function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: stri
   if (image.kind === "model") {
     return (
       <Reveal from={{ opacity: 0, y: 40 }} duration={0.8} bounce={0} delay={0} amount={0.1} className={`relative overflow-hidden ${className}`}>
-        <ModelViewer src={image.src} alt={image.alt || alt} className="h-full w-full" />
+        <ModelViewer src={image.src} alt={usableAlt(image.alt) || alt} className="h-full w-full" />
       </Reveal>
     );
   }
@@ -43,7 +47,7 @@ function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: stri
       ) : (
         <Image
           src={image.src}
-          alt={image.alt || alt}
+          alt={usableAlt(image.alt) || alt}
           fill
           loading="lazy"
           sizes="(max-width: 809px) 100vw, 1400px"
@@ -61,7 +65,7 @@ function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: stri
  * wide image + [BEHIND THE DESIGN] rich text -> gallery (full, half, half, full, full) ->
  * OTHER PROJECT ticker with two project cards.
  */
-export function ProjectDetail({ project, others }: { project: Project; others: Project[] }) {
+export function ProjectDetail({ project, others, commercial = [] }: { project: Project; others: Project[]; commercial?: Project[] }) {
   const [g1, g2, g3, ...rest] = project.gallery;
 
   return (
@@ -80,7 +84,7 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
               <video src={project.heroVideo} poster={project.cover} autoPlay muted loop playsInline preload="metadata" aria-label={project.name} className="absolute inset-0 h-full w-full object-cover" />
             </div>
           ) : (
-            <ParallaxImage src={project.cover} alt={project.name} />
+            <ParallaxImage src={project.cover} alt={where(project)} />
           )}
         </div>
 
@@ -104,7 +108,7 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
       {/* Behind the design */}
       <section className="vs-frame px-5 pt-20 min-[810px]:pt-[100px]">
         <div className="relative h-[400px] w-full overflow-hidden min-[810px]:h-[600px]">
-          <Image src={project.behindImage} alt="" fill loading="lazy" sizes="(max-width: 1440px) 100vw, 1400px" className="object-cover" />
+          <Image src={project.behindImage} alt={`${where(project)}, design detail`} fill loading="lazy" sizes="(max-width: 1440px) 100vw, 1400px" className="object-cover" />
         </div>
         <div className="mt-10 flex flex-col gap-5 min-[810px]:gap-10 min-[1200px]:flex-row min-[1200px]:gap-5">
           <Reveal className="min-[1200px]:flex-1">
@@ -119,14 +123,14 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
       {/* Gallery */}
       <section className="vs-frame px-5 pt-20 min-[810px]:pt-[100px]">
         <div className="grid grid-cols-1 gap-5 min-[810px]:grid-cols-2">
-          {g1 ? <GalleryTile image={g1} alt={`${project.name} 1`} className="h-[440px] min-[810px]:col-span-2 min-[810px]:h-[607px]" /> : null}
-          {g2 ? <GalleryTile image={g2} alt={`${project.name} 2`} className="h-[1042px]" /> : null}
-          {g3 ? <GalleryTile image={g3} alt={`${project.name} 3`} className="h-[1042px]" /> : null}
+          {g1 ? <GalleryTile image={g1} alt={`${where(project)}, image 1`} className="h-[440px] min-[810px]:col-span-2 min-[810px]:h-[607px]" /> : null}
+          {g2 ? <GalleryTile image={g2} alt={`${where(project)}, image 2`} className="h-[1042px]" /> : null}
+          {g3 ? <GalleryTile image={g3} alt={`${where(project)}, image 3`} className="h-[1042px]" /> : null}
           {rest.map((img, i) => (
             <GalleryTile
               key={img.src + i}
               image={img}
-              alt={`${project.name} ${i + 4}`}
+              alt={`${where(project)}, image ${i + 4}`}
               className="h-[400px] min-[810px]:col-span-2 min-[810px]:h-[607px]"
             />
           ))}
@@ -150,6 +154,20 @@ export function ProjectDetail({ project, others }: { project: Project; others: P
                 Discuss a project
               </a>
             </div>
+            {commercial.length ? (
+              <p className="vs-body mt-6 max-w-2xl text-vs-fg/75">
+                More commercial work:{" "}
+                {commercial.map((p, i) => (
+                  <span key={p.slug}>
+                    {i ? ", " : ""}
+                    <a href={`/project-showcase/${p.slug}/`} className="text-vs-fg underline decoration-vs-fg/30 underline-offset-4">
+                      {p.name}
+                    </a>
+                  </span>
+                ))}
+                .
+              </p>
+            ) : null}
           </div>
         </section>
       ) : null}

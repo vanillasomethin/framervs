@@ -60,10 +60,28 @@ const cmsProjectHead = (rel, html) => {
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1]);
   const name = title.split(/,| \| /)[0];
+  // Facts about the project come from its own admin record (public/content.json), never invented here.
+  const slug = rel.replace(/^project-showcase\//, "").replace(/\/index\.html$/, "");
+  const record = (JSON.parse(readFileSync(join(pub, "content.json"), "utf8")).cms?.projects || []).find((p) => p.slug === slug) || {};
+  const abs = (src) => (src ? (/^https?:/.test(src) ? src : `${SITE}${src}`) : undefined);
+  const genre = (record.category || "").replace(/^Commercial - /, "Commercial: ").trim();
+  const work = {
+    "@type": "CreativeWork",
+    "@id": `${url}#project`,
+    name,
+    description,
+    url,
+    ...(genre ? { genre } : {}),
+    ...(/^\d{4}$/.test(record.year || "") ? { dateCreated: record.year } : {}),
+    ...(record.location ? { locationCreated: { "@type": "Place", name: record.location } } : {}),
+    ...(record.cover?.src ? { image: abs(record.cover.src) } : {}),
+    ...(record.tags?.length ? { keywords: record.tags.join(", ") } : {}),
+    creator: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Vanilla & Somethin'" },
+  };
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "CreativeWork", name, description, url, creator: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Vanilla & Somethin'" } },
+      work,
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
         { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE}/project-showcase/` },

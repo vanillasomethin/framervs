@@ -168,9 +168,17 @@ export function allProjects(): ShowcaseProject[] {
   // Keyed on "added in the CMS", not on fromCms: a CMS edit of a designed project also carries
   // fromCms (for its noindex flag) but must keep the designed page's own "other project" cards.
   const addedSlugs = new Set(added.map((p) => p.slug));
-  cache = list.map((p, i) =>
-    addedSlugs.has(p.slug) ? { ...p, others: [list[(i + 1) % list.length].slug, list[(i + 2) % list.length].slug] } : p,
-  );
+  cache = list.map((p, i) => {
+    if (!addedSlugs.has(p.slug)) return p;
+    // Related projects: the same kind of work first (Commercial next to Commercial, Residential next to
+    // Residential), never a page held out of search, then whatever follows in the list.
+    const kind = (c: string) => c.split(/\s+-\s+/)[0].trim().toLowerCase();
+    const candidates = list.filter((q) => q.slug !== p.slug && !q.fromCms?.noindex);
+    const same = candidates.filter((q) => kind(q.category) === kind(p.category));
+    const rest = [...list.slice(i + 1), ...list.slice(0, i)].filter((q) => candidates.includes(q) && !same.includes(q));
+    const [a, b] = [...same, ...rest];
+    return { ...p, others: [a.slug, b.slug] as [string, string] };
+  });
   return cache;
 }
 
