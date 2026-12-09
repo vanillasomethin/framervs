@@ -138,5 +138,16 @@ near(marginSummary(10, 20).onCost, 0.32, "margin on cost");
 near(marginSummary(10, 20).ofPrice, 0.2424, "margin of price", 0.0005);
 near(runningCostPercent({ office: 300000, pay: 300000, travel: 50000, paidOut: 6500000 }).percent, 10, "running cost helper");
 
+// A library line must not price a row that has a FIX (e.g. no rate) at ₹0.
+{
+  const libNoRate = [{ id: "n1", name: "False ceiling", trade: "Ceiling", grade: "A3", unit: "SQFT", rate: "" }];
+  const it = { name: "Room", trade: "Ceiling", grade: "A3", unit: "SQFT", qtyOverride: 100,
+    lines: [{ from: "typed", name: "Paint", qty: 100, rate: 20, kind: "material" }, { from: "library", name: "False ceiling", qty: 100 }] };
+  const r = priceItem(it, { ...book, library: libNoRate });
+  eq(r.lines[1].check.level, "fix", "library row without a rate is a FIX on the line");
+  eq(r.check.level, "fix", "and blocks the item");
+  eq(priceItem(it, { ...book, library: [{ ...libNoRate[0], rate: 85 }] }).lines[1].amount, 8500, "library row with a rate prices normally");
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

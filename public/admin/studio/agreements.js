@@ -343,8 +343,10 @@ export const agreementFromProposal = (p) => {
 // Client quote pages (/quote/<name>/) and their online bookings
 
 let quoteCache = null;
+let quoteCacheAt = 0;
+// Re-renders reuse the list; reopening the page after a minute fetches new bookings.
 const loadQuotes = async () => {
-  if (quoteCache) return quoteCache;
+  if (quoteCache && Date.now() - quoteCacheAt < 60e3) return quoteCache;
   const index = await (await fetch("/quote/index.json", { cache: "no-cache" })).json();
   const pages = await Promise.all((index.quotes || []).map(async (q) => {
     try {
@@ -355,6 +357,7 @@ const loadQuotes = async () => {
   let bookings = [];
   try { bookings = (await studioApi({ action: "quotes.bookings" })).bookings || []; } catch { /* older server: no bookings list */ }
   quoteCache = { pages, bookings };
+  quoteCacheAt = Date.now();
   return quoteCache;
 };
 

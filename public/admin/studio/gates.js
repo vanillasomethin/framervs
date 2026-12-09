@@ -111,7 +111,11 @@ export const gateSummary = (projects) => {
   return {
     onSite,
     startedWithoutSignoff: onSite.filter((p) => !gateDone(p, "signoff")),
-    withQc: onSite.filter((p) => QC_IDS.some((id) => gateDone(p, id))),
+    // Still building: at least 1 QC gate so far. Handed over or done: all 5.
+    withQc: onSite.filter((p) => {
+      const done = QC_IDS.filter((id) => gateDone(p, id)).length;
+      return p.stage === "construction" ? done > 0 : done === QC_IDS.length;
+    }),
     completed: live.filter((p) => p.stage === "completed"),
     reviewed: live.filter((p) => p.stage === "completed" && (p.review || gateDone(p, "review"))),
   };

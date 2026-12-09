@@ -111,7 +111,7 @@ const questions = (ctx) => {
     { id: "staged", pillar: "finance", text: "Every payment is tied to a stage.", auto: proposalsStaged.length || (data.agreements || []).length ? true : null, evidence: "Proposals and agreements split the fee by stage; collect before a stage starts." },
     { id: "salary", pillar: "finance", text: "I pay myself a fixed salary.", auto: null, evidence: "Profit is what's left after your salary, not your salary." },
     { id: "signoff", pillar: "operations", text: "The client signs off the design before site starts.", auto: gates.onSite.length ? gates.startedWithoutSignoff.length === 0 : null, evidence: gates.onSite.length ? `${gates.onSite.length - gates.startedWithoutSignoff.length} of ${gates.onSite.length} projects on site have the sign-off gate ticked.` : "No project on site yet." },
-    { id: "qc", pillar: "operations", text: "I run quality checks at fixed stages on site.", auto: gates.onSite.length ? gates.withQc.length === gates.onSite.length : null, evidence: gates.onSite.length ? `${gates.withQc.length} of ${gates.onSite.length} projects on site have QC gates ticked.` : "No project on site yet." },
+    { id: "qc", pillar: "operations", text: "I run quality checks at fixed stages on site.", auto: gates.onSite.length ? gates.withQc.length === gates.onSite.length : null, evidence: gates.onSite.length ? `${gates.withQc.length} of ${gates.onSite.length} projects on site are up to date on QC gates (handed over: all 5).` : "No project on site yet." },
     { id: "review", pillar: "growth", text: "I review every project after handover.", auto: gates.completed.length ? gates.reviewed.length === gates.completed.length : null, evidence: gates.completed.length ? `${gates.reviewed.length} of ${gates.completed.length} completed projects reviewed.` : "No completed project yet." },
   ];
 };
@@ -224,7 +224,7 @@ export const renderHealth = (view) => {
       <div class="mini-list">${qs.map((q, i) => {
         const on = answer(q);
         const manual = h.answers[q.id] !== undefined;
-        return `<div class="mini ${on ? "is-done" : ""}"><button type="button" class="check ${on ? "on" : ""}" data-q="${q.id}" aria-label="${esc(q.text)}">${icon("check", 13)}</button><span><b>${i + 1}.</b> ${esc(q.text)} <span class="small muted block">${esc(PILLARS[q.pillar])} · ${q.evidence}${q.auto !== null ? ` · ${manual ? "you changed this" : "from your data"}` : ""}</span></span>${manual && q.auto !== null ? `<button type="button" class="btn small ghost" data-reset="${q.id}">Use data</button>` : ""}</div>`;
+        return `<div class="mini ${on ? "is-done" : ""}"><button type="button" class="check ${on ? "on" : ""}" data-q="${q.id}" aria-label="${esc(q.text)}">${icon("check", 13)}</button><span><b>${i + 1}.</b> ${esc(q.text)} <span class="small muted block">${esc(PILLARS[q.pillar])} · ${esc(q.evidence)}${q.auto !== null ? ` · ${manual ? "you changed this" : "from your data"}` : ""}</span></span>${manual && q.auto !== null ? `<button type="button" class="btn small ghost" data-reset="${q.id}">Use data</button>` : ""}</div>`;
       }).join("")}</div>
       <h3 class="subhead">Which pillar to fix first</h3>
       <div class="table-wrap"><table class="table compact"><tbody>${FIX_FIRST.map(([p, s]) => { const x = byPillar.find((y) => y.p === p); return `<tr><td>${esc(s)}</td><td><b>${esc(PILLARS[p])}</b></td><td class="num">${x.total - x.gap} / ${x.total}</td></tr>`; }).join("")}</tbody></table></div>

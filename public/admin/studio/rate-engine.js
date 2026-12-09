@@ -356,6 +356,7 @@ export const priceItem = (item, book) => {
         const row = libraryRate(lib, line.name, item.grade);
         if (!row) out.check = fix(`this name is not in the Library for grade ${item.grade || "?"}`);
         else if (row.rateType === "At actual") out.check = fix("this library item is billed at actual and has no rate. Use a Typed line instead");
+        else if (!has(line.rate) && rowFix(row, book)) out.check = fix(`library row "${row.name}": ${rowFix(row, book)}. Fix it there first`);
         else {
           out.unit = row.unit;
           out.rate = has(line.rate) ? num(line.rate) : num(row.rate);
@@ -463,6 +464,12 @@ export const priceItem = (item, book) => {
 
 // ---------------------------------------------------------------------------
 // Library
+
+// The FIX message of a library row (without the "FIX: " prefix), or "".
+const rowFix = (row, book) => {
+  const c = libraryRow(row, book);
+  return c && c.level === "fix" ? c.msg.replace(/^FIX: /, "") : "";
+};
 
 export const libraryRow = (row, book, priced) => {
   const s = rateSettings(book.settings);
