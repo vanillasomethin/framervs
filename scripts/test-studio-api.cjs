@@ -113,6 +113,12 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
     { c: "leads", op: "set", item: { id: "ld_one1", company: "Coastal Builders", stage: "new" } },
     { c: "docs", op: "set", item: { id: "dc_one1", kind: "invoice", number: "VS/26-27/0001", totalPaise: 118000 } },
     { c: "proposals", op: "set", item: { id: "pr_one1", title: "Home interiors proposal", status: "draft", leadId: "ld_one1", levels: [{ name: "Standard", stageIds: ["brief", "concept"], feeRupees: 450000 }], stages: Array.from({ length: 6 }, (_, i) => ({ id: `s${i}`, name: `Stage ${i}`, weight: 15, deliverables: "Deliverable line\n".repeat(40) })), terms: "Term line\n".repeat(60) } },
+    { c: "agreements", op: "set", item: { id: "ag_one1", title: "Design agreement", status: "draft", template: "design_only_architecture", feeRupees: 720000, deliverables: "Deliverable line\n".repeat(20), milestones: "Advance | 10\nConcept | 90" } },
+    { c: "rateMaterials", op: "set", item: { id: "rm_one1", name: "Commercial ply 18 mm, 8x4", soldBy: "Sheet 8x4", usedIn: "SQFT", price: 2720, gstIncl: "incl" } },
+    { c: "rateLabour", op: "set", item: { id: "rl_one1", name: "Carpenter", way: "Per day", rate: 1200, helpers: 1, helperRate: 600 } },
+    { c: "rateItems", op: "set", item: { id: "ri_one1", name: "Wardrobe", lines: Array.from({ length: 30 }, () => ({ from: "material", name: "Commercial ply 18 mm, 8x4", qty: 5 })) } },
+    { c: "rateLibrary", op: "set", item: { id: "rb_one1", name: "Wardrobe", grade: "A3", unit: "SQFT", rate: 1767.53 } },
+    { c: "changes", op: "set", item: { id: "cn_one1", number: 1, title: "Counter to quartz", projectId: "p1", costDelta: 42000, status: "draft" } },
     { c: "outbox", op: "set", item: { id: "ob_lead_ld_one1", automation: "leadResponder", key: "lead:ld_one1", status: "pending", text: "Hi, thank you for getting in touch." } },
     { c: "expenses", op: "set", item: { id: "ex_one1", vendor: "Printer", amountPaise: 50000 } },
     { c: "leaves", op: "set", item: { id: "lv_one1", userId: "tm_a", type: "casual", start: "2027-02-01", end: "2027-02-01", days: 1, status: "pending" } },
@@ -121,8 +127,10 @@ const call = async (fn, body, token, method = "POST", qs) => { const r = await f
   ] }, T);
   ok("new collections accept saves", r.status === 200, r);
   r = await call(studio, { action: "load" }, T);
-  ok("new collections load back", ["leads", "docs", "proposals", "outbox", "expenses", "leaves", "holidays", "incidents"].every((c) => r.body.collections[c].length === 1), Object.fromEntries(Object.entries(r.body.collections).map(([k, v]) => [k, v.length])));
+  ok("new collections load back", ["leads", "docs", "proposals", "agreements", "rateMaterials", "rateLabour", "rateItems", "rateLibrary", "changes", "outbox", "expenses", "leaves", "holidays", "incidents"].every((c) => r.body.collections[c].length === 1), Object.fromEntries(Object.entries(r.body.collections).map(([k, v]) => [k, v.length])));
   r = await call(studio, { action: "save", ops: [{ c: "payroll", op: "set", item: { id: "xx_one1" } }] }, T); ok("unknown collections are refused", r.status === 400, r);
+  r = await call(studio, { action: "quotes.bookings" }, T); ok("quote bookings list for the admin", r.status === 200 && Array.isArray(r.body.bookings), r);
+  r = await call(studio, { action: "quotes.bookings" }); ok("quote bookings need a login", r.status === 401, r);
 
   // Complete copy for moving hosts: every record, in size-limited batches
   r = await call(studio, { action: "full.keys" }); ok("full.keys needs auth", r.status === 401, r);

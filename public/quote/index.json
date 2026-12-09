@@ -1,0 +1,6 @@
+{
+  "note": "Client quote pages listed in the admin (Contracts & quotes). Add one entry per /quote/<slug>/ page.",
+  "quotes": [
+    { "slug": "padil-g1-house", "title": "G+1 House, Padil", "client": "Padil, Mangaluru", "sentOn": "2026-12-05" }
+  ]
+}

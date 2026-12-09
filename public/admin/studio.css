@@ -533,3 +533,21 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .fee-table input[type="text"] { width: 100%; min-width: 180px; }
 .fee-table input[type="number"] { width: 90px; text-align: right; }
 .fee-table tfoot td { border-top: 1px solid var(--line); }
+
+/* Rate book */
+.rate-lines td { padding: 4px 5px; vertical-align: middle; }
+.rate-lines input, .rate-lines select { width: 100%; min-width: 70px; padding: 6px 7px; font-size: 13px; border-radius: 8px; }
+.rate-lines td:nth-child(3) input, .rate-lines td:nth-child(3) select { min-width: 200px; }
+.rate-lines td:nth-child(2) select { min-width: 120px; }
+.rate-lines input.num { text-align: right; min-width: 72px; }
+.rate-lines input[type="checkbox"] { width: auto; min-width: 0; }
+.rate-lines tr.line-fix td:first-child { box-shadow: inset 3px 0 0 var(--bad, #c0392b); }
+.rate-lines tr.line-check td:first-child { box-shadow: inset 3px 0 0 var(--warn, #d68910); }
+.rate-lines .range { display: flex; gap: 4px; margin-top: 4px; }
+.pair { display: flex; gap: 6px; }
+.pair input { flex: 1; min-width: 0; }
+.wide-span { grid-column: 1 / -1; padding: 0; }
+.table td.cell-empty { background: var(--warn-bg, rgba(214, 137, 16, 0.12)); }
+.gate-group + .gate-group { margin-top: 10px; }
+.gate-group .subhead { margin: 10px 0 4px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.banner.bad { background: var(--bad-bg); color: var(--bad); }
