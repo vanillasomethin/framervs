@@ -1,6 +1,7 @@
 // Checks the rate book engine against the worked examples of the Master Rate
 // Sheet guide. Run: node scripts/test-rate-engine.mjs
-import { materialRow, labourRow, priceItem, libraryRow, copyBlock, marginSummary, runningCostPercent, itemQuantity } from "../public/admin/studio/rate-engine.js";
+import { materialRow, labourRow, priceItem, libraryRow, copyBlock, marginSummary, runningCostPercent, itemQuantity, isSample } from "../public/admin/studio/rate-engine.js";
+import { SAMPLE_MATERIALS, SAMPLE_LABOUR, SAMPLE_LIBRARY, SAMPLE_ITEMS } from "../public/admin/studio/rate-samples.js";
 
 let pass = 0;
 let fail = 0;
@@ -147,6 +148,23 @@ near(runningCostPercent({ office: 300000, pay: 300000, travel: 50000, paidOut: 6
   eq(r.lines[1].check.level, "fix", "library row without a rate is a FIX on the line");
   eq(r.check.level, "fix", "and blocks the item");
   eq(priceItem(it, { ...book, library: [{ ...libNoRate[0], rate: 85 }] }).lines[1].amount, 8500, "library row with a rate prices normally");
+}
+
+// Sample rates (Master Rate Sheet SAMPLE file): never a FIX, always a CHECK, same numbers as the sheet
+{
+  const sb = { materials: SAMPLE_MATERIALS, labour: SAMPLE_LABOUR, library: SAMPLE_LIBRARY, settings: {}, today: "2026-12-10" };
+  eq(SAMPLE_MATERIALS.every((m) => materialRow(m, {}, sb.today).check.level === "check"), true, "every sample material is a CHECK");
+  eq(SAMPLE_LABOUR.every((l) => labourRow(l, {}, sb.today).check.level === "check"), true, "every sample labour rate is a CHECK");
+  eq(SAMPLE_LIBRARY.every((r) => libraryRow(r, sb).level === "check"), true, "every sample library row is a CHECK");
+  near(materialRow(SAMPLE_MATERIALS.find((m) => m.name === "Quartz counter slab"), {}, sb.today).o, 1180, "sample quartz per sq ft");
+  near(labourRow(SAMPLE_LABOUR.find((l) => l.name === "Light point"), {}, sb.today).cost, 808.3, "sample light point");
+  const sw = priceItem(SAMPLE_ITEMS[0], sb);
+  near(sw.costRate, 1767.53, "sample wardrobe cost rate", 0.005);
+  near(sw.labourOnly, 439.14, "sample wardrobe labour only", 0.005);
+  eq(sw.check.level, "check", "an item built on sample rates is a CHECK");
+  near(priceItem(SAMPLE_ITEMS[1], sb).costRate, 212.44, "sample floor cost rate", 0.005);
+  eq(isSample({ sample: "" }), false, "a replaced row is no longer a sample");
+  eq(new Set([...SAMPLE_MATERIALS, ...SAMPLE_LABOUR, ...SAMPLE_LIBRARY, ...SAMPLE_ITEMS].map((r) => r.id)).size, 90, "sample ids are unique");
 }
 
 console.log(`${pass} passed, ${fail} failed`);

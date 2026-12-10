@@ -225,15 +225,32 @@ const HEALTH_PAGES = [
   ["Sitemap", "/sitemap.xml"],
 ];
 
+// On Cloudflare a Worker can't fetch its own public hostname (Cloudflare answers 522),
+// so there the check reads each page from the deployed site files, following redirects.
+const assetsBinding = () => globalThis.__VS_CF_ENV?.ASSETS || null;
+const fetchFromAssets = async (assets, url, signal) => {
+  let target = url;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const response = await assets.fetch(new Request(target, { signal, headers: { "User-Agent": "vs-admin-health" } }));
+    const next = response.status >= 300 && response.status < 400 && response.headers.get("location");
+    if (!next) return response;
+    target = new URL(next, target).toString();
+  }
+  return new Response(null, { status: 508 });
+};
+
 const health = async (event) => {
   const base = siteBase(event);
+  const assets = assetsBinding();
   const results = await Promise.all(
     HEALTH_PAGES.map(async ([label, path]) => {
       const started = Date.now();
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(`${base}${path}`, { redirect: "follow", signal: controller.signal, headers: { "User-Agent": "vs-admin-health" } });
+        const response = assets
+          ? await fetchFromAssets(assets, `${base}${path}`, controller.signal)
+          : await fetch(`${base}${path}`, { redirect: "follow", signal: controller.signal, headers: { "User-Agent": "vs-admin-health" } });
         return { label, path, status: response.status, ok: response.ok, ms: Date.now() - started };
       } catch (error) {
         return { label, path, status: 0, ok: false, ms: Date.now() - started, error: error.name === "AbortError" ? "Timed out" : "Unreachable" };
@@ -242,7 +259,7 @@ const health = async (event) => {
       }
     })
   );
-  return json(200, { base, checkedAt: new Date().toISOString(), results });
+  return json(200, { base, checkedAt: new Date().toISOString(), results, via: assets ? "deployment" : "network" });
 };
 
 // DEPLOY_HOOK: a Cloudflare Workers Builds deploy hook, or the older Netlify build hook
