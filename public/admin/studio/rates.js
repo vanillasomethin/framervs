@@ -345,7 +345,7 @@ const renderItemEditor = (root, id) => {
     <div class="panel"><h2 class="panel-title">Step 3 · The result</h2><div data-result></div></div>
     <div class="panel"><h2 class="panel-title">Step 4 · Send this rate to the library</h2>
       <p class="small muted">The library stores the cost rate (no margin) with today's date. Send again after prices change; the library row turns orange when it falls behind this item.</p>
-      <div class="panel-actions"><button class="btn primary" data-send>${icon("upload", 15)} Send to item library</button><button class="btn" data-send-labour>Send labour-only version too</button><button class="btn" data-duplicate>${icon("copy", 15)} Duplicate for another grade</button><span class="grow"></span><button class="btn danger ghost" data-delete-item>${icon("trash", 15)} Delete item</button></div></div>`;
+      <div class="panel-actions"><button class="btn primary" data-send>${icon("upload", 15)} Send to item library</button><button class="btn" data-send-labour>Send labour-only version too</button><button class="btn" data-duplicate>${icon("copy", 15)} Duplicate for another grade</button>${isSample(item) ? '<button class="btn" data-own-item title="Keeps it when sample rates are removed">This is my own item now</button>' : ""}<span class="grow"></span><button class="btn danger ghost" data-delete-item>${icon("trash", 15)} Delete item</button></div></div>`;
 
   const drawSizes = () => {
     $("[data-sizes]", root).innerHTML = `${sizeHTML(item)}${item.measure === "Front + sides" ? `<label class="field half"><span class="lbl">Sides counted (0, 1 or 2)</span>${inputCell("sides", item.sides, { type: "number", ph: "2" })}</label>` : ""}${item.measure === "My own way (write it)" ? `<label class="field"><span class="lbl">My own way of measuring</span>${inputCell("ownWay", item.ownWay, { ph: "Front, lofts counted at 50%" })}</label>` : ""}`;
@@ -404,10 +404,18 @@ const renderItemEditor = (root, id) => {
     if (rm) { item.lines.splice(Number(rm.dataset.rmLine), 1); save(); return drawLines(); }
     if (t.closest("[data-send]")) { clearTimeout(timer); put("rateItems", JSON.parse(JSON.stringify(item))); return sendToLibrary(item, result(), false); }
     if (t.closest("[data-send-labour]")) { clearTimeout(timer); put("rateItems", JSON.parse(JSON.stringify(item))); return sendToLibrary(item, result(), true); }
+    if (t.closest("[data-own-item]")) {
+      clearTimeout(timer);
+      item.sample = "";
+      put("rateItems", JSON.parse(JSON.stringify(item)));
+      toast("Marked as your own item. Removing the sample rates keeps it; swap its sample lines for your own materials and labour.");
+      app.render();
+      return;
+    }
     if (t.closest("[data-duplicate]")) {
       clearTimeout(timer);
       put("rateItems", JSON.parse(JSON.stringify(item)));
-      const copy = { ...JSON.parse(JSON.stringify(item)), id: uid("ri_"), grade: "" };
+      const copy = { ...JSON.parse(JSON.stringify(item)), id: uid("ri_"), grade: "", sample: "" };
       put("rateItems", copy);
       toast("Copy made. Pick its grade and change the lines that differ.");
       location.hash = `#/rates/items/${copy.id}`;

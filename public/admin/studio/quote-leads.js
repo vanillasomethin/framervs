@@ -54,6 +54,11 @@ export const syncQuoteLeads = () => {
     try {
       const index = await fetchJson("/quote/index.json");
       const known = { ...(data.settings.quoteLeads || {}) };
+      // Remember quote pages that already have a lead (e.g. one made by a paid booking),
+      // so deleting that lead later doesn't bring a new one back
+      let remembered = false;
+      data.leads.forEach((l) => { if (l.quoteSlug && !known[l.quoteSlug]) { known[l.quoteSlug] = l.id; remembered = true; } });
+      if (remembered) saveSettings({ quoteLeads: known });
       const todo = (index.quotes || []).filter((q) => q.slug && !known[q.slug] && !data.leads.some((l) => l.quoteSlug === q.slug));
       if (!todo.length) return 0;
       let bookings = [];

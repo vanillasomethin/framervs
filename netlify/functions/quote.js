@@ -55,9 +55,12 @@ const syncCrm = async (store, booking) => {
   await mutate(store, "c/leads", (doc) => {
     const items = (doc && doc.items) || [];
     if (items.some((l) => l.quoteBooking === booking.id)) return undefined;
-    const match = items.find((l) => (digits(l.phone) && digits(l.phone) === digits(booking.phone)) || (booking.email && String(l.email || "").toLowerCase() === booking.email));
+    // The same person (phone or email), else the lead the admin made for this quote page
+    const match = items.find((l) => (digits(l.phone) && digits(l.phone) === digits(booking.phone)) || (booking.email && String(l.email || "").toLowerCase() === booking.email))
+      || items.find((l) => booking.quote && l.quoteSlug === booking.quote && !l.quoteBooking);
+    const contact = match ? { contactName: match.contactName || booking.name, phone: match.phone || booking.phone, email: match.email || booking.email, quoteSlug: match.quoteSlug || booking.quote } : {};
     const update = { stage: "won", stageAt: at, closedAt: istToday(), nextActionAt: istToday(), nextAction: "Booked online: confirm and start the project", quoteBooking: booking.id, updatedAt: at };
-    if (match) return { rev: doc.rev + 1, items: items.map((l) => (l.id === match.id ? { ...l, ...update, activities: [...(l.activities || []), activity].slice(-40) } : l)) };
+    if (match) return { rev: doc.rev + 1, items: items.map((l) => (l.id === match.id ? { ...l, ...contact, ...update, activities: [...(l.activities || []), activity].slice(-40) } : l)) };
     const lead = { id: id("ld_"), company: booking.name, contactName: booking.name, phone: booking.phone, email: booking.email, kind: "Client (home owner)", projectType: "New home (architecture)", source: "Quote page booking", webEnquiry: true, quoteSlug: booking.quote, quoteRef: booking.ref, ...update, activities: [activity], createdAt: at };
     return { rev: ((doc && doc.rev) || 0) + 1, items: [...items, lead] };
   });
