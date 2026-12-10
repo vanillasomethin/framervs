@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, Mail, MessageSquare, Download, ChevronRight, CheckCircle2, Clock, Users } from "lucide-react";
+import { Mail, MessageSquare, Download, ChevronRight, CheckCircle2, Clock, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateEstimatePDF } from "@/utils/pdfExport";
 import { submitLeadWithPdf, LeadEstimateSnapshot } from "@/utils/leads";
@@ -26,7 +26,7 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
     name: "",
     phone: "",
     email: "",
-    preferredContact: "phone",
+    preferredContact: "email",
     preferredTime: "morning",
     message: "",
   });
@@ -82,10 +82,10 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.phone || !formData.email) {
+    if (!formData.name || !formData.email) {
       toast({
         title: "Required fields missing",
-        description: "Please fill in your name, phone, and email.",
+        description: "Please fill in your name and email.",
         variant: "destructive"
       });
       return;
@@ -197,7 +197,7 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
             <form onSubmit={handleSubmit} className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
               <h4 className="text-sm font-semibold text-gray-800 mb-3">Share Your Details</h4>
               
-              <div className="grid grid-cols-2 gap-3">
+              <div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">
                     Name <span className="text-vs">*</span>
@@ -213,20 +213,6 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
                   />
                 </div>
                 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Phone <span className="text-vs">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-vs/30 focus:border-vs"
-                    placeholder="+91 98765 43210"
-                    required
-                  />
-                </div>
               </div>
               
               <div>
@@ -244,23 +230,7 @@ const ContactCTAStrategy = ({ estimate }: ContactCTAStrategyProps) => {
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Preferred Contact
-                  </label>
-                  <select
-                    name="preferredContact"
-                    value={formData.preferredContact}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-vs/30 focus:border-vs"
-                  >
-                    <option value="phone">Phone Call</option>
-                    <option value="whatsapp">WhatsApp</option>
-                    <option value="email">Email</option>
-                  </select>
-                </div>
-                
+              <div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">
                     Best Time

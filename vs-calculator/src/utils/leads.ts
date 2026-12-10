@@ -65,7 +65,7 @@ const buildDescription = (payload: LeadPayload): string => {
   lines.push("=== CONTACT ===");
   lines.push(`Name: ${payload.name}`);
   lines.push(`Email: ${payload.email}`);
-  lines.push(`Phone: ${payload.phone}`);
+  if (payload.phone) lines.push(`Phone: ${payload.phone}`);
   if (payload.preferredContact) lines.push(`Preferred contact: ${payload.preferredContact}`);
   if (payload.preferredTime) lines.push(`Preferred time: ${payload.preferredTime}`);
   if (payload.message) lines.push(`Message: ${payload.message}`);
@@ -139,7 +139,7 @@ export async function submitLead(payload: LeadPayload): Promise<void> {
   // Named lead fields (Zoho expects display-name keys).
   params.set("Last Name", payload.name || "Website Visitor");
   params.set("Email", payload.email);
-  params.set("Phone", payload.phone);
+  if (payload.phone) params.set("Phone", payload.phone);
   params.set("Company", "Estimator Lead");
   params.set("Lead Source", "Website Estimator");
   params.set("Description", buildDescription(payload));

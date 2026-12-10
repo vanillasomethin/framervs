@@ -3,11 +3,11 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import DiscoverySessionCard from '@/components/estimator/DiscoverySessionCard';
-import { Check, Download, MessageCircle, Info } from 'lucide-react';
+import { Check, Download, MessageCircle, Info, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { useFeeSchedule, feeQuote, packageRate, qualityFactor } from '@/utils/feeSchedule';
+import { useFeeSchedule, feeQuote, packageRate, qualityFactor, paymentStages } from '@/utils/feeSchedule';
 
 // Architect's fee calculator: the studio's own package pricing (per sq.ft of built-up
 // area), the same schedule client quotes use. Rates come from the admin (Settings,
@@ -22,9 +22,18 @@ export default function ArchitectFee() {
   const [rate, setRate] = useState(2000);
   const [parts, setParts] = useState<Set<string>>(() => new Set(['plan', 'elev', 'permit', 'str', 'gfc']));
   const [visits, setVisits] = useState(6);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  const [sendError, setSendError] = useState('');
+  const [startedAt] = useState(() => Date.now());
+  const [place, setPlace] = useState('');
+  const [floors, setFloors] = useState('G+1');
   const contentRef = useRef<HTMLDivElement>(null);
 
   const q = useMemo(() => feeQuote(schedule, area, rate, parts, visits), [schedule, area, rate, parts, visits]);
+  const stages = useMemo(() => paymentStages(schedule, q), [schedule, q]);
   const factor = qualityFactor(schedule, rate);
   const highEndPct = Math.round((schedule.highEnd.factor - 1) * 100);
 
@@ -37,12 +46,38 @@ export default function ArchitectFee() {
 
   const summary = [
     `Hi! I'd like a formal design-fee quote.`,
+    ...(name.trim() ? [`Name: ${name.trim()}`] : []),
+    ...(place.trim() ? [`Site location: ${place.trim()}`] : []),
+    `Floors: ${floors}`,
     `Built-up area: ${area.toLocaleString('en-IN')} sq.ft, construction at about ${inr(rate)}/sq.ft`,
     q.pkg ? `Package: ${q.pkg.name}` : `My own mix of parts`,
     ...q.lines.map((l) => `- ${l.part.name}: ${inr(l.amount)}`),
     q.visitsIncluded ? '- Site visits: included in project management' : visits ? `- ${visits} site visits: ${inr(q.visits)}` : '- No site visits',
     `Estimated total ${inr(q.subtotal)} + GST ${inr(q.gst)} = ${inr(q.total)}`,
   ].join('\n');
+
+  const sendQuoteRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSendError('');
+    if (!name.trim()) return setSendError('Please add your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setSendError('Please add a valid email address.');
+    setSending(true);
+    try {
+      const brief = `Fee calculator: ${area.toLocaleString('en-IN')} sq.ft, ${floors}, ${q.pkg ? q.pkg.name : 'custom mix'}, construction ~${inr(rate)}/sq.ft, estimate ${inr(q.total)} incl. GST.`;
+      const res = await fetch('/.netlify/functions/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), location: place.trim(), intent: 'Building my dream home', message: brief, channel: 'form', startedAt, website: '' }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || 'Something went wrong. Please try WhatsApp instead.');
+      setSent(j.ref || 'received');
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Something went wrong. Please try WhatsApp instead.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   const exportToPDF = async () => {
     if (!contentRef.current) return;
@@ -102,6 +137,21 @@ export default function ArchitectFee() {
 
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
           <div className="space-y-6">
+            {/* Basic details */}
+            <section className="glass-card border border-primary/5 rounded-2xl p-5">
+              <p className="text-sm font-medium text-vs-dark mb-3">About your project</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="text-xs text-muted-foreground">Site location
+                  <input value={place} onChange={(e) => setPlace(e.target.value.slice(0, 80))} placeholder="e.g. Mangaluru" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark" />
+                </label>
+                <label className="text-xs text-muted-foreground">Floors
+                  <select value={floors} onChange={(e) => setFloors(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark bg-white">
+                    {['Ground only', 'G+1', 'G+2', 'G+3 or more'].map((f) => <option key={f}>{f}</option>)}
+                  </select>
+                </label>
+              </div>
+            </section>
+
             {/* Area and construction standard */}
             <section className="glass-card border border-primary/5 rounded-2xl p-5">
               <label htmlFor="fee-area" className="block text-sm font-medium text-vs-dark mb-2">Built-up area (sq.ft, all floors)</label>
@@ -199,13 +249,11 @@ export default function ArchitectFee() {
               {breakdown}
               <div className="mt-4 rounded-lg bg-vs/5 border border-vs/10 p-3 text-xs text-vs-dark space-y-1">
                 <p className="font-semibold uppercase tracking-wide text-vs">How you pay</p>
-                <p>{Math.round(schedule.advance * 100)}% advance ({inr(q.advance)} + GST) when you appoint us, then each part as it is delivered. {q.visitsIncluded ? "Project management is billed monthly during construction." : "Site visits are billed after each visit."}</p>
+                <p>{inr(stages[0]?.amount || 0)} when you appoint us, then in {Math.max(0, stages.length - 1)} stages as the work is delivered. <a href="#fee-stages" className="underline">See each stage</a>.</p>
               </div>
               <div className="grid gap-2 mt-4">
                 <Button asChild className="bg-vs hover:bg-vs-light text-white rounded-full">
-                  <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="size-4 mr-2" /> Get this as a formal quote
-                  </a>
+                  <a href="#fee-contact"><Send className="size-4 mr-2" /> Get this as a formal quote</a>
                 </Button>
                 <Button onClick={exportToPDF} variant="outline" className="border-vs text-vs hover:bg-vs/5 rounded-full">
                   <Download className="size-4 mr-2" /> Download PDF
@@ -219,6 +267,74 @@ export default function ArchitectFee() {
           </aside>
         </div>
 
+        {/* Money needed at each stage */}
+        <section id="fee-stages" className="glass-card border border-primary/5 rounded-2xl p-5 mt-8 scroll-mt-6">
+          <h2 className="text-lg font-display text-vs-dark">Money needed at each stage</h2>
+          <p className="text-xs text-muted-foreground mb-3">Including GST. Each payment falls due when that stage is delivered, so you can plan your funds ahead.</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs uppercase tracking-wide text-muted-foreground text-left">
+                  <th className="py-2 pr-3 font-medium">Stage</th>
+                  <th className="py-2 pr-3 font-medium hidden sm:table-cell">Due</th>
+                  <th className="py-2 pr-3 font-medium text-right">Share</th>
+                  <th className="py-2 font-medium text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                  {stages.map((st) => (
+                    <tr key={st.label} className="border-t border-gray-100">
+                      <td className="py-2 pr-3"><span className="text-vs-dark">{st.label}</span><span className="block text-xs text-muted-foreground sm:hidden">{st.when}</span></td>
+                      <td className="py-2 pr-3 text-muted-foreground hidden sm:table-cell">{st.when}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{st.pct}%</td>
+                      <td className="py-2 text-right tabular-nums font-medium">{inr(st.amount)}</td>
+                    </tr>
+                  ))}
+                <tr className="border-t border-gray-200 font-semibold">
+                  <td className="py-2 pr-3">Total</td>
+                  <td className="hidden sm:table-cell" />
+                  <td className="py-2 pr-3 text-right tabular-nums">100%</td>
+                  <td className="py-2 text-right tabular-nums text-vs">{inr(q.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Contact, last, once they've seen the numbers */}
+        <section id="fee-contact" className="glass-card border border-vs/20 rounded-2xl p-5 mt-6 scroll-mt-6">
+          {sent ? (
+            <div className="text-sm text-vs-dark">
+              <p className="text-lg font-display mb-1">Thank you{name.trim() ? `, ${name.trim().split(' ')[0]}` : ''}.</p>
+              <p className="text-muted-foreground">We've got your details{sent !== 'received' ? ` (ref ${sent})` : ''} and will email your formal quote within one working day.</p>
+            </div>
+          ) : (
+            <form onSubmit={sendQuoteRequest} className="space-y-3" noValidate>
+              <div>
+                <h2 className="text-lg font-display text-vs-dark">Get this as a formal quote</h2>
+                <p className="text-xs text-muted-foreground">We'll check it against your site and brief and email you a formal quote. No calls unless you ask.</p>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="text-xs text-muted-foreground">Your name
+                  <input value={name} onChange={(e) => setName(e.target.value.slice(0, 80))} autoComplete="name" required className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark" />
+                </label>
+                <label className="text-xs text-muted-foreground">Email
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 160))} autoComplete="email" required className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-vs-dark" />
+                </label>
+              </div>
+              {sendError && <p className="text-xs text-red-700" role="alert">{sendError}</p>}
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={sending} className="bg-vs hover:bg-vs-light text-white rounded-full">
+                  <Send className="size-4 mr-2" /> {sending ? 'Sending…' : 'Email me the quote'}
+                </Button>
+                <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-sm text-vs underline">
+                  <MessageCircle className="size-4 mr-1" /> or send it on WhatsApp
+                </a>
+              </div>
+            </form>
+          )}
+        </section>
+
         <div className="mt-8">
           <DiscoverySessionCard contextNote={`I used the fee calculator: ${area} sq.ft, ${q.pkg ? q.pkg.name : 'a custom mix'}, about ${inr(q.total)}.`} />
         </div>
@@ -228,9 +344,14 @@ export default function ArchitectFee() {
           <div ref={contentRef} style={{ fontFamily: 'Inter, sans-serif', color: '#1a1a1a' }}>
             <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Design fee estimate</h1>
             <p style={{ color: '#666', marginBottom: 16 }}>Vanilla &amp; Somethin' · vanillasometh.in</p>
-            <p style={{ marginBottom: 4 }}>Built-up area: {area.toLocaleString('en-IN')} sq.ft · construction at about {inr(rate)}/sq.ft</p>
+            {(name.trim() || place.trim()) && <p style={{ marginBottom: 4 }}>{[name.trim() && `For ${name.trim()}`, place.trim() && `Site: ${place.trim()}`].filter(Boolean).join(' · ')}</p>}
+            <p style={{ marginBottom: 4 }}>Built-up area: {area.toLocaleString('en-IN')} sq.ft ({floors}) · construction at about {inr(rate)}/sq.ft</p>
             <p style={{ marginBottom: 16 }}>{q.pkg ? `Package: ${q.pkg.name}` : 'Custom mix of parts'} · {inr(q.ratePerSqft)}/sq.ft</p>
             {breakdown}
+            <p style={{ marginTop: 16, fontWeight: 600 }}>Money needed at each stage (incl. GST)</p>
+            {stages.map((st) => (
+              <p key={st.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, margin: '4px 0' }}><span>{st.label} · {st.when}</span><span>{inr(st.amount)}</span></p>
+            ))}
             <p style={{ marginTop: 16, fontSize: 12, color: '#666' }}>
               {Math.round(schedule.advance * 100)}% advance on appointment, then each part on delivery. Indicative estimate; a formal quote follows a site visit.
             </p>

@@ -191,13 +191,6 @@
   }
 
   /* Legacy Components */
-  .font-halimun {
-    font-family: 'Halimun', sans-serif;
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 1px;
-  }
-  
   .font-the-seasons {
     font-family: 'The Seasons Light', sans-serif;
   }

@@ -102,3 +102,38 @@ export const budgetArchitectFee = (s: FeeSchedule, areaSqft: number, highEnd: bo
   const rate = packageRate(s, pkg) * (highEnd ? s.highEnd.factor : 1);
   return { pkg, rate, fee: areaSqft * rate };
 };
+
+/** The design fee split into payment stages (like the studio's written proposals). */
+const STAGES: { label: string; when: string; parts: string[]; share?: number }[] = [
+  { label: 'Concept, 3D elevations and renders', when: 'Concept and renders approved', parts: ['plan', 'elev'] },
+  { label: 'Sanction and structural drawings', when: 'Sanction and structural sets issued', parts: ['permit', 'str'] },
+  { label: 'Working drawings, services and finishes', when: 'Drawing sets issued', parts: ['gfc', 'mep', 'spec'] },
+  { label: 'Interiors, landscape and BOQ', when: 'Sets issued', parts: ['int', 'land', 'boq'] },
+  { label: 'Project management: structure', when: 'At structure completion', parts: ['pm'], share: 0.5 },
+  { label: 'Project management: finishes and interiors', when: 'At practical completion', parts: ['pm'], share: 0.5 },
+  { label: 'Handover, as-builts and handover pack', when: 'Handover pack issued', parts: ['handover'] },
+];
+
+export interface PaymentStage { label: string; when: string; amount: number; pct: number }
+
+/** Each stage's payment including GST: the advance first, then each stage's parts less their share of it. */
+export function paymentStages(s: FeeSchedule, q: FeeQuote): PaymentStage[] {
+  const withGst = (n: number) => Math.round(n * (1 + s.gst));
+  const total = q.total || 1;
+  const rows: PaymentStage[] = [];
+  if (q.design > 0 && s.advance > 0) rows.push({ label: 'Advance', when: 'When you appoint us', amount: withGst(q.design * s.advance), pct: 0 });
+  const amountOf = new Map(q.lines.map((l) => [l.part.id, l.amount]));
+  const known = new Set(STAGES.flatMap((st) => st.parts));
+  for (const st of STAGES) {
+    const net = st.parts.reduce((n, id) => n + (amountOf.get(id) || 0), 0) * (st.share ?? 1);
+    if (net > 0) rows.push({ label: st.label, when: st.when, amount: withGst(net * (1 - s.advance)), pct: 0 });
+  }
+  // Any part the stages above don't name (a part added later in the admin).
+  const other = q.lines.filter((l) => !known.has(l.part.id)).reduce((n, l) => n + l.amount, 0);
+  if (other > 0) rows.push({ label: 'Other parts', when: 'On delivery', amount: withGst(other * (1 - s.advance)), pct: 0 });
+  if (q.visits > 0) rows.push({ label: 'Site visits', when: 'After each visit', amount: withGst(q.visits), pct: 0 });
+  // Rounding: put any difference on the last row so the stages add up to the total.
+  const diff = q.total - rows.reduce((n, r) => n + r.amount, 0);
+  if (rows.length) rows[rows.length - 1].amount += diff;
+  return rows.map((r) => ({ ...r, pct: Math.round((r.amount / total) * 1000) / 10 }));
+}
