@@ -468,7 +468,7 @@ export const renderProposals = (view) => {
       if (["draft", "sent"].includes(p.status)) {
         items.push("-", ...pricedLevels(p).map((l) => ({ label: `Accepted: ${l.name}`, onClick: () => markAccepted(p, l) })), { label: "Not accepted", onClick: () => markLost(p) });
       }
-      if (p.status === "accepted") items.push({ label: "Turn into GST quote", onClick: () => toQuote(p) });
+      if (p.status === "accepted") items.push({ label: "Turn into GST quote", onClick: () => toQuote(p) }, { label: "Create design agreement", onClick: () => import("./agreements.js").then((m) => m.agreementFromProposal(p)) });
       if (p.leadId) items.push("-", { label: "Open CRM lead", onClick: () => { location.hash = "#/crm"; } });
       return openMenu(menu, items);
     }

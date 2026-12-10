@@ -15,7 +15,7 @@ const { getStore } = require("./lib/blobs");
 
 // briefs are written only by the public onboarding form (onboard.js),
 // reviews only by the estimator rating form (estimator-review.js)
-const WRITABLE = ["clients", "projects", "tasks", "logs", "snags", "milestones", "activity", "leads", "docs", "proposals", "outbox", "expenses", "leaves", "holidays", "incidents"];
+const WRITABLE = ["clients", "projects", "tasks", "logs", "snags", "milestones", "activity", "leads", "docs", "proposals", "agreements", "rateMaterials", "rateLabour", "rateItems", "rateLibrary", "changes", "outbox", "expenses", "leaves", "holidays", "incidents"];
 const COLLECTIONS = [...WRITABLE, "briefs", "reviews"];
 const MAX_ITEMS = 5000;
 const MAX_ITEM_BYTES = 24 * 1024;
@@ -395,6 +395,11 @@ exports.handler = async (event) => {
         return await revokeToken(store, body);
       case "brief.del":
         return await deleteBrief(store, body);
+      case "quotes.bookings": {
+        // Online bookings from the client quote pages (written by quote.js).
+        const doc = await readDoc(store, "quote-bookings");
+        return json(200, { bookings: ((doc && doc.items) || []).slice(0, 200) });
+      }
       case "number.next":
         return await nextNumber(store, body);
       case "export":

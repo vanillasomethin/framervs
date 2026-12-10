@@ -3,6 +3,7 @@
 // portfolio on the website (a project can be copied there as a draft).
 
 import { $, $$, uid, app } from "../core.js";
+import { gatesPanelHTML, handleGateClick } from "./gates.js";
 import {
   data, put, del, note, today, daysBetween, member, team, nextProjectCode,
   PROJECT_STAGES, HEALTH, PROJECT_TYPES, isDone, isOverdue, progressOf, tasksOf, logsOf, snagsOf, milestonesOf,
@@ -313,6 +314,7 @@ const overviewHTML = (p) => {
         <section class="panel"><h2 class="panel-title">Details</h2><dl class="dl">
           ${kv("Client", client ? `<a href="#/clients/${client.id}">${esc(client.name)}</a>` : "")}${kv("Type", esc(p.type || ""))}${kv("Location", esc(p.location || ""))}${kv("Area", esc(p.area || ""))}${kv("Lead", lead ? `<span class="person">${avatar(lead.name, 22)}${esc(lead.name)}</span>` : "")}${kv("Started", p.start ? esc(fmtDate(p.start, { year: true })) : "")}
         </dl>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}</section>
+        ${gatesPanelHTML(p)}
         <section class="panel"><h2 class="panel-title">Recent activity</h2>${activityList(activity)}</section>
       </div>
     </div>`;
@@ -383,6 +385,7 @@ export const renderProjectDetail = (view, id, tab = "overview") => {
     const t = e.target;
     if (t.closest("[data-edit]")) return openProject(p.id);
     if (t.closest("[data-edit-links]")) return editLinks(p);
+    if (t.closest("[data-gates-panel]") && handleGateClick(e, p)) return;
     if (t.closest("[data-new-task]")) return openTask(null, { projectId: p.id });
     if (t.closest("[data-new-milestone]")) return openMilestone(null, { projectId: p.id });
     const step = t.closest("[data-stage].step");
@@ -404,6 +407,7 @@ export const renderProjectDetail = (view, id, tab = "overview") => {
     if (t.closest("[data-more]")) {
       openMenu(t.closest("[data-more]"), [
         { label: "Add to website portfolio", icon: "globe", onClick: () => app.addToPortfolio(p) },
+        { label: "Write a change note", icon: "file", onClick: () => import("./changes.js").then((m) => m.openChange(null, { projectId: p.id })) },
         { label: "Copy project code", icon: "copy", onClick: () => copyText(p.code || p.id, "Project code copied") },
         "-",
         { label: p.archived ? "Unarchive" : "Archive project", icon: "folder", onClick: () => { put("projects", { ...p, archived: !p.archived }); app.render(); } },

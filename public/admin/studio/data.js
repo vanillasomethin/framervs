@@ -112,7 +112,7 @@ export const data = {
   loaded: false,
 };
 
-const COLLECTIONS = ["clients", "projects", "tasks", "logs", "snags", "milestones", "briefs", "reviews", "activity", "leads", "docs", "proposals", "outbox", "expenses", "leaves", "holidays", "incidents"];
+const COLLECTIONS = ["clients", "projects", "tasks", "logs", "snags", "milestones", "briefs", "reviews", "activity", "leads", "docs", "proposals", "agreements", "rateMaterials", "rateLabour", "rateItems", "rateLibrary", "changes", "outbox", "expenses", "leaves", "holidays", "incidents"];
 
 const listeners = new Set();
 export const onData = (fn) => {
