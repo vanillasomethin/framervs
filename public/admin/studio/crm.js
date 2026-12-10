@@ -7,6 +7,7 @@ import { data, put, del, note, today, addDays, member, team, meName, meId, CLIEN
 import { icon, esc, avatar, pill, fmtDate, timeAgo, optionsHTML, openDrawer, openMenu, emptyState, mount } from "./ui.js";
 import { inr } from "./finance.js";
 import { proposalFromLead } from "./proposals.js";
+import { syncQuoteLeads } from "./quote-leads.js";
 
 export const LEAD_STAGES = [
   { id: "new", label: "New", tone: "mute" },
@@ -188,6 +189,7 @@ const reviewsHTML = () => {
 };
 
 export const renderCrm = (view) => {
+  syncQuoteLeads(); // every client quote page has a lead (adds it once, then re-renders)
   const visible = () => {
     const q = ui.q.trim().toLowerCase();
     return data.leads.filter((l) => (!ui.owner || l.owner === ui.owner) && (!q || `${l.company} ${l.contactName || ""} ${l.city || ""} ${l.email || ""} ${l.phone || ""}`.toLowerCase().includes(q)));

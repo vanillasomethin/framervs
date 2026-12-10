@@ -10,6 +10,7 @@
 // Agreement", adapted for the studio: see ADAPTED below for what changed and why.
 
 import { $, uid, app, toast, studioApi } from "../core.js";
+import { syncQuoteLeads, leadForQuote } from "./quote-leads.js";
 import { data, put, del, note, today, addDays, clientById } from "./data.js";
 import { icon, esc, pill, fmtDate, optionsHTML, openDrawer, openMenu, emptyState, mount } from "./ui.js";
 import { paymentSchedule } from "./proposals.js";
@@ -374,9 +375,9 @@ const drawQuotes = async (box) => {
       const offer = q.until ? `${Math.round((q.discount || 0) * 100)}% until ${fmtDate(q.until, { year: true })}${q.until < todayIso ? " (ended)" : ""}` : "–";
       return `<tr><td><b>${esc(q.title || q.slug)}</b>${q.client ? `<div class="small muted">${esc(q.client)}</div>` : ""}</td><td class="small">${esc(q.ref || "")}</td><td class="small">${q.sentOn ? fmtDate(q.sentOn, { year: true }) : "–"}</td><td class="small">${esc(offer)}</td>
         <td class="small">${mine.length ? mine.map((bk) => `${pill(bk.status === "paid" ? "Paid" : bk.status === "awaiting_payment" ? "Started" : bk.status, BOOKING_TONE[bk.status] || "mute")} ${esc(bk.name)} · ${esc(bk.package || "")} · ${rupee(bk.advanceTotal)}`).join("<br>") : '<span class="muted">None yet</span>'}${paid.length ? `<div class="muted">${paid.length} paid</div>` : ""}</td>
-        <td><a class="btn small ghost" href="/quote/${encodeURIComponent(q.slug)}/" target="_blank" rel="noopener">${icon("globe", 14)} Open</a> <button class="btn small ghost" data-copy="${esc(location.origin)}/quote/${esc(q.slug)}/">Copy link</button></td></tr>`;
+        <td>${leadForQuote(q.slug) ? `<button class="btn small ghost" data-quote-lead="${esc(leadForQuote(q.slug).id)}">${icon("users", 14)} CRM lead</button> ` : ""}<a class="btn small ghost" href="/quote/${encodeURIComponent(q.slug)}/" target="_blank" rel="noopener">${icon("globe", 14)} Open</a> <button class="btn small ghost" data-copy="${esc(location.origin)}/quote/${esc(q.slug)}/">Copy link</button></td></tr>`;
     }).join("")}</tbody></table>
-    <p class="small muted">Quote pages are frozen at the rates they were sent with. To add one, ask Claude to create a quote page for the client; it appears here once published.</p>`;
+    <p class="small muted">Quote pages are frozen at the rates they were sent with. To add one, ask Claude to create a quote page for the client; it appears here once published, with its own lead in the CRM.</p>`;
   } catch {
     box.innerHTML = '<p class="muted">The quote pages couldn\'t be loaded. Check your connection and reopen this page.</p>';
   }
@@ -419,10 +420,13 @@ export const renderAgreements = (view) => {
   };
   draw();
   drawQuotes($("[data-quotes]", root));
+  syncQuoteLeads();
 
   root.addEventListener("change", (e) => { if (e.target.matches("[data-status]")) { ui.status = e.target.value; draw(); } });
   root.addEventListener("click", async (e) => {
     const t = e.target;
+    const ql = t.closest("[data-quote-lead]");
+    if (ql) { const { openLead } = await import("./crm.js"); openLead(ql.dataset.quoteLead); return; }
     const copy = t.closest("[data-copy]");
     if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); toast("Link copied."); } catch { toast(copy.dataset.copy); } return; }
     if (handleChangeClick(e)) return;
