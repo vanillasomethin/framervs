@@ -31,6 +31,9 @@ input[type="number"]:focus, input[type="tel"]:focus { border-color: var(--line-s
 .view { max-width: 1480px; }
 
 /* ---- Shell ------------------------------------------------------------------ */
+/* The menu is taller than a laptop screen: let it scroll on its own, without moving the page */
+.sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.sidebar > * { flex-shrink: 0; }
 .sidebar nav { gap: 1px; }
 .sidebar nav a { font-size: 14px; }
 .sidebar nav a .icon { display: inline-flex; opacity: 0.7; width: 18px; }

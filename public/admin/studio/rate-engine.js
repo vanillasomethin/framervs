@@ -94,6 +94,9 @@ export const MAKERS = ["Carpenter on site", "Factory-made, fitted on site", "Bou
 const has = (v) => v !== "" && v !== null && v !== undefined && !(typeof v === "number" && Number.isNaN(v));
 const num = (v, fallback = 0) => (has(v) && Number.isFinite(Number(v)) ? Number(v) : fallback);
 const ok = (msg = "OK") => ({ level: "ok", msg });
+// Rows loaded from the Master Rate Sheet sample (Mumbai, 2024-25) carry sample: "yes".
+export const isSample = (row) => !!row && (row.sample === "yes" || row.sample === true);
+const SAMPLE_MSG = "sample rate (Mumbai, 2024-25). Replace it with your own quote before you use it";
 const fix = (msg) => ({ level: "fix", msg: `FIX: ${msg}` });
 const chk = (msg) => ({ level: "check", msg: `CHECK: ${msg}` });
 export const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -172,6 +175,7 @@ export const materialRow = (m, settings, todayIso) => {
   else if (age > oldAfter) check = chk(`old rate (${age} days)`);
   else if ([m.quote1, m.quote2].filter(has).some((q) => num(q) < price)) check = chk("another quote is lower than the price you use");
 
+  if (check.level === "ok" && isSample(m)) check = chk(SAMPLE_MSG);
   if (check.level === "fix") return { check, n: null, o: null, k, wastage, gst, coats, price, oldAfter, age };
   const n = withGst(price + num(m.delivery), gst, m.gstIncl === "incl", credit);
   const o = (n / k) * (1 + wastage / 100) * coats;
@@ -217,6 +221,7 @@ export const labourRow = (l, settings, todayIso) => {
   else if (age < 0) check = chk("the date of this rate is in the future");
   else if (age > oldAfter) check = chk(`old rate (${age} days)`);
 
+  if (check.level === "ok" && isSample(l)) check = chk(SAMPLE_MSG);
   if (check.level === "fix") return { check, cost: null, unit, gst, age };
   const base = num(l.rate) + (perDay ? num(l.helpers) * num(l.helperRate) : 0);
   return { check, cost: withGst(base, gst, l.gstIncl === "incl", credit), unit, gst, age };
@@ -336,7 +341,8 @@ export const priceItem = (item, book) => {
           out.amount = num(line.qty) * out.rate * (buy ? 1 : 1 + out.wastage / 100);
           out.kind = line.kind || "material";
           out.source = r;
-          if (r.check.level === "check" && /old rate/.test(r.check.msg)) out.check = chk(`"${m.name}" is an old rate. Confirm the price`);
+          if (isSample(m) && !has(line.rate)) out.check = chk(`"${m.name}" is a sample rate. Use your own price`);
+          else if (r.check.level === "check" && /old rate/.test(r.check.msg)) out.check = chk(`"${m.name}" is an old rate. Confirm the price`);
         }
       } else if (from === "labour") {
         const l = labs.get(line.name);
@@ -350,6 +356,7 @@ export const priceItem = (item, book) => {
           out.kind = line.kind || (l.includes === "all" ? "sf" : "labour");
           out.source = r;
           if (line.count === "buy") out.check = chk("labour is usually paid on what goes in, not on what you buy");
+          else if (isSample(l) && !has(line.rate)) out.check = chk(`"${l.name}" is a sample rate. Use your own rate`);
           else if (r.check.level === "check" && /old rate/.test(r.check.msg)) out.check = chk(`"${l.name}" is an old rate. Confirm it`);
         }
       } else if (from === "library") {
@@ -362,6 +369,7 @@ export const priceItem = (item, book) => {
           out.rate = has(line.rate) ? num(line.rate) : num(row.rate);
           out.amount = num(line.qty) * out.rate;
           out.kind = line.kind || LIB_KIND[row.type] || "sf";
+          if (isSample(row) && !has(line.rate)) out.check = chk(`"${row.name}" is a sample rate. Use your own rate`);
         }
       } else if (from === "typed") {
         if (!has(line.rate)) out.check = fix("type the rate");
@@ -504,6 +512,7 @@ export const libraryRow = (row, book, priced) => {
   if (age < 0) return chk("the date is in the future");
   if (age > num(s.oldDays, 90)) return chk(`old rate (${age} days)`);
   if (has(row.rate) && num(row.rate) === 0 && !String(row.notes || "").trim()) return chk("the rate is 0");
+  if (isSample(row)) return chk(SAMPLE_MSG);
   return ok();
 };
 

@@ -12,8 +12,9 @@ import { data, put, del, note, today, saveSettings } from "./data.js";
 import { icon, esc, pill, fmtDate, optionsHTML, openDrawer, openMenu, emptyState, mount, confirmBox, copyText } from "./ui.js";
 import {
   rateSettings, materialRow, labourRow, priceItem, libraryRow, copyBlock, marginSummary, runningCostPercent, fixedPerSold, wayUnit, itemQuantity,
-  TRADES, CATEGORIES, SOLD_BY, UNITS, LABOUR_WAYS, INCLUDES, MEASURES, GRADES, RATE_TYPES, LIB_TYPES, KINDS, MAKERS, sizeLabels, measureHint, r2,
+  TRADES, CATEGORIES, SOLD_BY, UNITS, LABOUR_WAYS, INCLUDES, MEASURES, GRADES, RATE_TYPES, LIB_TYPES, KINDS, MAKERS, sizeLabels, measureHint, r2, isSample,
 } from "./rate-engine.js";
+import { SAMPLE_MATERIALS, SAMPLE_LABOUR, SAMPLE_LIBRARY, SAMPLE_ITEMS, SAMPLE_SOURCE } from "./rate-samples.js";
 
 const TABS = [
   ["library", "Item library", "book"],
@@ -26,6 +27,44 @@ const rs = () => rateSettings(data.settings.rateBook || {});
 const book = () => ({ materials: data.rateMaterials, labour: data.rateLabour, library: data.rateLibrary, settings: rs(), today: today() });
 const inr = (n, d = 2) => (n === null || n === undefined || Number.isNaN(n) ? "–" : `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d })}`);
 const checkPill = (c) => `<span class="pill ${c.level === "ok" ? "ok" : c.level === "check" ? "warn" : "bad"}" title="${esc(c.msg)}">${esc(c.level === "ok" ? "OK" : c.level === "check" ? "Check" : "Fix")}</span>${c.level !== "ok" || c.msg !== "OK" ? `<div class="small muted">${esc(c.msg.replace(/^(FIX|CHECK): /, ""))}</div>` : ""}`;
+const samplePill = (row) => (isSample(row) ? ' <span class="pill warn" title="Sample rate from the Master Rate Sheet (Mumbai, 2024-25). Never quote from it.">Sample</span>' : "");
+
+// ---------------------------------------------------------------------------
+// Sample rates (Master Rate Sheet 2026, Mumbai 2024-25): to learn the method, never to quote from
+
+const SAMPLE_SETS = [["rateMaterials", SAMPLE_MATERIALS], ["rateLabour", SAMPLE_LABOUR], ["rateLibrary", SAMPLE_LIBRARY], ["rateItems", SAMPLE_ITEMS]];
+const sampleCount = () => SAMPLE_SETS.reduce((n, [c]) => n + data[c].filter(isSample).length, 0);
+const loadSamples = () => {
+  let added = 0;
+  SAMPLE_SETS.forEach(([c, rows]) => rows.forEach((row) => {
+    if (data[c].some((x) => x.id === row.id)) return; // already there, or replaced by your own rate
+    put(c, JSON.parse(JSON.stringify(row)));
+    added += 1;
+  }));
+  saveSettings({ rateBook: { ...(data.settings.rateBook || {}), samplesLoaded: today() } });
+  if (added) note(`loaded ${added} sample rates into the rate book (${SAMPLE_SOURCE})`);
+  return added;
+};
+const removeSamples = () => {
+  let removed = 0;
+  SAMPLE_SETS.forEach(([c]) => data[c].filter(isSample).forEach((row) => { del(c, row.id); removed += 1; }));
+  if (removed) note(`removed ${removed} sample rates from the rate book`);
+  return removed;
+};
+// Seeded once into an empty rate book. After that, only the button loads them again.
+const seedSamplesOnce = () => {
+  const empty = SAMPLE_SETS.every(([c]) => !data[c].length);
+  if (empty && !(data.settings.rateBook || {}).samplesLoaded) loadSamples();
+};
+const sampleBanner = () => {
+  const n = sampleCount();
+  if (!n) return "";
+  return `<div class="banner warn">${icon("alert", 16)}<span><b>${n} sample rates</b> from the Master Rate Sheet (Mumbai quotes, 2024-25) are loaded so you can see how the book works. Never quote from them: replace each with your own quote (open it, type your price, set "Sample row" to No), or remove them all. They are left out of the copy block.</span><button class="btn small" data-remove-samples>Remove sample rates</button></div>`;
+};
+// Drawer field shown only on a sample row, so it can be marked as your own once replaced
+const sampleField = (existing) => (isSample(existing) ? [{ key: "sample", label: "Sample row", type: "select", options: [{ id: "yes", label: "Yes: a sample. Never quote from it" }, { id: "no", label: "No: I've replaced it with my own rate" }] }] : []);
+const sampleOut = (out) => (out.sample === "no" ? { ...out, sample: "" } : out);
+
 const gradeLabel = (g) => (g === "All grades" ? g : `${g} · ${rs().grades[g] || ""}`);
 
 // ---------------------------------------------------------------------------
@@ -58,7 +97,7 @@ const openMaterial = (id, defaults = {}) => {
   openDrawer({
     title: existing ? existing.name : "New material",
     subtitle: "Type the price exactly as the shop quoted it. The sheet adds delivery, wastage and GST and gives the cost per sold unit and per used unit.",
-    spec: MATERIAL_SPEC(),
+    spec: [...sampleField(existing), ...MATERIAL_SPEC()],
     values: existing || { date: today(), coats: 1, gstIncl: "incl", ...defaults },
     after: '<div class="panel" style="margin-top:14px" data-preview></div>',
     bind: (el) => {
@@ -75,7 +114,7 @@ const openMaterial = (id, defaults = {}) => {
       preview();
     },
     onSave: (out) => {
-      put("rateMaterials", { ...(existing || { id: uid("rm_") }), ...out });
+      put("rateMaterials", { ...(existing || { id: uid("rm_") }), ...sampleOut(out) });
       app.render();
     },
     onDelete: existing ? () => { del("rateMaterials", existing.id); app.render(); } : null,
@@ -89,7 +128,7 @@ const materialsTab = (box) => {
     <p class="small muted">1 row for each thing you buy, at what you pay. No margin here. A new row whenever the price is different: another thickness, sheet size or brand.</p>
     ${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Material</th><th>Sold by</th><th class="num">Price</th><th class="num">Cost / sold unit</th><th class="num">Cost / used unit</th><th>Date</th><th>Check</th></tr></thead><tbody>${list.map((m) => {
       const r = materialRow(m, s, today());
-      return `<tr class="clickable" data-material="${m.id}"><td><b>${esc(m.name)}</b><div class="small muted">${esc([m.category, m.brand].filter(Boolean).join(" · "))}</div></td><td class="small">${esc(m.soldBy || "")}</td><td class="num">${inr(m.price === "" || m.price === undefined ? null : m.price)}</td><td class="num">${inr(r.n)}</td><td class="num"><b>${inr(r.o)}</b><div class="small muted">per ${esc(m.usedIn || "")}</div></td><td class="small">${m.date ? fmtDate(m.date, { year: true }) : "–"}</td><td>${checkPill(r.check)}</td></tr>`;
+      return `<tr class="clickable" data-material="${m.id}"><td><b>${esc(m.name)}</b>${samplePill(m)}<div class="small muted">${esc([m.category, m.brand].filter(Boolean).join(" · "))}</div></td><td class="small">${esc(m.soldBy || "")}</td><td class="num">${inr(m.price === "" || m.price === undefined ? null : m.price)}</td><td class="num">${inr(r.n)}</td><td class="num"><b>${inr(r.o)}</b><div class="small muted">per ${esc(m.usedIn || "")}</div></td><td class="small">${m.date ? fmtDate(m.date, { year: true }) : "–"}</td><td>${checkPill(r.check)}</td></tr>`;
     }).join("")}</tbody></table></div>` : emptyState({ iconName: "folder", title: "No materials yet", text: "Start with the 15 to 20 materials you buy most, from your latest quotes or bills.", action: '<button class="btn primary" data-new-material>Add a material</button>' })}</div>`;
 };
 
@@ -120,7 +159,7 @@ const openLabour = (id) => {
   openDrawer({
     title: existing ? existing.name : "New labour rate",
     subtitle: "Record the rate in the words it was quoted in. Always ask \"per sq ft of what?\".",
-    spec: LABOUR_SPEC(),
+    spec: [...sampleField(existing), ...LABOUR_SPEC()],
     values: existing || { date: today() },
     after: '<div class="panel" style="margin-top:14px" data-preview></div>',
     bind: (el) => {
@@ -135,7 +174,7 @@ const openLabour = (id) => {
       preview();
     },
     onSave: (out) => {
-      put("rateLabour", { ...(existing || { id: uid("rl_") }), ...out });
+      put("rateLabour", { ...(existing || { id: uid("rl_") }), ...sampleOut(out) });
       app.render();
     },
     onDelete: existing ? () => { del("rateLabour", existing.id); app.render(); } : null,
@@ -149,7 +188,7 @@ const labourTab = (box) => {
     <p class="small muted">Every kind of work you pay for: workers, contractors, hire, debris trucks, carrying up, a supervisor. Read "Not included" before you compare 2 quotes.</p>
     ${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Work</th><th>Charges</th><th class="num">Rate</th><th class="num">Cost to you</th><th>Includes</th><th>Date</th><th>Check</th></tr></thead><tbody>${list.map((l) => {
       const r = labourRow(l, s, today());
-      return `<tr class="clickable" data-labour="${l.id}"><td><b>${esc(l.name)}</b><div class="small muted">${esc(l.trade || "")}</div></td><td class="small">${esc(l.way || "")}</td><td class="num">${inr(l.rate === "" ? null : l.rate)}</td><td class="num"><b>${inr(r.cost)}</b><div class="small muted">per ${esc(r.unit)}</div></td><td class="small">${esc((INCLUDES.find((i) => i.id === l.includes) || {}).label?.split(" (")[0] || "–")}</td><td class="small">${l.date ? fmtDate(l.date, { year: true }) : "–"}</td><td>${checkPill(r.check)}</td></tr>`;
+      return `<tr class="clickable" data-labour="${l.id}"><td><b>${esc(l.name)}</b>${samplePill(l)}<div class="small muted">${esc(l.trade || "")}</div></td><td class="small">${esc(l.way || "")}</td><td class="num">${inr(l.rate === "" ? null : l.rate)}</td><td class="num"><b>${inr(r.cost)}</b><div class="small muted">per ${esc(r.unit)}</div></td><td class="small">${esc((INCLUDES.find((i) => i.id === l.includes) || {}).label?.split(" (")[0] || "–")}</td><td class="small">${l.date ? fmtDate(l.date, { year: true }) : "–"}</td><td>${checkPill(r.check)}</td></tr>`;
     }).join("")}</tbody></table></div>` : emptyState({ iconName: "users", title: "No labour rates yet", text: "Enter the workers and contractors you use most, in the words they quote in.", action: '<button class="btn primary" data-new-labour>Add a labour rate</button>' })}</div>`;
 };
 
@@ -168,7 +207,7 @@ const itemsTab = (box) => {
     <p class="small muted">Build 1 finished item from what goes into 1 real piece: 5 sheets, 12 hinges, 8 days. The total ÷ the size is the cost rate. Prices follow the Materials and Labour lists live; the Library keeps the rate of the day you send it.</p>
     ${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Item</th><th>Grade</th><th class="num">Quantity</th><th class="num">Cost rate</th><th class="num">Client rate</th><th>Check</th></tr></thead><tbody>${list.map((item) => {
       const r = priceItem(item, b);
-      return `<tr class="clickable" data-go="#/rates/items/${item.id}"><td><b>${esc(item.name || "Untitled item")}</b><div class="small muted">${esc(item.trade || "")}</div></td><td>${esc(item.grade || "")}</td><td class="num">${r.qty ?? "–"} ${esc(item.unit || "")}</td><td class="num"><b>${inr(r.costRate)}</b></td><td class="num">${inr(r.clientRate, 0)}</td><td>${checkPill(r.check)}</td></tr>`;
+      return `<tr class="clickable" data-go="#/rates/items/${item.id}"><td><b>${esc(item.name || "Untitled item")}</b>${samplePill(item)}<div class="small muted">${esc(item.trade || "")}</div></td><td>${esc(item.grade || "")}</td><td class="num">${r.qty ?? "–"} ${esc(item.unit || "")}</td><td class="num"><b>${inr(r.costRate)}</b></td><td class="num">${inr(r.clientRate, 0)}</td><td>${checkPill(r.check)}</td></tr>`;
     }).join("")}</tbody></table></div>` : emptyState({ iconName: "tasks", title: "No items yet", text: "Build 1 item you sell often, such as a wardrobe or a tiled floor. Add materials and labour first so their prices can be picked.", action: '<button class="btn primary" data-new-item>Build an item</button>' })}</div>`;
 };
 
@@ -259,6 +298,7 @@ const sendToLibrary = async (item, r, labourOnly = false) => {
     measured: item.measure === "My own way (write it)" ? item.ownWay : item.measure,
     assumes: r.assumes, notIncluded: item.notIncluded || "",
     source: "Item builder", date: today(), itemId: item.id, labourOnly,
+    sample: r.lines.some((l) => /sample rate/.test(l.check?.msg || "")) ? "yes" : "",
   };
   if (labourOnly) row.mat = 0;
   if (Math.abs(row.mat + row.lab + row.other - row.rate) > 0.02) row.other = r2(row.rate - row.mat - row.lab);
@@ -305,7 +345,7 @@ const renderItemEditor = (root, id) => {
     <div class="panel"><h2 class="panel-title">Step 3 · The result</h2><div data-result></div></div>
     <div class="panel"><h2 class="panel-title">Step 4 · Send this rate to the library</h2>
       <p class="small muted">The library stores the cost rate (no margin) with today's date. Send again after prices change; the library row turns orange when it falls behind this item.</p>
-      <div class="panel-actions"><button class="btn primary" data-send>${icon("upload", 15)} Send to item library</button><button class="btn" data-send-labour>Send labour-only version too</button><button class="btn" data-duplicate>${icon("copy", 15)} Duplicate for another grade</button><span class="grow"></span><button class="btn danger ghost" data-delete-item>${icon("trash", 15)} Delete item</button></div></div>`;
+      <div class="panel-actions"><button class="btn primary" data-send>${icon("upload", 15)} Send to item library</button><button class="btn" data-send-labour>Send labour-only version too</button><button class="btn" data-duplicate>${icon("copy", 15)} Duplicate for another grade</button>${isSample(item) ? '<button class="btn" data-own-item title="Keeps it when sample rates are removed">This is my own item now</button>' : ""}<span class="grow"></span><button class="btn danger ghost" data-delete-item>${icon("trash", 15)} Delete item</button></div></div>`;
 
   const drawSizes = () => {
     $("[data-sizes]", root).innerHTML = `${sizeHTML(item)}${item.measure === "Front + sides" ? `<label class="field half"><span class="lbl">Sides counted (0, 1 or 2)</span>${inputCell("sides", item.sides, { type: "number", ph: "2" })}</label>` : ""}${item.measure === "My own way (write it)" ? `<label class="field"><span class="lbl">My own way of measuring</span>${inputCell("ownWay", item.ownWay, { ph: "Front, lofts counted at 50%" })}</label>` : ""}`;
@@ -364,10 +404,18 @@ const renderItemEditor = (root, id) => {
     if (rm) { item.lines.splice(Number(rm.dataset.rmLine), 1); save(); return drawLines(); }
     if (t.closest("[data-send]")) { clearTimeout(timer); put("rateItems", JSON.parse(JSON.stringify(item))); return sendToLibrary(item, result(), false); }
     if (t.closest("[data-send-labour]")) { clearTimeout(timer); put("rateItems", JSON.parse(JSON.stringify(item))); return sendToLibrary(item, result(), true); }
+    if (t.closest("[data-own-item]")) {
+      clearTimeout(timer);
+      item.sample = "";
+      put("rateItems", JSON.parse(JSON.stringify(item)));
+      toast("Marked as your own item. Removing the sample rates keeps it; swap its sample lines for your own materials and labour.");
+      app.render();
+      return;
+    }
     if (t.closest("[data-duplicate]")) {
       clearTimeout(timer);
       put("rateItems", JSON.parse(JSON.stringify(item)));
-      const copy = { ...JSON.parse(JSON.stringify(item)), id: uid("ri_"), grade: "" };
+      const copy = { ...JSON.parse(JSON.stringify(item)), id: uid("ri_"), grade: "", sample: "" };
       put("rateItems", copy);
       toast("Copy made. Pick its grade and change the lines that differ.");
       location.hash = `#/rates/items/${copy.id}`;
@@ -410,9 +458,9 @@ const openLibraryRow = (id) => {
   openDrawer({
     title: existing ? existing.name : "New library rate",
     subtitle: existing?.itemId ? "This row came from the item builder. Change the item and send it again rather than typing over the rate; your own words go in Notes." : "For a contractor's all-in rate there is nothing to build: type it here, at what it costs you.",
-    spec: LIBRARY_SPEC(),
+    spec: [...sampleField(existing), ...LIBRARY_SPEC()],
     values: existing || { date: today(), rateType: "Fixed", grade: "A3" },
-    onSave: (out) => { put("rateLibrary", { ...(existing || { id: uid("rb_") }), ...out }); app.render(); },
+    onSave: (out) => { put("rateLibrary", { ...(existing || { id: uid("rb_") }), ...sampleOut(out) }); app.render(); },
     onDelete: existing ? () => { del("rateLibrary", existing.id); app.render(); } : null,
   });
 };
@@ -426,7 +474,7 @@ const libraryTab = (box) => {
   const priced = pricedItems();
   const checks = new Map(data.rateLibrary.map((row) => [row.id, libraryRow(row, b, priced)]));
   const list = [...data.rateLibrary].filter((r) => !libUi.trade || r.trade === libUi.trade).sort((a, b2) => (a.trade || "").localeCompare(b2.trade || "") || a.name.localeCompare(b2.name) || (a.grade || "").localeCompare(b2.grade || ""));
-  const block = copyBlock(data.rateLibrary, { trade: libUi.trade, skip: (r) => checks.get(r.id)?.level === "fix" });
+  const block = copyBlock(data.rateLibrary, { trade: libUi.trade, skip: (r) => checks.get(r.id)?.level === "fix" || isSample(r) });
   const trades = [...new Set(data.rateLibrary.map((r) => r.trade).filter(Boolean))].sort();
   const counts = { fix: 0, check: 0 };
   checks.forEach((c) => { if (c.level !== "ok") counts[c.level] += 1; });
@@ -438,10 +486,10 @@ const libraryTab = (box) => {
     </div>
     <div class="panel"><div class="panel-row"><h2 class="panel-title">Item library</h2><span class="grow"></span><select data-lib-trade aria-label="Trade">${optionsHTML(trades, libUi.trade, { blank: "All trades" })}</select><button class="btn small primary" data-new-lib>${icon("plus", 14)} Typed rate</button></div>
       <p class="small muted">Your finished rates at cost, 1 row per item per grade. Never put margin, design fees or contingency here: the estimate adds them.</p>
-      ${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Item</th><th>Grade</th><th>Unit</th><th class="num">Cost rate</th><th>Type</th><th>Date</th><th>Check</th></tr></thead><tbody>${list.map((r) => `<tr class="clickable" data-lib="${r.id}"><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.trade || "")}${r.rateType && r.rateType !== "Fixed" ? ` · ${esc(r.rateType)}` : ""}</div></td><td>${esc(r.grade || "")}</td><td>${esc(r.unit || "")}</td><td class="num"><b>${r.rateType === "At actual" ? "At actual" : inr(r.rate === "" ? null : Number(r.rate))}</b></td><td class="small">${esc(r.type || "")}</td><td class="small">${r.date ? fmtDate(r.date, { year: true }) : "–"}</td><td>${checkPill(checks.get(r.id))}</td></tr>`).join("")}</tbody></table></div>` : emptyState({ iconName: "book", title: "The library is empty", text: "Build an item and send it here, or type a contractor's all-in rate.", action: '<a class="btn primary" href="#/rates/items">Build an item</a>' })}
+      ${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Item</th><th>Grade</th><th>Unit</th><th class="num">Cost rate</th><th>Type</th><th>Date</th><th>Check</th></tr></thead><tbody>${list.map((r) => `<tr class="clickable" data-lib="${r.id}"><td><b>${esc(r.name)}</b>${samplePill(r)}<div class="small muted">${esc(r.trade || "")}${r.rateType && r.rateType !== "Fixed" ? ` · ${esc(r.rateType)}` : ""}</div></td><td>${esc(r.grade || "")}</td><td>${esc(r.unit || "")}</td><td class="num"><b>${r.rateType === "At actual" ? "At actual" : inr(r.rate === "" ? null : Number(r.rate))}</b></td><td class="small">${esc(r.type || "")}</td><td class="small">${r.date ? fmtDate(r.date, { year: true }) : "–"}</td><td>${checkPill(checks.get(r.id))}</td></tr>`).join("")}</tbody></table></div>` : emptyState({ iconName: "book", title: "The library is empty", text: "Build an item and send it here, or type a contractor's all-in rate.", action: '<a class="btn primary" href="#/rates/items">Build an item</a> <button class="btn" data-load-samples>Load sample rates</button>' })}
     </div>
     <div class="panel"><div class="panel-row"><h2 class="panel-title">Copy block · 4 grades side by side</h2><span class="grow"></span><button class="btn small" data-copy-block ${block.length ? "" : "disabled"}>${icon("copy", 14)} Copy for Sheets / Excel</button><button class="btn small" data-csv ${block.length ? "" : "disabled"}>${icon("download", 14)} CSV</button></div>
-      <p class="small muted">Paste into the RATE LIBRARY of an estimate or BOQ, inside the trade's block, with Paste special → Values. An empty cell means that grade has no rate. Rows with a FIX are left out.</p>
+      <p class="small muted">Paste into the RATE LIBRARY of an estimate or BOQ, inside the trade's block, with Paste special → Values. An empty cell means that grade has no rate. Rows with a FIX, and sample rows, are left out.</p>
       ${block.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Trade</th><th>Item</th><th>Unit</th>${["A1", "A2", "A3", "A4"].map((g) => `<th class="num">${g}<div class="small muted">${esc(rs().grades[g])}</div></th>`).join("")}<th>Measured how</th></tr></thead><tbody>${block.map((r) => `<tr><td class="small">${esc(r.trade)}</td><td>${esc(r.name)}</td><td>${esc(r.unit)}</td>${["A1", "A2", "A3", "A4"].map((g) => `<td class="num ${r[g] === null ? "cell-empty" : ""}">${r[g] === null ? "" : typeof r[g] === "number" ? inr(r[g]) : esc(r[g])}</td>`).join("")}<td class="small muted">${esc(r.measured)}${r.note ? ` · ${esc(r.note)}` : ""}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Nothing to copy yet.</p>'}
     </div>`;
   box._block = block;
@@ -476,6 +524,10 @@ const settingsTab = (box) => {
       <p class="small muted">Rates are stored under A1 (top) to A4 (budget). Write what each grade means in your studio as a specification that can be checked on site (brands and specs, no prices). A cheaper grade must never change marine ply in wet areas, wire size and brand, waterproofing, primer or load-bearing hardware.</p>
       <div class="form-grid">${["A1", "A2", "A3", "A4"].map((g) => `<label class="field half"><span class="lbl">${g} is called</span><input data-s="grades.${g}" type="text" value="${esc(s.grades[g])}"></label><label class="field half"><span class="lbl">${g} means</span><textarea data-s="gradeNotes.${g}" rows="2" placeholder="Ply, laminate, hinges, tiles, paint…">${esc(s.gradeNotes[g])}</textarea></label>`).join("")}</div>
     </div>
+    <div class="panel"><h2 class="panel-title">Sample rates</h2>
+      <p class="small muted">${esc(SAMPLE_SOURCE)}: ${SAMPLE_MATERIALS.length} materials, ${SAMPLE_LABOUR.length} labour rates, ${SAMPLE_LIBRARY.length} library rows and ${SAMPLE_ITEMS.length} built items (the wardrobe and the tiled floor from the guide). Every row is marked Sample, shows a CHECK, and is left out of the copy block. Use them to learn the method, then replace or remove them.</p>
+      <div class="panel-actions"><button class="btn" data-load-samples>Load sample rates</button>${sampleCount() ? ' <button class="btn" data-remove-samples>Remove sample rates</button>' : ""}</div>
+    </div>
     <div class="panel-actions"><button class="btn primary" data-save-settings>Save rate settings</button></div>`;
 };
 
@@ -496,9 +548,11 @@ const readSettings = (box) => {
 
 export const renderRates = (view, tab = "library", itemId = "") => {
   if (!TABS.some(([t]) => t === tab)) tab = "library";
+  seedSamplesOnce();
   const root = mount(view, `
     <div class="page-head"><div><h1>Rate book</h1><p>The studio's private price book: what materials and labour really cost, finished item rates by grade, and the client rate with margin. ${rs().city ? `Rates for ${esc(rs().city)}.` : ""}</p></div></div>
     <nav class="tabs" role="tablist">${TABS.map(([t, label, ic]) => `<a role="tab" href="#/rates/${t}" class="${t === tab ? "on" : ""}">${icon(ic, 15)}<span>${label}</span></a>`).join("")}</nav>
+    ${sampleBanner()}
     <div data-tab></div>`);
   const box = $("[data-tab]", root);
   if (tab === "items" && itemId) renderItemEditor(box, itemId);
@@ -508,6 +562,19 @@ export const renderRates = (view, tab = "library", itemId = "") => {
   else if (tab === "settings") settingsTab(box);
   else libraryTab(box);
 
+  root.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-load-samples]")) {
+      const n = loadSamples();
+      toast(n ? `Loaded ${n} sample rates. Learn from them; never quote from them.` : "The sample rates are already loaded.");
+      app.render();
+    }
+    if (e.target.closest("[data-remove-samples]")) {
+      if (!(await confirmBox({ title: "Remove the sample rates?", message: `This removes the ${sampleCount()} rows still marked as samples. Rows you set to "No: I've replaced it" stay. You can load the samples again from Settings & grades.`, confirmLabel: "Remove", danger: true }))) return;
+      toast(`Removed ${removeSamples()} sample rates.`);
+      if (itemId && !data.rateItems.some((x) => x.id === itemId)) location.hash = "#/rates/items";
+      else app.render();
+    }
+  });
   if (tab === "items" && itemId) return;
   root.addEventListener("change", (e) => {
     if (e.target.matches("[data-lib-trade]")) { libUi.trade = e.target.value; libraryTab(box); }
