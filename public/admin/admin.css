@@ -183,6 +183,8 @@ textarea.body-input { min-height: 380px; font-size: 15.5px; line-height: 1.65; b
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 12px; }
 .gallery-item { position: relative; border-radius: 8px; overflow: hidden; background: var(--mute-bg); aspect-ratio: 4/3; }
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-item[data-lowres]::before, .image-filled[data-lowres]::before { content: "Low resolution"; position: absolute; top: 6px; left: 6px; z-index: 1; background: #b42318; color: #fff; font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; pointer-events: none; }
+.image-filled { position: relative; }
 .gallery-item .gallery-actions { position: absolute; inset: auto 6px 6px 6px; display: flex; justify-content: space-between; gap: 4px; }
 .gallery-item .gallery-actions button { background: rgba(13,13,13,.85); color: #fff; border: 0; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 13px; }
 .gallery-add { display: grid; place-items: center; aspect-ratio: 4/3; border: 1.5px dashed var(--line-strong); border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 13px; text-align: center; padding: 8px; background: var(--panel); }
