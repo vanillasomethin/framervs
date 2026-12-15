@@ -87,6 +87,100 @@ const ROADMAP = [
   ["After handover", "Warranty, AMC, 2 referrals.", "#/clients", "Clients"],
 ];
 
+
+// --- Client profile worksheet (Mission 2: find your WHO) -----------------------
+// Choose one kind of client to market to for 12 months, score it, describe them
+// in five parts using their own words, and see which of their four silent
+// questions your marketing leaves unanswered. Saved in settings under `who`.
+const FACTORS = [
+  ["prof", "Profitability", "Can they afford you, and is there repeat work?"],
+  ["pass", "Passion", "Do you want to work with these people?"],
+  ["mkt", "Market size", "Enough of them in your own city?"],
+  ["reach", "Reachability", "A place, partner or group through which to reach them?"],
+  ["comp", "Competition", "10 = few designers serve them but people clearly buy."],
+  ["grow", "Growth", "Bigger or smaller in 5 years?"],
+  ["cred", "Your credibility", "Projects, photos and happy clients like theirs today (not your hope)."],
+];
+const SILENT = [
+  ["Who are you?", "Is this designer for someone like me? Name them, their city, their situation and budget."],
+  ["Are you good enough for me?", "Proof sorted for them: their kind of home, their budget, before and after, video testimonials."],
+  ["Will you charge me fairly?", "Explain the stages of the estimate and how cost is firmed up. \"Don't worry, we're reasonable\" raises suspicion."],
+  ["Is now the right time?", "Many are not ready yet. Stay in touch every month with something useful until they are."],
+];
+const PROFILE_PARTS = [
+  ["psycho", "Psychographics", "Values, lifestyle, aspirations, what they believe about design."],
+  ["pain", "Pain points", "What frustrates them, what stops them, what they fear about hiring a designer."],
+  ["desires", "Desires", "Their dream outcome, and how they want to feel in the home."],
+  ["behav", "Behaviours", "Where they are online, who they trust, who decides and how."],
+];
+const DEMO = [["age", "Age range"], ["income", "Income or budget"], ["city", "City and areas"], ["family", "Family status"], ["occupation", "Occupation"], ["home", "Home type"]];
+const emptyWho = () => ({ niches: [0, 1, 2].map(() => ({ name: "", s: {} })), statement: {}, profile: {}, questions: SILENT.map(() => ({})), gaps: ["", "", ""], words: [], commit: {}, checks: {} });
+const who = () => { const w = data.settings.who || {}; const e = emptyWho(); return { ...e, ...w, niches: (w.niches || e.niches).concat(e.niches).slice(0, 3), questions: SILENT.map((_, i) => (w.questions || [])[i] || {}), gaps: [0, 1, 2].map((i) => (w.gaps || [])[i] || "") }; };
+const setPath = (obj, path, value) => { const keys = path.split("."); let o = obj; keys.slice(0, -1).forEach((k) => { o[k] = o[k] ?? {}; o = o[k]; }); o[keys[keys.length - 1]] = value; };
+const nicheTotal = (n) => FACTORS.reduce((t, [k]) => t + (Number(n.s[k]) || 0), 0);
+export const nicheVerdict = (niches) => {
+  const scored = niches.filter((n) => n.name.trim() && FACTORS.every(([k]) => Number(n.s[k]) >= 1)).map((n) => ({ name: n.name.trim(), total: nicheTotal(n) })).sort((a, b) => b.total - a.total);
+  if (!scored.length) return null;
+  if (scored[0].total < 35) return { tone: "bad", text: "All totals are below 35 of 70: none fits you yet. Pick two others, or build your own (a kind of person or property + your area + a budget band), and score again." };
+  if (scored[1] && scored[1].total === scored[0].total) return { tone: "warn", text: `${scored[0].name} and ${scored[1].name} are tied on ${scored[0].total}. Choose the one where you already have photos and a happy client: credibility takes longest to build.` };
+  return { tone: "ok", text: `${scored[0].name} leads with ${scored[0].total} of 70. If that makes you unhappy, recheck your passion score. Commit for 12 months.` };
+};
+const areaFor = (name, value, rows = 3) => `<textarea rows="${rows}" data-w="${name}">${esc(value || "")}</textarea>`;
+const whoPanel = () => {
+  const w = who();
+  const verdict = nicheVerdict(w.niches);
+  const checks = w.checks || {};
+  const tick = (key, label) => `<label class="check-line"><input type="checkbox" data-w="checks.${key}" ${checks[key] ? "checked" : ""}> ${esc(label)}</label>`;
+  const st = w.statement || {};
+  return `<div class="panel" id="who"><h2 class="panel-title">Client profile: your WHO</h2>
+    <p class="small muted">Choose one kind of client to market to for the next 12 months. This narrows your marketing, not your door: if someone else finds you and you can do the work well, take it. Fill what you know, then correct it with what real clients say.</p>
+
+    <h3 class="subhead">1 · Score your shortlist</h3>
+    <p class="small muted">Name up to 3 niches (a kind of person or property, e.g. newly married couples, landlords, senior citizens, studio apartments). Score each factor 1 to 10 on today's truth. Highest total of 70 wins.</p>
+    <div class="table-wrap"><table class="table compact"><thead><tr><th>Factor</th>${w.niches.map((n, i) => `<th><input type="text" data-w="niches.${i}.name" value="${esc(n.name)}" placeholder="Niche ${i + 1}"></th>`).join("")}</tr></thead><tbody>
+      ${FACTORS.map(([k, label, hint]) => `<tr><td><b>${esc(label)}</b> <span class="small muted block">${esc(hint)}</span></td>${w.niches.map((n, i) => `<td><input type="number" min="1" max="10" step="1" data-w="niches.${i}.s.${k}" value="${esc(n.s[k] ?? "")}"></td>`).join("")}</tr>`).join("")}
+      <tr><td><b>Total out of 70</b></td>${w.niches.map((n) => `<td class="num"><b>${nicheTotal(n) || "–"}</b></td>`).join("")}</tr>
+    </tbody></table></div>
+    ${verdict ? `<p class="small ${verdict.tone === "ok" ? "" : "warn"}">${esc(verdict.text)}</p>` : '<p class="small muted">Fill a name and all 7 scores for a niche to see the verdict.</p>'}
+    <p class="small muted">Not sure about credibility? Look at who has already hired you: ${data.leads.filter((l) => l.stage === "won").length} won leads in the CRM.</p>
+    <div class="mini-list">${tick("c1", "I can name 5 real people or families in my city who fit this niche.")}${tick("c2", "I can name 2 places, partners or groups through which I can reach them.")}${tick("c3", "I have 1 project, or 1 person I can do a project for, to begin building proof.")}${tick("c4", "I know at least 1 person like this who has paid a designer, not only a contractor.")}</div>
+
+    <h3 class="subhead">2 · Your WHO statement</h3>
+    <div class="form-grid">
+      <label class="field half"><span class="lbl">I help (who)</span><input type="text" data-w="statement.who" value="${esc(st.who || "")}"></label>
+      <label class="field half"><span class="lbl">in (city or area)</span><input type="text" data-w="statement.city" value="${esc(st.city || "")}"></label>
+      <label class="field half"><span class="lbl">get (the result they want)</span><input type="text" data-w="statement.result" value="${esc(st.result || "")}"></label>
+      <label class="field half"><span class="lbl">in the range of (₹)</span><input type="text" data-w="statement.range" value="${esc(st.range || "")}" placeholder="12 to 20 lakh"></label>
+    </div>
+    ${st.who && st.city && st.result ? `<p class="small"><b>I help ${esc(st.who)} in ${esc(st.city)} get ${esc(st.result)}${st.range ? `, in the range of ₹${esc(st.range)}` : ""}.</b></p>` : ""}
+    <div class="mini-list">${tick("s1", "A stranger can tell who it is for in 5 seconds.")}${tick("s2", "The wrong client can tell it is not for them.")}${tick("s3", "Most designers in my city could not say this same line.")}</div>
+
+    <h3 class="subhead">3 · Their profile in 5 parts</h3>
+    <p class="small muted">Talk to 3 people who fit the niche (past clients, friends, neighbours), 15 minutes each, nothing to sell. Ask: the first tension when they decided to do up the home; the biggest fear about hiring a designer; where they looked for designers and who they trusted; how they want to feel at home; who made the final decision and why. Write their exact words below and in the log.</p>
+    <div class="form-grid">${DEMO.map(([k, label]) => `<label class="field half"><span class="lbl">${esc(label)}</span><input type="text" data-w="profile.${k}" value="${esc((w.profile || {})[k] || "")}"></label>`).join("")}</div>
+    <div class="form-grid">${PROFILE_PARTS.map(([k, label, hint]) => `<label class="field half"><span class="lbl">${esc(label)} <em>${esc(hint)}</em></span>${areaFor("profile." + k, (w.profile || {})[k], 4)}</label>`).join("")}</div>
+    <div class="mini-list">${tick("p1", "At least 3 lines in their exact words.")}${tick("p2", "Pains and desires both: some move away from a pain, others towards a dream.")}${tick("p3", "I know who they trust.")}${tick("p4", "I know who decides.")}</div>
+
+    <h3 class="subhead">4 · Their 4 silent questions</h3>
+    <p class="small muted">Look at your website, Instagram or WhatsApp intro as your WHO would. Tick Clear only if a stranger would get the answer without asking. A client never says which question went unanswered, they say "we'll get back to you".</p>
+    <div class="table-wrap"><table class="table compact"><thead><tr><th>Their question</th><th>What I show for it today</th><th>Clear?</th><th>The 1 thing I'll add</th></tr></thead><tbody>
+      ${SILENT.map(([q, hint], i) => `<tr><td><b>${i + 1}. ${esc(q)}</b> <span class="small muted block">${esc(hint)}</span></td><td>${areaFor(`questions.${i}.show`, w.questions[i].show, 2)}</td><td><input type="checkbox" data-w="questions.${i}.clear" ${w.questions[i].clear ? "checked" : ""}></td><td>${areaFor(`questions.${i}.add`, w.questions[i].add, 2)}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${(() => { const gap = SILENT.findIndex((_, i) => !w.questions[i].clear); return gap >= 0 ? `<p class="small warn">First unanswered: ${esc(SILENT[gap][0])} Fix this one first.</p>` : w.questions.some((q) => q.show) ? '<p class="small muted">All four are marked clear.</p>' : ""; })()}
+    <div class="form-grid">${[0, 1, 2].map((i) => `<label class="field"><span class="lbl">Gap ${i + 1}</span><input type="text" data-w="gaps.${i}" value="${esc(w.gaps[i])}"></label>`).join("")}</div>
+
+    <h3 class="subhead">5 · Their words</h3>
+    <p class="small muted">After every call, chat or site visit, add 1 sentence they said, exactly. Do not clean it up: Hinglish is perfect. Once a month read the list: the worry that shows up 3 times is your next post, your next caption, your first line on a call.</p>
+    ${w.words.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Date</th><th>Who</th><th>What they said</th><th>Pain or wish</th><th>Where I'll use it</th><th></th></tr></thead><tbody>${w.words.map((r, i) => `<tr><td><input type="date" data-w="words.${i}.date" value="${esc(r.date || "")}"></td><td><input type="text" data-w="words.${i}.who" value="${esc(r.who || "")}"></td><td>${areaFor(`words.${i}.said`, r.said, 2)}</td><td><select data-w="words.${i}.kind"><option value=""></option><option ${r.kind === "Pain" ? "selected" : ""}>Pain</option><option ${r.kind === "Wish" ? "selected" : ""}>Wish</option></select></td><td><input type="text" data-w="words.${i}.use" value="${esc(r.use || "")}"></td><td><button type="button" class="btn small ghost" data-word-rm="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+    <div class="panel-actions"><button type="button" class="btn small" data-word-add>${icon("plus", 14)} Add a line</button></div>
+
+    <h3 class="subhead">6 · Commit and review</h3>
+    <div class="form-grid"><label class="field half"><span class="lbl">Committed on</span><input type="date" data-w="commit.date" value="${esc((w.commit || {}).date || "")}"></label></div>
+    <p class="small muted">A niche is a 12-month decision, not a life sentence. Year 1: one niche, go deep (portfolio, testimonials, learning these people). Year 2: known for it, referrals come in, you can raise your fee. Year 3: add one related niche. After that, several niches with a team and systems. Check back at week 2 (conversations done?), week 6 (asking "which pain or desire does this speak to?" before each post), then day 30, 60 and 90 (do new enquiries sound like your WHO?). Add the CRM's source and "their words" to each enquiry; over 2 to 3 months see how many enquiries come from your WHO and how many sign.</p>
+    <div class="mini-list">${tick("f1", "1 niche for 12 months.")}${tick("f2", "Their real words are in my profile.")}${tick("f3", "My statement passes the 3 checks.")}${tick("f4", "I read it out to 1 person and asked: who do you picture?")}</div>
+  </div>`;
+};
+
 const g = () => ({ goal: "", fee: "", conversion: "", ...(data.settings.magic || {}) });
 const links = (list = []) => list.map(([label, href]) => (href.startsWith("#") && !href.startsWith("#/") ? `<a class="btn small ghost" href="${href}">${esc(label)}</a>` : `<a class="btn small ghost" href="${esc(href)}" ${href.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${icon("file", 14)} ${esc(label)}</a>`)).join(" ");
 
@@ -120,12 +214,20 @@ export const renderResources = (view) => {
       ${warnings.length ? `<div class="mini-list">${warnings.map(([t, s]) => `<div class="mini"><span><b>${esc(t)}</b> <span class="small muted block">${esc(s)}</span></span></div>`).join("")}</div>` : '<p class="small muted">No lever flagged yet. Add your goal above, and log enquiries with a source and outcome in the CRM.</p>'}
       <h3 class="subhead">Where enquiries come from, and which sign</h3>
       ${own.sources.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Source</th><th class="num">Enquiries</th><th class="num">Signed</th></tr></thead><tbody>${own.sources.map(([s, x]) => `<tr><td>${esc(s)}</td><td class="num">${x.n}</td><td class="num">${x.won}</td></tr>`).join("")}</tbody></table></div><p class="small muted">Give more of your week to the source that signs, not the one that only enquires.</p>` : '<p class="small muted">No enquiries in the CRM in this period.</p>'}
-    </div>`);
+    </div>${whoPanel()}`);
 
   root.addEventListener("change", (e) => {
     const el = e.target;
     if (el.dataset.m) {
       saveSettings({ magic: { ...g(), [el.dataset.m]: el.value === "" ? "" : Number(el.value) } });
+      app.render({ keepScroll: true });
+    }
+    if (el.dataset.w) {
+      const next = JSON.parse(JSON.stringify(who()));
+      let v = el.type === "checkbox" ? el.checked : el.value;
+      if (el.type === "number") v = v === "" ? "" : Math.min(10, Math.max(1, Math.round(Number(v))));
+      setPath(next, el.dataset.w, v);
+      saveSettings({ who: next });
       app.render({ keepScroll: true });
     }
     if (el.dataset.playbook !== undefined) {
@@ -135,5 +237,16 @@ export const renderResources = (view) => {
       toast("Saved.");
       app.render({ keepScroll: true });
     }
+  });
+
+  root.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-word-add]");
+    const rm = e.target.closest("[data-word-rm]");
+    if (!add && !rm) return;
+    const next = JSON.parse(JSON.stringify(who()));
+    if (add) next.words.push({ date: today(), who: "", said: "", kind: "", use: "" });
+    else next.words.splice(Number(rm.dataset.wordRm), 1);
+    saveSettings({ who: next });
+    app.render({ keepScroll: true });
   });
 };
