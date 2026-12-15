@@ -181,6 +181,74 @@ const whoPanel = () => {
   </div>`;
 };
 
+// --- Masterclass insights and routines (Business of Design masterclass, 13 Dec 2026) ---
+// Our own working of the ideas: three promises, selling four separate services,
+// a 7-day action plan, and a 30-minute Monday check of five numbers. Saved under
+// settings.bod. The slide deck is the publisher's: keep a link, not a copy.
+const PROMISES = [
+  ["Find", "Marketing", "At least 10 real enquiries in 30 days from people who have never seen your Instagram."],
+  ["Close", "Sales", "Close the next meeting at your full fee with no discount: understand first, present live and never send a PDF first, handle objections without discounting."],
+  ["Keep", "Operations and finance", "Know where the money leaks, so your next project keeps more than your last two together. Higher profit comes from charging more, or finding bigger projects, only after the leaks are shut."],
+];
+const SERVICES = [
+  ["design", "Design", "The drawings, 3Ds and selections: what gets built, on paper."],
+  ["supervision", "Supervision", "On site, right heights, right finish, right sizes."],
+  ["procurement", "Procurement", "Buying for them, or helping them buy right."],
+  ["execution", "Execution", "Actually getting it built: managed (you hire and manage a carpenter, painter, electrical contractor) or your own team."],
+];
+const SEVEN_DAYS = [
+  ["Make your site list", "10 places where interiors are about to start: property portals, RERA listings, 2 brokers, 1 drive."],
+  ["Meet 10 people", "Who meet these families before you do. Introduce yourself and take their number."],
+  ["Set up your Google profile", "Best project photos, and ask 3 past clients for a review."],
+  ["Prepare your next meeting", "Your questions and your answer to \"kitne mein hoga?\". Say it out loud twice."],
+  ["Make your 4-service menu", "One page with prices, and open your \"My Hours\" log."],
+];
+const bod = () => ({ days: {}, services: { value: "" }, monday: [], masterclassUrl: "", ...(data.settings.bod || {}) });
+const weekStart = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); };
+const thisWeek = () => {
+  const since = weekStart();
+  const proposals = data.proposals.filter((p) => p.sentAt && p.sentAt.slice(0, 10) >= since).length;
+  const signed = data.proposals.filter((p) => p.status === "accepted" && (p.acceptedAt || "").slice(0, 10) >= since).length;
+  const enquiries = data.leads.filter((l) => (l.createdAt || "").slice(0, 10) >= since).length;
+  return { enquiries, proposals, signed, since };
+};
+const insightsPanel = () => {
+  const b = bod();
+  const t = thisWeek();
+  const sv = b.services || {};
+  const feeTotal = SERVICES.reduce((n, [k]) => n + (Number(sv[k]) || 0), 0);
+  const value = Number(sv.value) || 0;
+  const done = SEVEN_DAYS.filter((_, i) => b.days[i]).length;
+  return `<div class="panel" id="insights"><h2 class="panel-title">Masterclass insights and routines</h2>
+    <p class="small muted">From the Business of Design masterclass (13 Dec 2026), in our own words. Also keep a link to the slides here; the deck is the publisher's, so it is not copied into the admin.</p>
+    <label class="field"><span class="lbl">Link to the masterclass slides <em>(Drive link)</em></span><input type="url" data-k="bod.masterclassUrl" value="${esc(b.masterclassUrl || "")}" placeholder="https://"></label>
+    ${b.masterclassUrl ? `<p class="small"><a href="${esc(b.masterclassUrl)}" target="_blank" rel="noopener noreferrer">Open the slides</a></p>` : ""}
+
+    <h3 class="subhead">Insight 1 · Knowing is not the problem, doing is</h3>
+    <p class="small muted">Most designers do two things in the first week, then a site goes crazy and the list sits in the phone. That is not laziness, it is life. The fix is a small routine every single week for 90 days, not more knowledge.</p>
+
+    <h3 class="subhead">Insight 2 · Three promises: find, close, keep</h3>
+    <div class="mini-list">${PROMISES.map(([t1, area, text]) => `<div class="mini"><span><b>${esc(t1)}</b> <span class="small muted">${esc(area)}</span><span class="small muted block">${esc(text)}</span></span></div>`).join("")}</div>
+
+    <h3 class="subhead">Insight 3 · Selling "interior design" is a naming problem, not a fee problem</h3>
+    <p class="small muted">On a ₹50 lakh house a design-only fee can be 1 to 1.5 lakh, while you manage the client's ₹50 lakh: drawings, a second trip to the tile shop, the sofa and lights, site visits twice or thrice a week for 6 months, the 10 PM call. Sell four separate services, each with its own fee, and for execution decide whether you manage it or do it with your own team.</p>
+    <div class="form-grid"><label class="field half"><span class="lbl">Project value (₹)</span><input type="number" min="0" step="any" data-k="bod.services.value" value="${esc(sv.value || "")}"></label></div>
+    <div class="table-wrap"><table class="table compact"><thead><tr><th>Service</th><th>What it is</th><th class="num">Your fee (₹, excl. GST)</th></tr></thead><tbody>
+      ${SERVICES.map(([k, label, hint]) => `<tr><td><b>${esc(label)}</b></td><td class="small muted">${esc(hint)}</td><td class="num"><input type="number" min="0" step="any" data-k="bod.services.${k}" value="${esc(sv[k] || "")}"></td></tr>`).join("")}
+      <tr><td><b>Total</b></td><td class="small muted">${value && feeTotal ? `${((feeTotal / value) * 100).toFixed(1)}% of the project value` : "Add the project value to see the share"}</td><td class="num"><b>${feeTotal ? CHEAP(feeTotal) : "–"}</b></td></tr>
+    </tbody></table></div>
+
+    <h3 class="subhead">Insight 4 · Your next 7 days ${pill(`${done} / ${SEVEN_DAYS.length}`, done === SEVEN_DAYS.length ? "ok" : "")}</h3>
+    <div class="mini-list">${SEVEN_DAYS.map(([title, hint], i) => `<div class="mini ${b.days[i] ? "is-done" : ""}"><button type="button" class="check ${b.days[i] ? "on" : ""}" data-day="${i}" aria-label="${esc(title)}">${icon("check", 13)}</button><span><b>${i + 1}. ${esc(title)}</b> <span class="small muted block">${esc(hint)}${b.days[i] ? ` Done ${esc(b.days[i])}.` : ""}</span></span></div>`).join("")}</div>
+
+    <h3 class="subhead">Routine · 30 minutes every Monday, 5 numbers</h3>
+    <p class="small muted">No matter how busy the week is. Enquiries, proposals presented and projects signed come from the CRM and proposals (last 7 days from ${esc(t.since)}); money collected and profit are typed.</p>
+    <div class="kpis"><div class="kpi"><span class="k">Enquiries this week</span><b>${t.enquiries}</b></div><div class="kpi"><span class="k">Proposals presented</span><b>${t.proposals}</b></div><div class="kpi"><span class="k">Projects signed</span><b>${t.signed}</b></div></div>
+    ${b.monday.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Week ending</th><th class="num">Enquiries</th><th class="num">Proposals</th><th class="num">Signed</th><th class="num">Money collected (₹)</th><th class="num">Profit (₹)</th><th></th></tr></thead><tbody>${b.monday.map((r, i) => `<tr><td><input type="date" data-k="bod.monday.${i}.date" value="${esc(r.date || "")}"></td><td class="num">${esc(r.enquiries)}</td><td class="num">${esc(r.proposals)}</td><td class="num">${esc(r.signed)}</td><td><input type="number" step="any" data-k="bod.monday.${i}.money" value="${esc(r.money ?? "")}"></td><td><input type="number" step="any" data-k="bod.monday.${i}.profit" value="${esc(r.profit ?? "")}"></td><td><button type="button" class="btn small ghost" data-mon-rm="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+    <div class="panel-actions"><button type="button" class="btn small" data-mon-add>${icon("plus", 14)} Log this week</button></div>
+  </div>`;
+};
+
 const g = () => ({ goal: "", fee: "", conversion: "", ...(data.settings.magic || {}) });
 const links = (list = []) => list.map(([label, href]) => (href.startsWith("#") && !href.startsWith("#/") ? `<a class="btn small ghost" href="${href}">${esc(label)}</a>` : `<a class="btn small ghost" href="${esc(href)}" ${href.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${icon("file", 14)} ${esc(label)}</a>`)).join(" ");
 
@@ -214,12 +282,19 @@ export const renderResources = (view) => {
       ${warnings.length ? `<div class="mini-list">${warnings.map(([t, s]) => `<div class="mini"><span><b>${esc(t)}</b> <span class="small muted block">${esc(s)}</span></span></div>`).join("")}</div>` : '<p class="small muted">No lever flagged yet. Add your goal above, and log enquiries with a source and outcome in the CRM.</p>'}
       <h3 class="subhead">Where enquiries come from, and which sign</h3>
       ${own.sources.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Source</th><th class="num">Enquiries</th><th class="num">Signed</th></tr></thead><tbody>${own.sources.map(([s, x]) => `<tr><td>${esc(s)}</td><td class="num">${x.n}</td><td class="num">${x.won}</td></tr>`).join("")}</tbody></table></div><p class="small muted">Give more of your week to the source that signs, not the one that only enquires.</p>` : '<p class="small muted">No enquiries in the CRM in this period.</p>'}
-    </div>${whoPanel()}`);
+    </div>${whoPanel()}${insightsPanel()}`);
 
   root.addEventListener("change", (e) => {
     const el = e.target;
     if (el.dataset.m) {
       saveSettings({ magic: { ...g(), [el.dataset.m]: el.value === "" ? "" : Number(el.value) } });
+      app.render({ keepScroll: true });
+    }
+    if (el.dataset.k) {
+      const next = JSON.parse(JSON.stringify(bod()));
+      const path = el.dataset.k.replace(/^bod\./, "");
+      setPath(next, path, el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value);
+      saveSettings({ bod: next });
       app.render({ keepScroll: true });
     }
     if (el.dataset.w) {
@@ -240,6 +315,17 @@ export const renderResources = (view) => {
   });
 
   root.addEventListener("click", (e) => {
+    const day = e.target.closest("[data-day]");
+    const monAdd = e.target.closest("[data-mon-add]");
+    const monRm = e.target.closest("[data-mon-rm]");
+    if (day || monAdd || monRm) {
+      const next = JSON.parse(JSON.stringify(bod()));
+      if (day) { const i = day.dataset.day; next.days[i] = next.days[i] ? "" : today(); }
+      if (monAdd) { const t = thisWeek(); next.monday.push({ date: today(), enquiries: t.enquiries, proposals: t.proposals, signed: t.signed, money: "", profit: "" }); }
+      if (monRm) next.monday.splice(Number(monRm.dataset.monRm), 1);
+      saveSettings({ bod: next });
+      return app.render({ keepScroll: true });
+    }
     const add = e.target.closest("[data-word-add]");
     const rm = e.target.closest("[data-word-rm]");
     if (!add && !rm) return;
