@@ -69,6 +69,24 @@ const stuck = (own, magic) => {
   return out;
 };
 
+
+// The 12-step route from first enquiry to after handover, each step pointing at
+// the admin page where it is done.
+const ROADMAP = [
+  ["First enquiry", "Log it the day it arrives, with its source.", "#/crm", "CRM"],
+  ["Qualifying call", "Serious client or time-waster? Ask location, site status, budget, timeline, who decides.", "#/crm", "CRM"],
+  ["Site visit and brief", "What the family really wants.", "#/sites", "Site management"],
+  ["Block estimate", "In the 1st meeting, in about 10 minutes.", "/estimator/", "Estimator"],
+  ["Proposal, presented", "Presented live, never sent as a PDF first.", "#/proposals", "Proposals"],
+  ["Contract and 10% token", "Now they are your client.", "#/contracts", "Contracts and quotes"],
+  ["Design sign-off", "Every change on paper.", "#/projects", "Projects"],
+  ["BOQ and material freeze", "Budget locked before site starts.", "#/rates", "Rates"],
+  ["Site execution", "5-stage quality check.", "#/sites", "Site management"],
+  ["Handover kit", "10 items, 1 clean handover.", "#/projects", "Projects"],
+  ["Final payment", "Collected on time.", "#/billing", "Billing"],
+  ["After handover", "Warranty, AMC, 2 referrals.", "#/clients", "Clients"],
+];
+
 const g = () => ({ goal: "", fee: "", conversion: "", ...(data.settings.magic || {}) });
 const links = (list = []) => list.map(([label, href]) => (href.startsWith("#") && !href.startsWith("#/") ? `<a class="btn small ghost" href="${href}">${esc(label)}</a>` : `<a class="btn small ghost" href="${esc(href)}" ${href.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${icon("file", 14)} ${esc(label)}</a>`)).join(" ");
 
@@ -85,6 +103,10 @@ export const renderResources = (view) => {
     <div class="page-head"><div><h1>Resources</h1><p>Guides the studio works from, and the magic-number tool that puts the playbook's method on your own numbers.</p></div></div>
     ${card(PLAYBOOK, `<label class="field"><span class="lbl">Link to our copy of the playbook <em>(Drive or file link)</em></span><input type="url" data-playbook value="${esc((data.settings.resources || {}).playbookUrl || "")}" placeholder="https://"></label>${(data.settings.resources || {}).playbookUrl ? `<p class="small"><a href="${esc(data.settings.resources.playbookUrl)}" target="_blank" rel="noopener noreferrer">Open playbook</a></p>` : ""}`)}
     ${card(RATE_SHEET)}
+    <div class="panel"><h2 class="panel-title">The roadmap: first enquiry to after handover</h2>
+      <p class="small muted">The 12 steps every project follows, each with the page where it is done.</p>
+      <div class="mini-list">${ROADMAP.map(([t, d, href, where], i) => `<div class="mini"><span class="pill">${i + 1}</span><span><b>${esc(t)}</b> <span class="small muted block">${esc(d)}</span></span><a class="btn small ghost" href="${esc(href)}">${esc(where)}</a></div>`).join("")}</div>
+    </div>
     <div class="panel" id="magic"><h2 class="panel-title">Magic number: enquiries you need a month</h2>
       <p class="small muted">Revenue goal ÷ average fee = projects (rounded up). Projects ÷ conversion = enquiries a year. ÷ 12 = enquiries a month (rounded up). Fees without GST. For turnkey work use your design fee plus margin, not the contract value.</p>
       <div class="form-grid">
