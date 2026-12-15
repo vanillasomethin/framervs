@@ -32,6 +32,7 @@ const PAGES = [
   ["Portfolio", "#/portfolio", "image"],
   ["Updates", "#/updates", "megaphone"],
   ["Search performance (SEO)", "#/seo", "search"],
+  ["Resources and magic number", "#/resources", "book"],
   ["Settings", "#/settings", "settings"],
 ];
 

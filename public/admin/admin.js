@@ -23,6 +23,7 @@ import { renderProposals } from "./studio/proposals.js";
 import { renderAgreements } from "./studio/agreements.js";
 import { renderRates } from "./studio/rates.js";
 import { renderHealth } from "./studio/health.js";
+import { renderResources } from "./studio/resources.js";
 import { renderAutomations, runAutomations, outboxWaiting } from "./studio/automations.js";
 import { mountGbpKit } from "./studio/gbp.js";
 import { renderHr } from "./studio/hr.js";
@@ -683,6 +684,7 @@ const render = ({ keepScroll = false } = {}) => {
   else if (section === "contracts") renderAgreements(view);
   else if (section === "rates") renderRates(view, id, tab);
   else if (section === "health") renderHealth(view);
+  else if (section === "resources") renderResources(view);
   else if (section === "automations") renderAutomations(view);
   else if (section === "people") renderHr(view);
   else if (section === "incidents") renderOps(view);
