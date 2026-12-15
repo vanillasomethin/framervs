@@ -315,33 +315,59 @@ const statusBadge = (type, item) => {
 // Images
 // ---------------------------------------------------------------------------
 
-const MAX_EDGE = 2200;
+// Photos are served exactly as uploaded (no resizing on the site), so this is the
+// only place quality is decided. Keep originals when they already fit; otherwise
+// resize to MAX_EDGE at high quality, stepping quality down only to fit the limit.
+const MAX_EDGE = 2560;
+const MAX_BYTES = 3.8 * 1024 * 1024; // the server refuses files over 4 MB
+const MIN_SHARP_EDGE = 1600; // smaller than this looks soft on a full-width photo
+const KEEP_AS_IS = new Set(["image/jpeg", "image/webp", "image/avif", "image/png"]);
+
+const encode = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
 const prepareImage = async (file) => {
   if (!file.type.startsWith("image/")) throw new Error(`${file.name} isn't an image.`);
-  if (file.type === "image/gif" || file.type === "image/svg+xml") {
-    if (file.type === "image/svg+xml") throw new Error("SVG files aren't supported. Please use JPG or PNG.");
-    return { blob: file, type: file.type };
-  }
+  if (file.type === "image/svg+xml") throw new Error("SVG files aren't supported. Please use JPG or PNG.");
+  if (file.type === "image/gif") return { blob: file, type: file.type };
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
     throw new Error(`Couldn't read ${file.name}. If it's a HEIC photo from an iPhone, export it as JPG first.`);
   }
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const keepPng = file.type === "image/png" && file.size < 1.5 * 1024 * 1024 && scale === 1;
-  if (keepPng) return { blob: file, type: "image/png" };
+  const edge = Math.max(bitmap.width, bitmap.height);
+  const small = edge < MIN_SHARP_EDGE ? edge : 0;
+  const scale = Math.min(1, MAX_EDGE / edge);
+  // Already a sensible size: upload the original bytes, no re-compression
+  if (scale === 1 && file.size <= MAX_BYTES && KEEP_AS_IS.has(file.type)) return { blob: file, type: file.type, small };
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.84));
-  return { blob, type: "image/jpeg" };
+  let quality = 0.92;
+  let blob = await encode(canvas, "image/jpeg", quality);
+  while (blob && blob.size > MAX_BYTES && quality > 0.6) {
+    quality -= 0.06;
+    blob = await encode(canvas, "image/jpeg", quality);
+  }
+  if (!blob) throw new Error(`Couldn't process ${file.name}.`);
+  return { blob, type: "image/jpeg", small };
 };
+
+// Flag photos already on the site that are too small to look sharp
+document.addEventListener("load", (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const box = img.closest(".gallery-item, .image-filled");
+  if (!box) return;
+  const edge = Math.max(img.naturalWidth, img.naturalHeight);
+  box.toggleAttribute("data-lowres", edge > 0 && edge < MIN_SHARP_EDGE);
+  if (edge > 0 && edge < MIN_SHARP_EDGE) box.title = `Low resolution (${img.naturalWidth}×${img.naturalHeight}px). Replace it with the original photo.`;
+}, true);
 
 const blobToBase64 = (blob) =>
   new Promise((resolve, reject) => {
@@ -360,7 +386,8 @@ const uploadBlob = async (file, blob, type) => {
 };
 
 const uploadImage = async (file) => {
-  const { blob, type } = await prepareImage(file);
+  const { blob, type, small } = await prepareImage(file);
+  if (small) toast(`${escapeHTML(file.name)} is only ${small}px on its longest side, so it will look blurry on the site. Upload the original photo (at least ${MIN_SHARP_EDGE}px), not one saved from WhatsApp or Instagram.`, { error: true, duration: 9000 });
   return uploadBlob(file, blob, type);
 };
 
@@ -946,7 +973,7 @@ const imageInner = (image) =>
           <div class="image-actions"><button type="button" class="btn small" data-image-replace>Replace</button><button type="button" class="btn small danger" data-image-remove>Remove</button></div>
         </div>
       </div>`
-    : `<div class="image-drop" data-image-pick><strong>Click to upload</strong> or drag a photo here<span>JPG, PNG or WebP — large photos are resized automatically</span></div>`;
+    : `<div class="image-drop" data-image-pick><strong>Click to upload</strong> or drag a photo here<span>JPG, PNG or WebP, at least 1600px — use the original photo, not one from WhatsApp</span></div>`;
 
 const galleryInner = (gallery) => `<div class="gallery-grid">
     ${gallery.map((g, i) => {
