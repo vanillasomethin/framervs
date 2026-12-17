@@ -266,8 +266,8 @@ export const editPhoto = ({ src, focus, fit, name = "photo.jpg", tab = "frame" }
 
     $("[data-save]").addEventListener("click", async () => {
       if (state.tab === "frame") {
-        const centred = Math.round(state.focus.x) === 50 && Math.round(state.focus.y) === 50;
-        return close({ focus: centred ? "" : focusText(state.focus), fit: state.whole ? "contain" : "" });
+        // Always saved, centre included: an explicit centre must override a designed project's own framing.
+        return close({ focus: focusText(state.focus), fit: state.whole ? "contain" : "" });
       }
       if (!state.base) return;
       const unchanged = state.turns % 4 === 0 && state.crop.x === 0 && state.crop.y === 0 && state.crop.w === 1 && state.crop.h === 1;

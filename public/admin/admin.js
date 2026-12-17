@@ -975,7 +975,8 @@ const fieldHTML = (field, item) => {
 // Photo framing (photo-editor.js): focus = the point kept in view when a frame crops, fit "contain" = never crop.
 const isPhotoSrc = (src) => /\.(jpe?g|png|webp|avif)(\?.*)?$/i.test(src || "") || /^blob:/.test(src || "");
 const framingStyle = (img) => (img?.focus ? `object-position:${escapeHTML(img.focus)}` : "");
-const framingNote = (img) => (img?.fit === "contain" ? '<span class="hint">Shown whole on the project page (not cropped).</span>' : img?.focus ? '<span class="hint">Focus point set.</span>' : "");
+const hasFocus = (img) => Boolean(img?.focus) && img.focus !== "50% 50%";
+const framingNote = (img) => (img?.fit === "contain" ? '<span class="hint">Shown whole on the project page (not cropped).</span>' : hasFocus(img) ? '<span class="hint">Focus point set.</span>' : "");
 
 // Opens the editor for one stored image object; applies framing, or uploads the new crop. Returns true if changed.
 const adjustPhoto = async (image, apply) => {
@@ -1018,7 +1019,7 @@ const galleryInner = (gallery) => `<div class="gallery-grid">
       return `<div class="gallery-item">${preview}
         <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${(isVideo ? [["video","Video"]] : isModel ? [["model","3D model"]] : [["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]]).map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="gallery-alt-label">Caption / alt text<input type="text" data-gallery-alt="${i}" value="${escapeHTML(g.alt || "")}" placeholder="Describe this image or drawing"></label>
-        <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><span>${!isPDF && !isVideo && !isModel && isPhotoSrc(g.src) ? `<button type="button" title="Crop &amp; framing" data-gallery-adjust="${i}">✂</button> ` : ""}<button type="button" title="Remove" data-gallery-remove="${i}">✕</button></span></div>${g.fit === "contain" ? '<span class="framing-tag">Whole photo</span>' : g.focus ? '<span class="framing-tag">Focus set</span>' : ""}</div>`;
+        <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><span>${!isPDF && !isVideo && !isModel && isPhotoSrc(g.src) ? `<button type="button" title="Crop &amp; framing" data-gallery-adjust="${i}">✂</button> ` : ""}<button type="button" title="Remove" data-gallery-remove="${i}">✕</button></span></div>${g.fit === "contain" ? '<span class="framing-tag">Whole photo</span>' : hasFocus(g) ? '<span class="framing-tag">Focus set</span>' : ""}</div>`;
     }).join("")}
     <div class="gallery-add" data-gallery-add>＋ Add photos, videos, 3D models (.glb) or PDFs<br>or drag them here</div>
   </div>`;

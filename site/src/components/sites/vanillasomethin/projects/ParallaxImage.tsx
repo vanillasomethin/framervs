@@ -19,7 +19,8 @@ export function ParallaxImage({ src, alt, position, fit }: { src: string; alt: s
   return (
     <div className="relative h-[400px] w-full overflow-hidden min-[810px]:h-[600px]">
       <motion.div
-        style={frame ? { y, ...frame } : { y }}
+        // Whole photo: no drift, or the scroll would slide its edges out of the window.
+        style={fit === "contain" ? frame : frame ? { y, ...frame } : { y }}
         className="absolute top-[-200px] left-[-2.5%] h-[800px] w-[105%] min-[810px]:top-[-300px] min-[810px]:h-[1200px]"
       >
         <Image src={src} alt={alt} fill priority sizes="105vw" className="object-contain" style={position ? { objectPosition: position } : undefined} />
