@@ -459,6 +459,11 @@ for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(fi
   for (const href of ["/project-showcase/koan/", "/project-showcase/bnb/", "/project-showcase/pipe-nova/", "/project-showcase/mak/", "/project-showcase/flutecase/", "/residential-architecture/", "/interior-design/", "/permits-and-licensing-support/"]) if (!mang.includes(`href="${href}"`)) errors.push(`locations/mangalore: missing link to ${href}`);
   if (!/id="areas"/.test(mang)) errors.push("locations/mangalore: missing 'Areas we work in' block");
   {
+    // A React key built as src + index is serialised into the page payload as ".webp0" and crawled as a 404 URL.
+    const detail = fs.readFileSync(path.join(root, "..", "site/src/components/sites/vanillasomethin/projects/ProjectDetail.tsx"), "utf8");
+    if (/key=\{[a-z.]*src \+ i\}/.test(detail)) errors.push("ProjectDetail: gallery key must not append an index to the image src (creates crawlable .webp0 404 URLs)");
+  }
+  {
     // FAQ schema must mirror the visible FAQ exactly (questions on the page, none invented).
     const shown = [...mang.matchAll(/<details><summary>(.*?)<\/summary>/g)].map((m) => decodeEnt(m[1]));
     const ld = JSON.parse(mang.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"].find((n) => n["@type"] === "FAQPage");

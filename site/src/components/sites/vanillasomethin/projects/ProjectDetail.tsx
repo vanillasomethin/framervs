@@ -128,7 +128,7 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
           {g3 ? <GalleryTile image={g3} alt={`${where(project)}, image 3`} className="h-[1042px]" /> : null}
           {rest.map((img, i) => (
             <GalleryTile
-              key={img.src + i}
+              key={`${i}-${img.src}`}
               image={img}
               alt={`${where(project)}, image ${i + 4}`}
               className="h-[400px] min-[810px]:col-span-2 min-[810px]:h-[607px]"
