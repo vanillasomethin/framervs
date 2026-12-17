@@ -253,8 +253,8 @@
         "summary": "Cafe project in Khobar, Saudi Arabia.",
         "seoDescription": "Mezze Cafe project in Khobar by Vanilla & Somethin'. Project details and design scope to be confirmed.",
         "cover": {
-          "src": "",
-          "alt": ""
+          "src": "/uploads/2026/12/gemini-generated-image-d26dd2d760de93e4-ff1b01.jpg",
+          "alt": "Gemini Generated Image d26dd2d760de93e4"
         },
         "body": "Project scope, client attribution, year, services delivered and approved project imagery to be added before publication.",
         "tags": [
@@ -264,7 +264,8 @@
           "Khobar"
         ],
         "gallery": [],
-        "layout": "Simple page"
+        "layout": "Simple page",
+        "updatedAt": "2026-12-17T12:09:23.493Z"
       },
       {
         "id": "155c224a09",
