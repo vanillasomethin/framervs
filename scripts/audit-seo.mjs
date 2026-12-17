@@ -510,6 +510,27 @@ for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(fi
   }
 }
 
+// Mangalore commercial-intent keywords must map to the dedicated local landing page, not the generic studio services page.
+{
+  const seedCsv = fs.readFileSync(path.resolve(process.cwd(), "scripts/seo/keyword-seed.csv"), "utf8");
+  const seedRows = new Map(seedCsv.trim().split(/\\r?\\n/).slice(1).map((line) => {
+    const cells = line.split(",");
+    return [cells[0], cells[5]];
+  }));
+  for (const keyword of [
+    "architects in Mangalore",
+    "best architects in Mangalore",
+    "residential architects in Mangalore",
+    "architects and interior designers in Mangalore",
+    "interior designers in Mangalore",
+    "best interior designers in Mangalore",
+  ]) {
+    if (seedRows.get(keyword) !== "/locations/mangalore/") {
+      errors.push(`Keyword map: "${keyword}" must target /locations/mangalore/`);
+    }
+  }
+}
+
 console.log(`SEO audit: ${errors.length} error(s), ${warnings.length} warning(s)`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
