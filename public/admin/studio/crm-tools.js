@@ -68,7 +68,7 @@ export const mergedLead = (group) => {
 };
 
 const repoint = (fromId, toId) => {
-  for (const c of ["proposals", "docs", "clients", "tasks"]) (data[c] || []).forEach((x) => { if (x.leadId === fromId) put(c, { ...x, leadId: toId }); });
+  for (const c of ["proposals", "docs", "clients", "tasks", "agreements"]) (data[c] || []).forEach((x) => { if (x.leadId === fromId) put(c, { ...x, leadId: toId }); });
 };
 
 export const openDuplicates = () => {
@@ -175,7 +175,7 @@ export const parseCsv = (text) => {
 };
 
 const HEADERS = {
-  company: /^(company|name|business|organi[sz]ation|firm)/i, contactName: /^(contact|person|owner|decision)/i, phone: /^(phone|mobile|tel|whatsapp|contact no)/i,
+  company: /^(company|name|business|organi[sz]ation|firm)/i, phone: /^(phone|mobile|tel|whatsapp|contact\s*(no|num|number|#))/i, contactName: /^(contact|person|owner|decision)/i,
   email: /^e-?mail/i, city: /^(city|location|area|place|town)/i, notes: /^(notes?|remarks?|comments?|about|category|type)/i, website: /^(web|url|site)/i,
 };
 export const leadsFromRows = (rows) => {
@@ -237,10 +237,12 @@ export const openImport = () => {
 // Overview: how far leads get, why they are lost, where they come from, who closes.
 
 const FUNNEL = [["new", "Added"], ["contacted", "Contacted"], ["pitched", "Pitched"], ["negotiating", "Negotiating"], ["won", "Won"]];
+const pitchedEver = (l) => !!(l.pitchedAt || l.proposalSentAt || (l.activities || []).some((a) => ["proposal", "decision"].includes(a.type)));
 const reached = (l, stage) => {
   const order = ["new", "contacted", "pitched", "negotiating", "won"];
   const at = order.indexOf(l.stage);
-  if (l.stage === "lost" || l.stage === "later") return order.indexOf(stage) <= (l.pitchedAt ? 2 : (l.activities || []).length || l.lastContactAt ? 1 : 0);
+  // A lead that was lost or parked keeps the furthest step the record proves it reached.
+  if (l.stage === "lost" || l.stage === "later") return order.indexOf(stage) <= (pitchedEver(l) ? 2 : (l.activities || []).length || l.lastContactAt ? 1 : 0);
   return order.indexOf(stage) <= at;
 };
 export const insights = (leads, members = []) => {
