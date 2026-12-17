@@ -253,7 +253,7 @@
         "id": "mezze-cafe-khobar",
         "title": "Mezze Cafe",
         "slug": "mezze-cafe-khobar",
-        "status": "draft",
+        "status": "published",
         "category": "Commercial - Cafe",
         "location": "Khobar, Saudi Arabia",
         "year": "2026",
@@ -304,7 +304,7 @@
           }
         ],
         "layout": "Simple page",
-        "updatedAt": "2026-12-17T12:23:24.832Z"
+        "updatedAt": "2026-12-17T12:23:40.906Z"
       },
       {
         "id": "155c224a09",
