@@ -7,6 +7,7 @@ import { data, put, del, note, today, addDays, member, team, meName, meId, CLIEN
 import { icon, esc, avatar, pill, fmtDate, timeAgo, optionsHTML, openDrawer, openMenu, emptyState, mount } from "./ui.js";
 import { inr } from "./finance.js";
 import { proposalFromLead } from "./proposals.js";
+import { openDoc } from "./billing.js";
 import { syncQuoteLeads } from "./quote-leads.js";
 
 export const LEAD_STAGES = [
@@ -262,6 +263,7 @@ export const renderCrm = (view) => {
         ...LEAD_STAGES.filter((s) => s.id !== lead.stage).map((s) => ({ label: `Move to ${s.label}`, onClick: () => { setStage(lead, s.id); app.render(); } })),
         "-",
         { label: "Create proposal", onClick: () => proposalFromLead(lead) },
+        { label: "Quick quote (GST)", onClick: () => openDoc(null, { kind: "quote", buyerName: lead.company, contactName: lead.contactName || "", phone: lead.phone || "", email: lead.email || "", address: lead.city || "", leadId: lead.id }) },
         { label: lead.clientId ? "Open client" : "Create client from lead", onClick: () => leadToClient(lead) },
       ]);
     }

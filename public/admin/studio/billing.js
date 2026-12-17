@@ -3,14 +3,22 @@
 // financial year, CGST+SGST or IGST by place of supply, printable PDF.
 
 import { $, $$, uid, app, studioApi, toast } from "../core.js";
-import { data, put, del, note, today, addDays, member, projectById, clientById, team } from "./data.js";
+import { data, put, del, note, today, addDays, member, projectById, clientById, team, meName } from "./data.js";
 import { icon, esc, pill, fmtDate, optionsHTML, openDrawer, openMenu, confirmBox, emptyState, mount } from "./ui.js";
 import { docTotals, placeOfSupply, financialYear, docNumber, rupeesInWords, inr, printableDoc, STATE_OPTIONS, QUOTE_STATUS, INVOICE_STATUS, PAYMENT_METHODS, GSTIN_RE } from "./finance.js";
 
 const company = () => data.settings.company || {};
 const supplierState = () => company().stateCode || "29";
 const GST_RATE = 18;
-const ui = { tab: "invoices", q: "" };
+const ui = { tab: "quoted", q: "" };
+const VIEWS = [
+  ["quoted", "Quoted", (d) => d.kind === "quote" && ["draft", "sent", "accepted"].includes(d.status)],
+  ["converted", "Converted", (d) => d.kind === "quote" && d.status === "converted"],
+  ["invoices", "Invoices", (d) => d.kind === "invoice" && ["issued", "paid"].includes(d.status)],
+  ["lost", "Lost / cancelled", (d) => (d.kind === "quote" && d.status === "lost") || (d.kind === "invoice" && d.status === "cancelled")],
+];
+const viewOf = (id) => (VIEWS.find((v) => v[0] === id) || VIEWS[0])[2];
+const REASONS = ["Budget", "Went with someone else", "Timing", "Not a fit", "No response", "Issued by mistake", "Other"];
 const EXPENSE_CATEGORIES = ["Site / travel", "Printing & plotting", "Software & subscriptions", "Salaries & contractors", "Office & utilities", "Materials & samples", "Professional fees", "Marketing", "Other"];
 
 const statusOf = (doc) => (doc.kind === "quote" ? QUOTE_STATUS : INVOICE_STATUS).find((s) => s.id === doc.status) || { label: doc.status, tone: "mute" };
@@ -57,8 +65,12 @@ export const openDoc = (id, defaults = {}) => {
   ];
   const values = { ...base, discountRupees: paiseToRupees(base.discountPaise) };
 
-  const clientPicker = data.clients.length
-    ? `<label class="field"><span class="lbl">Fill from a client</span><select data-pick-client>${optionsHTML(data.clients.map((c) => ({ id: c.id, label: c.company ? `${c.name} · ${c.company}` : c.name })), "", { blank: "Choose a client…" })}</select></label>`
+  const book = [
+    ...data.leads.map((l) => ({ id: `lead:${l.id}`, label: `${l.company}${l.contactName ? ` · ${l.contactName}` : ""} (lead)`, name: l.company, contact: l.contactName, phone: l.phone, email: l.email, address: l.city })),
+    ...data.clients.map((c) => ({ id: `client:${c.id}`, label: `${c.company ? `${c.name} · ${c.company}` : c.name} (client)`, name: c.company || c.name, contact: c.name, phone: c.phone, email: c.email, address: c.location })),
+  ];
+  const clientPicker = book.length
+    ? `<label class="field"><span class="lbl">Fill from a lead or client</span><select data-pick-client><option value="">Choose to fill the empty fields</option>${book.map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`).join("")}</select></label>`
     : "";
 
   const totalsOf = (root) => {
@@ -119,10 +131,11 @@ export const openDoc = (id, defaults = {}) => {
       });
       const pick = $("[data-pick-client]", root);
       if (pick) pick.addEventListener("change", () => {
-        const c = clientById(pick.value);
-        if (!c) return;
-        const set = (k, v) => { const el = $(`[data-key="${k}"]`, root); if (el && v) el.value = v; };
-        set("buyerName", c.company || c.name); set("contactName", c.name); set("phone", c.phone); set("email", c.email); set("address", c.location);
+        const b = book.find((x) => x.id === pick.value);
+        if (!b) return;
+        // Only empty fields are filled, so a pick never overwrites what was typed.
+        const set = (k, v) => { const el = $(`[data-key="${k}"]`, root); if (el && v && !el.value.trim()) el.value = v; };
+        set("buyerName", b.name); set("contactName", b.contact); set("phone", b.phone); set("email", b.email); set("address", b.address);
         drawTotals();
       });
     },
@@ -149,7 +162,7 @@ export const openDoc = (id, defaults = {}) => {
         note(`created ${kind} ${doc.number} for ${doc.buyerName}`, { type: "doc", id: doc.id });
       }
       put("docs", doc);
-      ui.tab = kind === "quote" ? "quotes" : "invoices";
+      ui.tab = kind === "quote" ? "quoted" : "invoices";
       app.render();
     },
     onDelete: existing && existing.status === "draft" ? () => { del("docs", existing.id); app.render(); } : null,
@@ -180,6 +193,30 @@ const openPaid = (doc) => {
     },
   });
 };
+
+const askReason = (title, field, apply) => openDrawer({
+  title,
+  spec: [{ key: "reason", label: "Why", type: "select", options: REASONS, required: true }, { key: "detail", label: "Anything to remember (optional)", type: "text" }],
+  values: { reason: "" },
+  saveLabel: title,
+  onSave: (out) => {
+    if (!out.reason) { toast("Pick a reason.", { error: true }); return false; }
+    apply({ [field]: out.reason, [`${field}Detail`]: out.detail || "", [`${field}At`]: today() });
+    app.render();
+  },
+});
+
+const openLatestUpdate = (doc) => openDrawer({
+  title: `Latest update · ${doc.number}`,
+  subtitle: "An internal note, replaced each time. It never prints on the quote.",
+  spec: [{ key: "lastUpdate", label: "Where does this stand?", type: "textarea", rows: 3, placeholder: "e.g. Sent on WhatsApp, waiting for the family to decide" }],
+  values: { lastUpdate: doc.lastUpdate || "" },
+  saveLabel: "Save update",
+  onSave: (out) => {
+    put("docs", { ...doc, lastUpdate: String(out.lastUpdate || "").slice(0, 400), lastUpdateAt: new Date().toISOString(), lastUpdateBy: meName() });
+    app.render();
+  },
+});
 
 const convertToInvoice = async (quote) => {
   const s = seriesFor("invoice", today());
@@ -263,7 +300,7 @@ export const renderBilling = (view) => {
       <div class="head-actions"><button class="btn" data-new-expense>${icon("plus", 16)} Expense</button><button class="btn" data-new-quote>${icon("plus", 16)} Quote</button><button class="btn primary" data-new-invoice>${icon("plus", 16)} Invoice</button></div></div>
     ${missing ? `<div class="notice warn" style="margin-bottom:14px">Add your legal name, GSTIN and bank details in <a href="#/settings">Settings → Company</a> so they print on invoices.</div>` : ""}
     <div data-kpis>${kpiHTML()}</div>
-    <div class="toolbar"><div class="seg">${[["invoices", "Invoices"], ["quotes", "Quotes"], ["expenses", "Expenses"]].map(([id, l]) => `<button type="button" data-tab="${id}" class="${ui.tab === id ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="toolbar"><div class="seg">${[...VIEWS.map(([id, l, f]) => [id, `${l} ${data.docs.filter(f).length}`]), ["expenses", "Expenses"]].map(([id, l]) => `<button type="button" data-tab="${id}" class="${ui.tab === id ? "on" : ""}">${l}</button>`).join("")}</div>
       <label class="search">${icon("search", 15)}<input type="search" data-q placeholder="Search" value="${esc(ui.q)}"></label></div>
     <div data-body></div>`);
   const body = $("[data-body]", root);
@@ -276,13 +313,22 @@ export const renderBilling = (view) => {
         : emptyState({ iconName: "file", title: "No expenses yet", text: "Record site visits, printing, software and other costs against a project." });
       return;
     }
-    const kind = ui.tab === "quotes" ? "quote" : "invoice";
-    const list = data.docs.filter((d) => d.kind === kind && (!q || `${d.number} ${d.buyerName} ${d.projectName || ""}`.toLowerCase().includes(q))).sort((a, b) => (b.number || "").localeCompare(a.number || ""));
-    body.innerHTML = list.length ? `<table class="table"><thead><tr><th>Number</th><th>Billed to</th><th>Date</th><th>${kind === "quote" ? "Valid until" : "Due"}</th><th class="r">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map((d) => {
+    const inView = viewOf(ui.tab);
+    const list = data.docs.filter((d) => inView(d) && (!q || `${d.number} ${d.buyerName} ${d.projectName || ""}`.toLowerCase().includes(q))).sort((a, b) => (b.number || "").localeCompare(a.number || ""));
+    const action = (d) => {
+      if (d.kind === "quote" && d.status === "draft") return `<button class="btn small" data-act="sent" data-id="${d.id}">Mark sent</button>`;
+      if (d.kind === "quote" && d.status === "sent") return `<button class="btn small" data-act="accepted" data-id="${d.id}">Accepted</button>`;
+      if (d.kind === "quote" && d.status === "accepted") return `<button class="btn small primary" data-act="convert" data-id="${d.id}">Make invoice</button>`;
+      if (d.kind === "invoice" && d.status === "issued") return `<button class="btn small primary" data-act="pay" data-id="${d.id}">Record payment</button>`;
+      return "";
+    };
+    const reasonOf = (d) => (d.kind === "quote" ? d.lostReason : d.cancelReason) || "";
+    body.innerHTML = list.length ? `<table class="table"><thead><tr><th>Number</th><th>Billed to</th><th>Date</th><th>${ui.tab === "quoted" ? "Valid until" : "Due"}</th><th class="r">Total</th><th>Status</th><th></th><th></th></tr></thead><tbody>${list.map((d) => {
       const st = statusOf(d);
-      return `<tr data-doc="${d.id}" class="clickable"><td><b>${esc(d.number)}</b></td><td>${esc(d.buyerName)}${d.projectName ? `<div class="muted small">${esc(d.projectName)}</div>` : ""}</td><td>${fmtDate(d.issueDate, { year: true })}</td><td>${fmtDate(kind === "quote" ? d.validUntil : d.dueDate, { year: true })}</td><td class="r">${inr(d.totalPaise)}</td><td>${isOverdue(d) ? pill("Overdue", "bad") : pill(st.label, st.tone)}</td><td><button class="icon-btn" data-menu="${d.id}" aria-label="Actions">${icon("more", 16)}</button></td></tr>`;
+      const link = d.kind === "invoice" && d.quoteId ? (data.docs.find((x) => x.id === d.quoteId) || {}).number : d.convertedToId ? (data.docs.find((x) => x.id === d.convertedToId) || {}).number : "";
+      return `<tr data-doc="${d.id}" class="clickable"><td><b>${esc(d.number)}</b>${link ? `<div class="muted small">${d.kind === "invoice" ? "from" : "→"} ${esc(link)}</div>` : ""}</td><td>${esc(d.buyerName)}${d.projectName ? `<div class="muted small">${esc(d.projectName)}</div>` : ""}${d.lastUpdate ? `<div class="small" style="color:var(--muted,#666)">${esc(d.lastUpdate)} <span class="muted">· ${esc(d.lastUpdateBy || "")}</span></div>` : ""}${reasonOf(d) ? `<div class="muted small">${esc(reasonOf(d))}</div>` : ""}</td><td>${fmtDate(d.issueDate, { year: true })}</td><td>${fmtDate(d.kind === "quote" ? d.validUntil : d.dueDate, { year: true })}</td><td class="r">${inr(d.totalPaise)}</td><td>${isOverdue(d) ? pill("Overdue", "bad") : pill(st.label, st.tone)}</td><td class="nowrap">${action(d)}</td><td><button class="icon-btn" data-menu="${d.id}" aria-label="More actions">${icon("more", 16)}</button></td></tr>`;
     }).join("")}</tbody></table>`
-      : emptyState({ iconName: "file", title: kind === "quote" ? "No quotes yet" : "No invoices yet", text: kind === "quote" ? "Make a fee proposal for a client, then turn it into an invoice once accepted." : "Create a GST invoice for a client. It prints as a PDF with your GSTIN and bank details." });
+      : emptyState({ iconName: "file", title: { quoted: "No open quotes", converted: "Nothing converted yet", invoices: "No invoices yet", lost: "Nothing lost or cancelled" }[ui.tab], text: ui.tab === "invoices" ? "Make a quote, get it accepted, then press Make invoice. It prints as a GST invoice with your GSTIN and bank details." : "Create a quote for a client or a lead. Quotes become invoices in one step once accepted." });
   };
   draw();
 
@@ -294,16 +340,32 @@ export const renderBilling = (view) => {
     if (t.closest("[data-new-expense]")) return openExpense(null);
     const tab = t.closest("[data-tab]");
     if (tab) { ui.tab = tab.dataset.tab; $$("[data-tab]", root).forEach((b) => b.classList.toggle("on", b === tab)); return draw(); }
+    const act = t.closest("[data-act]");
+    if (act) {
+      const doc = data.docs.find((d) => d.id === act.dataset.id);
+      if (!doc) return;
+      if (act.dataset.act === "convert") return convertToInvoice(doc);
+      if (act.dataset.act === "pay") return openPaid(doc);
+      put("docs", { ...doc, status: act.dataset.act });
+      note(`marked ${doc.number} ${act.dataset.act}`, { type: "doc", id: doc.id });
+      return app.render();
+    }
     const menu = t.closest("[data-menu]");
     if (menu) {
       const doc = data.docs.find((d) => d.id === menu.dataset.menu);
       const items = [{ label: "Open / edit", onClick: () => openDoc(doc.id) }, { label: "Print or save as PDF", onClick: () => openPrint(doc) }];
-      if (doc.kind === "quote" && doc.status !== "converted") {
-        items.push({ label: "Mark as sent", onClick: () => { put("docs", { ...doc, status: "sent" }); app.render(); } }, { label: "Mark as accepted", onClick: () => { put("docs", { ...doc, status: "accepted" }); app.render(); } }, { label: "Turn into invoice", onClick: () => convertToInvoice(doc) }, { label: "Mark as lost", onClick: () => { put("docs", { ...doc, status: "lost" }); app.render(); } });
+      if (doc.kind === "quote" && !["converted", "lost"].includes(doc.status)) {
+        items.push({ label: "Latest update…", onClick: () => openLatestUpdate(doc) });
+        if (doc.status !== "sent") items.push({ label: "Mark as sent", onClick: () => { put("docs", { ...doc, status: "sent" }); app.render(); } });
+        if (doc.status !== "accepted") items.push({ label: "Mark as accepted", onClick: () => { put("docs", { ...doc, status: "accepted" }); app.render(); } });
+        items.push({ label: "Turn into invoice", onClick: () => convertToInvoice(doc) }, { label: "Mark as lost…", danger: true, onClick: () => askReason("Mark as lost", "lostReason", (extra) => { put("docs", { ...doc, status: "lost", ...extra }); note(`quote ${doc.number} lost: ${extra.lostReason}`, { type: "doc", id: doc.id }); }) });
       }
+      if (doc.kind === "quote" && doc.status === "lost") items.push({ label: "Reopen as draft", onClick: () => { put("docs", { ...doc, status: "draft" }); app.render(); } });
       if (doc.kind === "invoice" && doc.status === "issued") {
-        items.push({ label: "Record payment", onClick: () => openPaid(doc) }, { label: "Cancel invoice", danger: true, onClick: async () => { if (await confirmBox({ title: "Cancel this invoice?", message: "The number stays on record as cancelled.", confirmLabel: "Cancel invoice", danger: true })) { put("docs", { ...doc, status: "cancelled" }); app.render(); } } });
+        items.push({ label: "Record payment", onClick: () => openPaid(doc) }, { label: "Cancel invoice…", danger: true, onClick: () => askReason("Cancel invoice", "cancelReason", (extra) => { put("docs", { ...doc, status: "cancelled", ...extra }); note(`cancelled invoice ${doc.number}: ${extra.cancelReason}`, { type: "doc", id: doc.id }); }) });
       }
+      // A paid invoice cannot be cancelled outright: mark it unpaid first, so money received is never hidden.
+      if (doc.kind === "invoice" && doc.status === "paid") items.push({ label: "Mark as unpaid", onClick: async () => { if (await confirmBox({ title: "Mark as unpaid?", message: "Use this if the payment was recorded by mistake.", confirmLabel: "Mark unpaid" })) { put("docs", { ...doc, status: "issued", paidOn: "" }); note(`marked ${doc.number} unpaid`, { type: "doc", id: doc.id }); app.render(); } } });
       return openMenu(menu, items);
     }
     const doc = t.closest("[data-doc]");
