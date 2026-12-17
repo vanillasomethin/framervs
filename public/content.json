@@ -199,8 +199,8 @@
         "summary": "Healthcare and clinic project in Riyadh.",
         "seoDescription": "Aestra Clinic, Riyadh (2026): a healthcare interior by Vanilla & Somethin' with a minimal monotone palette, light blue and coral accents and fluid geometry.",
         "cover": {
-          "src": "/uploads/2026/12/1-0eabb0.jpg",
-          "alt": ""
+          "src": "/uploads/2026/12/aestra-1-e60622.png",
+          "alt": "6"
         },
         "body": "A study in clinical serenity and quiet sophistication. Anchored by a minimal monotone palette and punctuated with delicate light blue and coral accents, Aestra reimagines the modern medical space through fluid geometry and a subtle Arabian warmth.",
         "tags": [
@@ -211,39 +211,33 @@
         ],
         "gallery": [
           {
-            "src": "/uploads/2026/12/6-0e63f9.jpg",
-            "alt": "6",
+            "src": "/uploads/2026/12/aestra-3-35c119.jpg",
+            "alt": "aestra (3)",
             "kind": "photo",
-            "mediaType": "image/jpeg"
+            "mediaType": "image/png"
           },
           {
-            "src": "/uploads/2026/12/5-fe1d08.jpg",
-            "alt": "5",
+            "src": "/uploads/2026/12/aestra-2-75f5f7.png",
+            "alt": "aestra (2)",
             "kind": "photo",
-            "mediaType": "image/jpeg"
+            "mediaType": "image/png"
           },
           {
-            "src": "/uploads/2026/12/4-737dec.jpg",
-            "alt": "4",
+            "src": "/uploads/2026/12/aestra-4-745140.jpg",
+            "alt": "aestra (4)",
             "kind": "photo",
-            "mediaType": "image/jpeg"
+            "mediaType": "image/png"
           },
           {
-            "src": "/uploads/2026/12/3-1281be.jpg",
-            "alt": "3",
+            "src": "/uploads/2026/12/aestra-5-85311b.jpg",
+            "alt": "aestra (5)",
             "kind": "photo",
-            "mediaType": "image/jpeg"
-          },
-          {
-            "src": "/uploads/2026/12/2-785b46.jpg",
-            "alt": "2",
-            "kind": "photo",
-            "mediaType": "image/jpeg"
+            "mediaType": "image/png"
           }
         ],
         "layout": "Showcase",
         "design": "Photo story",
-        "updatedAt": "2026-12-03T07:24:21.738Z"
+        "updatedAt": "2026-12-17T11:13:05.996Z"
       },
       {
         "id": "mezze-cafe-khobar",
