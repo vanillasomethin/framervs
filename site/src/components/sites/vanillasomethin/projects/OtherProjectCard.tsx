@@ -11,7 +11,7 @@ export function OtherProjectCard({ project }: { project: Project }) {
     <a href={projectHref(project.slug)} data-cursor="view" className="group block">
       <div className="relative h-[341px] overflow-hidden rounded-[8px] min-[810px]:h-[400px]">
         <div className="absolute inset-0 transition-[transform,filter] duration-300 ease-[cubic-bezier(0.44,0,0.56,1)] min-[810px]:group-hover:scale-110 min-[810px]:group-hover:brightness-50">
-          <Image src={project.cover} alt={project.name} fill loading="lazy" sizes="(max-width: 809px) 100vw, 50vw" className="object-cover" />
+          <Image src={project.cover} alt={project.name} fill loading="lazy" sizes="(max-width: 809px) 100vw, 50vw" className="object-cover" style={{ objectPosition: project.coverPosition }} />
         </div>
         <div className="absolute top-1/2 left-0 hidden h-[55px] w-full -translate-y-1/2 items-center gap-2 px-6 backdrop-blur-[5px] min-[810px]:flex">
           <p className="vs-body shrink-0 text-vs-card-text">{project.client}</p>

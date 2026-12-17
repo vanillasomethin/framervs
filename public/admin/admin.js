@@ -8,6 +8,7 @@
 import { renderShowcasePreview } from "/cms/showcase-preview.mjs";
 import { escapeHTML, slugify, formatDate, renderBlogPost, renderProject, projectPath, isShowcaseProject, renderUpdates, renderShopProduct, renderShopList, AFFILIATE } from "/cms/render.mjs";
 import { session, SESSION_KEY, app, $, $$, clone, uid, api, toast } from "./core.js";
+import { editPhoto } from "./photo-editor.js";
 import { data as studio, loadAll, refresh, sync, onData, hasPendingChanges, meId, team, setMe, isoDate } from "./studio/data.js";
 import { icon, drawerIsOpen } from "./studio/ui.js";
 import { renderDashboard as renderStudioDashboard } from "./studio/dashboard.js";
@@ -329,7 +330,12 @@ const encode = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob
 const prepareImage = async (file) => {
   if (!file.type.startsWith("image/")) throw new Error(`${file.name} isn't an image.`);
   if (file.type === "image/svg+xml") throw new Error("SVG files aren't supported. Please use JPG or PNG.");
-  if (file.type === "image/gif") return { blob: file, type: file.type };
+  if (file.type === "image/gif") {
+    // Keep the original bytes (and animation); only read the size for the low-resolution warning.
+    const gif = await createImageBitmap(file).catch(() => null);
+    const edge = gif ? Math.max(gif.width, gif.height) : 0;
+    return { blob: file, type: file.type, small: edge && edge < MIN_SHARP_EDGE ? edge : 0 };
+  }
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -966,13 +972,33 @@ const fieldHTML = (field, item) => {
   }
 };
 
+// Photo framing (photo-editor.js): focus = the point kept in view when a frame crops, fit "contain" = never crop.
+const isPhotoSrc = (src) => /\.(jpe?g|png|webp|avif)(\?.*)?$/i.test(src || "") || /^blob:/.test(src || "");
+const framingStyle = (img) => (img?.focus ? `object-position:${escapeHTML(img.focus)}` : "");
+const framingNote = (img) => (img?.fit === "contain" ? '<span class="hint">Shown whole on the project page (not cropped).</span>' : img?.focus ? '<span class="hint">Focus point set.</span>' : "");
+
+// Opens the editor for one stored image object; applies framing, or uploads the new crop. Returns true if changed.
+const adjustPhoto = async (image, apply) => {
+  const result = await editPhoto({ src: resolveSrc(image.src), focus: image.focus, fit: image.fit, name: image.src.split("/").pop() || "photo.jpg" });
+  if (!result) return false;
+  const { focus, fit, ...rest } = image;
+  if (result.file) {
+    const url = await uploadImage(result.file);
+    apply({ ...rest, src: url, ...(rest.mediaType ? { mediaType: "image/jpeg" } : {}) });
+    toast("New cropped photo added. Publish to put it on the website.");
+    return true;
+  }
+  apply({ ...rest, ...(result.focus ? { focus: result.focus } : {}), ...(result.fit ? { fit: result.fit } : {}) });
+  return true;
+};
+
 const imageInner = (image) =>
   image?.src
     ? `<div class="image-filled">
-        <img src="${escapeHTML(resolveSrc(image.src))}" alt="">
+        <img src="${escapeHTML(resolveSrc(image.src))}" alt="" style="${framingStyle(image)}">
         <div class="image-side">
           <label class="field"><span>Describe the photo <span class="hint">— for Google and screen readers</span></span><input type="text" data-image-alt value="${escapeHTML(image.alt || "")}" placeholder="e.g. Living room with oak slats and skylight"></label>
-          <div class="image-actions"><button type="button" class="btn small" data-image-replace>Replace</button><button type="button" class="btn small danger" data-image-remove>Remove</button></div>
+          <div class="image-actions">${isPhotoSrc(image.src) ? '<button type="button" class="btn small" data-image-adjust>Crop &amp; framing</button>' : ""}<button type="button" class="btn small" data-image-replace>Replace</button><button type="button" class="btn small danger" data-image-remove>Remove</button></div>${framingNote(image)}
         </div>
       </div>`
     : `<div class="image-drop" data-image-pick><strong>Click to upload</strong> or drag a photo here<span>JPG, PNG or WebP, at least 1600px — use the original photo, not one from WhatsApp</span></div>`;
@@ -988,11 +1014,11 @@ const galleryInner = (gallery) => `<div class="gallery-grid">
           ? `<video class="gallery-video" src="${escapeHTML(g.src)}" muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"></video>`
           : isModel
             ? `<a class="gallery-document" href="${escapeHTML(g.src)}" target="_blank" rel="noopener"><strong>3D</strong><span>${escapeHTML(g.alt || "3D model (.glb)")}</span></a>`
-            : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}">`;
+            : `<img src="${escapeHTML(resolveSrc(g.src))}" alt="${escapeHTML(g.alt || "")}" style="${framingStyle(g)}">`;
       return `<div class="gallery-item">${preview}
         <label class="gallery-kind-label">Media type<select data-gallery-kind="${i}">${(isVideo ? [["video","Video"]] : isModel ? [["model","3D model"]] : [["photo","Photo"],["render","3D render"],["plan","Plan"],["drawing","Technical drawing"],["document","Document"]]).map(([v,l]) => `<option value="${v}" ${(g.kind || "photo") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="gallery-alt-label">Caption / alt text<input type="text" data-gallery-alt="${i}" value="${escapeHTML(g.alt || "")}" placeholder="Describe this image or drawing"></label>
-        <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><button type="button" title="Remove" data-gallery-remove="${i}">✕</button></div></div>`;
+        <div class="gallery-actions"><span><button type="button" title="Move left" data-gallery-move="-1" data-index="${i}">←</button> <button type="button" title="Move right" data-gallery-move="1" data-index="${i}">→</button></span><span>${!isPDF && !isVideo && !isModel && isPhotoSrc(g.src) ? `<button type="button" title="Crop &amp; framing" data-gallery-adjust="${i}">✂</button> ` : ""}<button type="button" title="Remove" data-gallery-remove="${i}">✕</button></span></div>${g.fit === "contain" ? '<span class="framing-tag">Whole photo</span>' : g.focus ? '<span class="framing-tag">Focus set</span>' : ""}</div>`;
     }).join("")}
     <div class="gallery-add" data-gallery-add>＋ Add photos, videos, 3D models (.glb) or PDFs<br>or drag them here</div>
   </div>`;
@@ -1231,6 +1257,16 @@ const renderEditor = (view, type, id) => {
         const [file] = await pickFiles(false);
         if (file) set(file);
       });
+      $("[data-image-adjust]", box)?.addEventListener("click", async () => {
+        box.classList.add("uploading");
+        try {
+          if (await adjustPhoto(getPath(item, key), (next) => setPath(item, key, next))) touch();
+        } catch (error) {
+          toast(escapeHTML(error.message), { error: true });
+        }
+        box.classList.remove("uploading");
+        draw();
+      });
       $("[data-image-remove]", box)?.addEventListener("click", () => {
         setPath(item, key, { src: "", alt: "" });
         touch();
@@ -1288,6 +1324,19 @@ const renderEditor = (view, type, id) => {
       $("[data-gallery-add]", box).addEventListener("click", async () => add(await pickFiles(true)));
       $$("[data-gallery-kind]", box).forEach((select) => select.addEventListener("change", () => { list()[Number(select.dataset.galleryKind)].kind = select.value; touch(); }));
       $$("[data-gallery-alt]", box).forEach((input) => input.addEventListener("input", () => { list()[Number(input.dataset.galleryAlt)].alt = input.value; touch(); }));
+      $$("[data-gallery-adjust]", box).forEach((b) =>
+        b.addEventListener("click", async () => {
+          const index = Number(b.dataset.galleryAdjust);
+          box.classList.add("uploading");
+          try {
+            if (await adjustPhoto(list()[index], (next) => { list()[index] = next; })) touch();
+          } catch (error) {
+            toast(escapeHTML(error.message), { error: true });
+          }
+          box.classList.remove("uploading");
+          draw();
+        })
+      );
       $$("[data-gallery-remove]", box).forEach((b) =>
         b.addEventListener("click", () => {
           list().splice(Number(b.dataset.galleryRemove), 1);

@@ -51,7 +51,7 @@ function GalleryTile({ image, alt, className }: { image: GalleryImage; alt: stri
           fill
           loading="lazy"
           sizes="(max-width: 809px) 100vw, 1400px"
-          className="object-cover"
+          className={image.fit === "contain" ? "object-contain" : "object-cover"}
           style={image.position ? { objectPosition: image.position } : undefined}
         />
       )}
@@ -84,7 +84,7 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
               <video src={project.heroVideo} poster={project.cover} autoPlay muted loop playsInline preload="metadata" aria-label={project.name} className="absolute inset-0 h-full w-full object-cover" />
             </div>
           ) : (
-            <ParallaxImage src={project.cover} alt={where(project)} />
+            <ParallaxImage src={project.cover} alt={where(project)} position={project.coverFocus} fit={project.coverFit} />
           )}
         </div>
 
@@ -108,7 +108,15 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
       {/* Behind the design */}
       <section className="vs-frame px-5 pt-20 min-[810px]:pt-[100px]">
         <div className="relative h-[400px] w-full overflow-hidden min-[810px]:h-[600px]">
-          <Image src={project.behindImage} alt={`${where(project)}, design detail`} fill loading="lazy" sizes="(max-width: 1440px) 100vw, 1400px" className="object-cover" />
+          <Image
+            src={project.behindImage}
+            alt={`${where(project)}, design detail`}
+            fill
+            loading="lazy"
+            sizes="(max-width: 1440px) 100vw, 1400px"
+            className={project.behindFit === "contain" ? "object-contain" : "object-cover"}
+            style={project.behindPosition ? { objectPosition: project.behindPosition } : undefined}
+          />
         </div>
         <div className="mt-10 flex flex-col gap-5 min-[810px]:gap-10 min-[1200px]:flex-row min-[1200px]:gap-5">
           <Reveal className="min-[1200px]:flex-1">

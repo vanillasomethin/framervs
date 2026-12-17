@@ -12,7 +12,12 @@ import { PROJECTS, type GalleryImage, type Project, type RichNode } from "@/comp
 // admin doesn't manage (Pipe Nova's video, photo cropping, heading style) is kept from
 // data-projects.ts, which also stays the fallback for any field left empty.
 
-type CmsImage = { src?: string; alt?: string; type?: string; kind?: string; category?: string; mediaType?: string };
+// focus: "x% y%" picked in the admin (what must stay in view when the frame crops). fit "contain": never crop.
+type CmsImage = { src?: string; alt?: string; type?: string; kind?: string; category?: string; mediaType?: string; focus?: string; fit?: string };
+
+const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
+const focusOf = (img?: CmsImage) => (img?.focus && FOCUS.test(img.focus) ? img.focus : undefined);
+const fitOf = (img?: CmsImage): "contain" | undefined => (img?.fit === "contain" ? "contain" : undefined);
 type CmsProject = {
   slug?: string;
   title?: string;
@@ -81,7 +86,10 @@ const mediaOf = (p: CmsProject): GalleryImage[] =>
     if (!src || g.type === "pdf" || g.kind === "document") return [];
     if (g.kind === "model" || g.mediaType === "model/gltf-binary" || MODEL.test(src)) return [{ src, kind: "model", alt: g.alt || "" }];
     if (g.kind === "video" || /^video\//.test(g.mediaType || "") || VIDEO.test(src)) return [{ src, kind: "video", alt: g.alt || "" }];
-    return IMAGE.test(src) ? [{ src, alt: g.alt || "" }] : [];
+    if (!IMAGE.test(src)) return [];
+    const position = focusOf(g);
+    const fit = fitOf(g);
+    return [{ src, alt: g.alt || "", ...(position ? { position } : {}), ...(fit ? { fit } : {}) }];
   });
 
 /** The first photo goes above the story; everything else (photos, videos, models) into the gallery. */
@@ -118,9 +126,14 @@ const withEdits = (d: Project, p: CmsProject): ShowcaseProject => {
     overview,
     behind,
     cover: p.cover?.src || d.cover,
+    coverPosition: focusOf(p.cover) || (p.cover?.src && p.cover.src !== d.cover ? "50% 50%" : d.coverPosition),
+    coverFocus: focusOf(p.cover),
+    coverFit: fitOf(p.cover),
     heroVideo: p.video?.src || d.heroVideo,
     behindImage: first ? first.src : d.behindImage,
-    gallery: first || rest.length ? rest.map((g) => (g.kind ? g : { ...g, position: crop.get(g.src) })) : d.gallery,
+    behindPosition: first?.position,
+    behindFit: first?.fit,
+    gallery: first || rest.length ? rest.map((g) => (g.kind ? g : { ...g, position: g.position || crop.get(g.src) })) : d.gallery,
     // The admin's noindex applies to an edited designed project too (its title and description still come
     // from its own SEO file, so this carries only the flag).
     fromCms: { seoDescription: p.seoDescription || p.summary || "", noindex: p.noindex === true },
@@ -142,8 +155,12 @@ const fromCms = (p: CmsProject): ShowcaseProject | null => {
     description: p.summary || "",
     cover,
     heroVideo: p.video?.src || undefined,
-    coverPosition: "50% 50%",
+    coverPosition: focusOf(p.cover) || "50% 50%",
+    coverFocus: focusOf(p.cover),
+    coverFit: fitOf(p.cover),
     behindImage: behind?.src || cover,
+    behindPosition: behind ? behind.position : focusOf(p.cover),
+    behindFit: behind ? behind.fit : fitOf(p.cover),
     behind: storyNodes(p.body || ""),
     gallery,
     others: ["", ""],
