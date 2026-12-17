@@ -513,9 +513,9 @@ for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(fi
 // Mangalore commercial-intent keywords must map to the dedicated local landing page, not the generic studio services page.
 {
   const seedCsv = fs.readFileSync(path.resolve(process.cwd(), "scripts/seo/keyword-seed.csv"), "utf8");
-  const seedRows = new Map(seedCsv.trim().split(/\\r?\\n/).slice(1).map((line) => {
+  const seedRows = new Map(seedCsv.trim().split(/\r?\n/).slice(1).map((line) => {
     const cells = line.split(",");
-    return [cells[0], cells[5]];
+    return [cells[0], cells[6]];
   }));
   for (const keyword of [
     "architects in Mangalore",
