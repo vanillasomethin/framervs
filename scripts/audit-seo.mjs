@@ -458,6 +458,17 @@ for (const file of [...allPages, "llms.txt"]) if (PAID_CONSULTATION.test(read(fi
   const mang = locPages.mangalore;
   for (const href of ["/project-showcase/koan/", "/project-showcase/bnb/", "/project-showcase/pipe-nova/", "/project-showcase/mak/", "/project-showcase/flutecase/", "/residential-architecture/", "/interior-design/", "/permits-and-licensing-support/"]) if (!mang.includes(`href="${href}"`)) errors.push(`locations/mangalore: missing link to ${href}`);
   if (!/id="areas"/.test(mang)) errors.push("locations/mangalore: missing 'Areas we work in' block");
+  {
+    // FAQ schema must mirror the visible FAQ exactly (questions on the page, none invented).
+    const shown = [...mang.matchAll(/<details><summary>(.*?)<\/summary>/g)].map((m) => decodeEnt(m[1]));
+    const ld = JSON.parse(mang.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"].find((n) => n["@type"] === "FAQPage");
+    if (!ld) errors.push("locations/mangalore: missing FAQPage schema");
+    else {
+      const marked = ld.mainEntity.map((q) => q.name);
+      if (shown.length < 6 || JSON.stringify(shown) !== JSON.stringify(marked)) errors.push("locations/mangalore: FAQPage schema must match the visible FAQ questions");
+    }
+    if (!shown.some((q) => /architect and an interior designer/i.test(q))) errors.push("locations/mangalore: FAQ should answer architect vs interior designer");
+  }
   for (const [slug, html] of Object.entries(locPages)) {
     if (/\b(award|top[- ]rated|best architects?|no\.? ?1|\d+\+? (?:happy )?(?:clients|reviews))\b/i.test(decodeEnt(html))) errors.push(`locations/${slug}: unsupported superlative, award or review claim`);
     if (/(our|a) (?:kasaragod|kerala|udupi) (?:office|branch)/i.test(decodeEnt(html)) && !/do not have a Kasaragod office|does not imply a local|not a staffed branch|do not claim an office/i.test(decodeEnt(html))) errors.push(`locations/${slug}: implies a local office`);
