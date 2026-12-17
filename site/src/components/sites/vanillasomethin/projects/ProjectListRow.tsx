@@ -21,7 +21,7 @@ export function ProjectListRow({ project, index }: { project: Project; index: nu
         aria-hidden="true"
         className="pointer-events-none absolute top-0 right-0 z-[2] hidden h-[369px] w-[400px] overflow-hidden opacity-0 transition-opacity duration-300 min-[1200px]:block min-[1200px]:group-hover:opacity-100"
       >
-        <Image src={project.cover} alt="" fill loading="lazy" sizes="400px" className="object-cover" />
+        <Image src={project.cover} alt="" fill loading="lazy" sizes="400px" className="object-cover" style={{ objectPosition: project.coverPosition }} />
       </span>
     </a>
   );

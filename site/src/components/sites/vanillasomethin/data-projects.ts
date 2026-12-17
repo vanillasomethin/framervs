@@ -10,7 +10,8 @@ export type RichNode =
   | { type: "video"; src: string };
 
 /** A gallery item: a photo (default), a video, or a 3D model (.glb) visitors can turn. */
-export type GalleryImage = { src: string; position?: string; kind?: "video" | "model"; alt?: string };
+/** position: CSS object-position (the admin's focus point). fit "contain": show the whole photo, uncropped. */
+export type GalleryImage = { src: string; position?: string; fit?: "contain"; kind?: "video" | "model"; alt?: string };
 
 export type Project = {
   slug: string;
@@ -27,10 +28,16 @@ export type Project = {
   cover: string;
   /** Optional video shown at the top of the detail page instead of the cover (the cover is its poster). */
   heroVideo?: string;
-  /** object-position of the cover on the index grid card. */
+  /** object-position of the cover (the admin's focus point): index cards and the detail cover. */
   coverPosition: string;
+  /** Focus point set in the admin: also places the detail cover's parallax frame. */
+  coverFocus?: string;
+  /** "contain": the detail cover shows the whole photo instead of a cropped band. */
+  coverFit?: "contain";
   /** Wide image above [BEHIND THE DESIGN]. */
   behindImage: string;
+  behindPosition?: string;
+  behindFit?: "contain";
   behind: RichNode[];
   /** Gallery layout: full, half, half, full, full. */
   gallery: GalleryImage[];
