@@ -9,6 +9,7 @@ import { inr } from "./finance.js";
 import { proposalFromLead } from "./proposals.js";
 import { openDoc } from "./billing.js";
 import { syncQuoteLeads } from "./quote-leads.js";
+import { duplicateGroups, openDuplicates, openImport, openPlanCalls, insightsHTML } from "./crm-tools.js";
 
 export const LEAD_STAGES = [
   { id: "new", label: "New", tone: "mute" },
@@ -33,7 +34,10 @@ const ACTIVITY = [
 ];
 const LOST_REASONS = ["Budget", "Went with someone else", "Timing", "Not a fit", "No response", "Other"];
 
-const ui = { view: "board", q: "", owner: "" };
+const ui = { view: "overview", q: "", owner: "" };
+// Needs follow-up: an open lead whose next action is due or overdue, has none, or was never reached.
+const needsFollowUp = (l) => isOpen(l) && (!l.nextActionAt || l.nextActionAt <= today() || (!l.lastContactAt && !(l.activities || []).length));
+const followRank = (l) => (l.nextActionAt && l.nextActionAt <= today() ? 0 : !l.lastContactAt && !(l.activities || []).length ? 1 : 2);
 const stageOf = (id) => LEAD_STAGES.find((s) => s.id === id) || LEAD_STAGES[0];
 const isOpen = (l) => OPEN.includes(l.stage);
 const due = (l) => isOpen(l) && l.nextActionAt && l.nextActionAt <= today();
@@ -208,9 +212,12 @@ export const renderCrm = (view) => {
   const replied = data.leads.filter((l) => l.webEnquiry && (l.createdAt || "").slice(0, 10) >= since30).map(replyHours).filter((h) => h != null).sort((a, b) => a - b);
   const medianReply = replied.length ? replied[Math.floor((replied.length - 1) / 2)] : null;
   const waiting = data.leads.filter(awaitingReply);
+  const dupes = duplicateGroups(data.leads);
+  const needs = data.leads.filter(needsFollowUp);
   const root = mount(view, `
     <div class="page-head"><div><h1>CRM</h1><p>Leads from first contact to won. Log every call and meeting, set the next action, and turn a won lead into a client.</p></div>
-      <div class="head-actions"><button class="btn primary" data-new>${icon("plus", 16)} New lead</button></div></div>
+      <div class="head-actions">${dupes.length ? `<button class="btn" data-dupes>${dupes.length} possible duplicate${dupes.length === 1 ? "" : "s"}</button>` : ""}<button class="btn" data-plan>Plan calls</button><button class="btn" data-import>Import list</button><button class="btn primary" data-new>${icon("plus", 16)} New lead</button></div></div>
+    ${needs.length ? `<div class="notice warn" style="margin-bottom:14px"><b>${needs.length} lead${needs.length === 1 ? "" : "s"} need${needs.length === 1 ? "s" : ""} a follow-up</b> · ${needs.filter((l) => followRank(l) === 0).length} overdue, ${needs.filter((l) => followRank(l) === 1).length} never reached. <a href="#" data-view-link="needs">Show them</a></div>` : ""}
     <div class="kpis money">
       <div class="kpi"><span class="k">Open leads</span><b>${open.length}</b><span class="small muted">${data.leads.filter((l) => l.stage === "later").length} to revisit later</span></div>
       <div class="kpi"><span class="k">Pipeline value</span><b>${inr(open.reduce((n, l) => n + (l.valuePaise || 0), 0))}</b><span class="small muted">estimated fees, open leads</span></div>
@@ -221,7 +228,7 @@ export const renderCrm = (view) => {
       <div class="kpi ${waiting.length ? "warn" : ""}"><span class="k">Website enquiries: first reply</span><b>${fmtHours(medianReply)}</b><span class="small muted">median, last 30 days · ${waiting.length} awaiting reply</span></div>
       <div class="kpi"><span class="k">Held call → appointment</span><b>${callToAppointment}</b><span class="small muted">${appointedAfterCall} of ${heldLeads.length} held calls</span></div>
     </div>
-    <div class="toolbar"><div class="seg">${[["board", "Board"], ["today", "Follow-ups"], ["table", "All leads"], ["reviews", `Estimator reviews${data.reviews.length ? ` (${data.reviews.length})` : ""}`]].map(([id, l]) => `<button type="button" data-view="${id}" class="${ui.view === id ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="toolbar"><div class="seg">${[["overview", "Overview"], ["board", "Board"], ["needs", `Needs follow-up${needs.length ? ` (${needs.length})` : ""}`], ["today", "Follow-ups"], ["table", "All leads"], ["reviews", `Estimator reviews${data.reviews.length ? ` (${data.reviews.length})` : ""}`]].map(([id, l]) => `<button type="button" data-view="${id}" class="${ui.view === id ? "on" : ""}">${l}</button>`).join("")}</div>
       <label class="search">${icon("search", 15)}<input type="search" data-q placeholder="Search leads" value="${esc(ui.q)}"></label>
       <select data-owner aria-label="Owner">${optionsHTML(team().map((m) => ({ id: m.id, label: m.name })), ui.owner, { blank: "Anyone" })}</select></div>
     <div data-body></div>`);
@@ -229,6 +236,15 @@ export const renderCrm = (view) => {
 
   const draw = () => {
     const list = visible();
+    if (ui.view === "overview") {
+      body.innerHTML = insightsHTML() || emptyState({ iconName: "users", title: "No leads yet", text: "Import a list, add a lead, or wait for website enquiries." });
+      return;
+    }
+    if (ui.view === "needs") {
+      const rows = list.filter(needsFollowUp).sort((a, b) => followRank(a) - followRank(b) || (a.nextActionAt || "").localeCompare(b.nextActionAt || ""));
+      body.innerHTML = rows.length ? `<div class="rows">${rows.map((l) => `<div class="trow clickable" data-lead="${l.id}"><span class="${followRank(l) === 0 ? "late" : ""}" style="width:120px">${l.nextActionAt ? fmtDate(l.nextActionAt) : followRank(l) === 1 ? "Never reached" : "No next step"}</span><b>${esc(l.company)}</b><span class="muted small grow">${esc(l.nextAction || l.contactName || "")}</span><span class="muted small">${esc(l.phone || "")}</span></div>`).join("")}</div>` : emptyState({ iconName: "check", title: "Nothing needs chasing", text: "Every open lead has a next step in the future." });
+      return;
+    }
     if (ui.view === "reviews") {
       body.innerHTML = reviewsHTML();
       return;
@@ -254,6 +270,11 @@ export const renderCrm = (view) => {
   root.addEventListener("click", (e) => {
     const t = e.target;
     if (t.closest("[data-new]")) return openLead(null);
+    if (t.closest("[data-import]")) return openImport();
+    if (t.closest("[data-plan]")) return openPlanCalls();
+    if (t.closest("[data-dupes]")) return openDuplicates();
+    const vl = t.closest("[data-view-link]");
+    if (vl) { e.preventDefault(); ui.view = vl.dataset.viewLink; return app.render(); }
     const v = t.closest("[data-view]");
     if (v) { ui.view = v.dataset.view; $$("[data-view]", root).forEach((b) => b.classList.toggle("on", b === v)); return draw(); }
     const m = t.closest("[data-lead-menu]");

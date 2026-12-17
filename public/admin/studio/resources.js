@@ -212,6 +212,31 @@ const thisWeek = () => {
   const enquiries = data.leads.filter((l) => (l.createdAt || "").slice(0, 10) >= since).length;
   return { enquiries, proposals, signed, since };
 };
+
+const LEAD_CHANNELS = [
+  ["Google Business Profile and reviews", "Keep categories (Architect, Interior designer), service area and real project photos current. Ask every client at handover for a review: https://g.page/r/CRCytf9WdvprEBE/review. Local searches are decided mostly here."],
+  ["Builders and developers", "Residential projects still under construction need sales-gallery, show-flat and common-area design. Start from the public K-RERA project register and the builders' association directories, then Import list."],
+  ["Commercial openings", "New cafes, clinics, salons and showrooms are visible before they open: shuttered units being fitted out, Instagram opening announcements, Google Maps new listings. Walk in and leave a card with the project page link."],
+  ["NRI families", "Mangalorean and Kasaragod families abroad building or renovating at home. Offer the free Home Project Clarity Consultation by video call; community and alumni groups are where they ask for recommendations."],
+  ["Referral partners", "Structural consultants, contractors, lawyers, valuers and bankers meet people the week they buy a plot. Agree a simple way to introduce clients, then thank them when a project signs."],
+  ["Your own website", "Cost guides and the estimator already send enquiries into the CRM. Reply to every website enquiry within the hour; the CRM shows the median first-reply time."],
+];
+const TEMPLATES = [
+  ["First message (WhatsApp)", "Hello {name}, this is {me} from Vanilla & Somethin', an architecture and interior studio in Mangaluru. We design homes and commercial spaces and saw {why}. Could I send you two or three relevant projects? There is no obligation."],
+  ["Follow-up after a quote", "Hello {name}, following up on the quote we shared on {date}. Happy to walk you through any line or adjust the scope. Would a short call this week suit you?"],
+];
+const leadsPanel = () => `<div class="panel" id="leads"><h2 class="panel-title">Getting leads</h2>
+  <p class="small muted">Where to look for qualified enquiries, and the loop that turns a list into booked calls. Nothing here guarantees results; keep what brings signed work and drop the rest, using the source table above.</p>
+  <div class="mini-list">${LEAD_CHANNELS.map(([t, d], i) => `<div class="mini"><span class="pill">${i + 1}</span><span><b>${esc(t)}</b> <span class="small muted block">${esc(d)}</span></span></div>`).join("")}</div>
+  <h3 class="subhead">Work the list</h3>
+  <div class="mini-list"><div class="mini"><span><b>1. Import</b> <span class="small muted block">CRM, Import list: paste or upload a sheet with a Company column. Rows already in the CRM are blocked, and each row shows whether it looks like a fit.</span></span></div>
+  <div class="mini"><span><b>2. Plan calls</b> <span class="small muted block">CRM, Plan calls: books an intro call on every untouched new lead, a few a day per owner, working days only.</span></span></div>
+  <div class="mini"><span><b>3. Chase</b> <span class="small muted block">CRM, Needs follow-up: overdue, never reached and no-next-step leads, in that order. Log every call so the overview shows how far leads get.</span></span></div></div>
+  <p><a class="btn small" href="#/crm">Open the CRM</a></p>
+  <h3 class="subhead">Message starters</h3>
+  ${TEMPLATES.map(([t, body], i) => `<div class="mini"><span><b>${esc(t)}</b> <span class="small muted block">${esc(body)}</span></span><button type="button" class="btn small" data-copy="${i}">Copy</button></div>`).join("")}
+</div>`;
+
 const insightsPanel = () => {
   const b = bod();
   const t = thisWeek();
@@ -282,7 +307,13 @@ export const renderResources = (view) => {
       ${warnings.length ? `<div class="mini-list">${warnings.map(([t, s]) => `<div class="mini"><span><b>${esc(t)}</b> <span class="small muted block">${esc(s)}</span></span></div>`).join("")}</div>` : '<p class="small muted">No lever flagged yet. Add your goal above, and log enquiries with a source and outcome in the CRM.</p>'}
       <h3 class="subhead">Where enquiries come from, and which sign</h3>
       ${own.sources.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Source</th><th class="num">Enquiries</th><th class="num">Signed</th></tr></thead><tbody>${own.sources.map(([s, x]) => `<tr><td>${esc(s)}</td><td class="num">${x.n}</td><td class="num">${x.won}</td></tr>`).join("")}</tbody></table></div><p class="small muted">Give more of your week to the source that signs, not the one that only enquires.</p>` : '<p class="small muted">No enquiries in the CRM in this period.</p>'}
-    </div>${whoPanel()}${insightsPanel()}`);
+    </div>${leadsPanel()}${whoPanel()}${insightsPanel()}`);
+
+  root.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-copy]");
+    if (!c) return;
+    navigator.clipboard?.writeText(TEMPLATES[Number(c.dataset.copy)][1]).then(() => toast("Copied."), () => toast("Couldn't copy. Select the text instead.", { error: true }));
+  });
 
   root.addEventListener("change", (e) => {
     const el = e.target;
