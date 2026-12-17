@@ -256,26 +256,55 @@
         "status": "draft",
         "category": "Commercial - Cafe",
         "location": "Khobar, Saudi Arabia",
-        "year": "",
-        "client": "",
-        "area": "",
+        "year": "2026",
+        "client": "Cafe Mezze",
+        "area": "150 sqft",
         "projectStatus": "Scope to confirm",
-        "summary": "Cafe project in Khobar, Saudi Arabia.",
-        "seoDescription": "Mezze Cafe project in Khobar by Vanilla & Somethin'. Project details and design scope to be confirmed.",
+        "summary": "A double-height boutique cafe in Khobar blending contemporary minimalism with subtle Najdi-inspired geometric screens and warm brass accents.",
+        "seoDescription": "Mezze Cafe in Khobar, Saudi Arabia by Vanilla & Somethin'. A compact double-height cafe pairing soft slate-blue plaster, timber joinery, and brass details.",
         "cover": {
           "src": "/uploads/2026/12/gemini-generated-image-d26dd2d760de93e4-ff1b01.jpg",
-          "alt": "Gemini Generated Image d26dd2d760de93e4"
+          "alt": "Interior view of Mezze Cafe in Khobar showing the backlit Arabic calligraphy logo on a slate-blue plaster wall, curved lounge seating, patterned floor tiles, and the double-height service counter with geometric lattice screens."
         },
-        "body": "Project scope, client attribution, year, services delivered and approved project imagery to be added before publication.",
+        "body": "Mezze Cafe is a compact, double-height coffee shop in Khobar, Saudi Arabia. Designed by Vanilla & Somethin', the space translates traditional regional geometry into a quiet, contemporary interior built around light, texture, and vertical proportion.\n\nDesign Approach\nWith a modest floor footprint, the design relies on the tall ceiling volume to create a sense of openness. Perforated upper screens with triangular and rectangular cutouts filter light across the upper mezzanine and facade, casting subtle shifting shadows throughout the day. On the main feature wall, the backlit Arabic wordmark sits cleanly against a soft blue-grey plaster finish, anchoring the lounge seating area.\n\nMaterials & Palette\nA restrained palette balances cool architectural tones with warm tactile surfaces:\n\nWall Finishes: Soft slate-blue textured plaster contrasted with crisp off-white paneling around the service bay.\n\nFlooring: Monochrome patterned ceramic tiles that define the floor plane and handle high foot traffic.\n\nJoinery & Furniture: Light natural oak counter trims, glass-top bistro tables, and pale upholstered seating that keep the compact room visually light.\n\nMetalwork & Reflections: Stepped bronze-tinted mirror arches behind the espresso bar, paired with linear brass pendant lighting and matching wall sconces to add depth and warmth.\n\nStorefront & Spatial Flow\nThe exterior maintains continuity with the interior through a perforated slate-blue facade screen framing the signage above the double-height glazed entrance. Inside, circulation flows directly from the doorway past the lounge bench and high-top seating toward the compact service counter, maximizing seating capacity without crowding the floor.",
         "tags": [
           "Cafe design",
-          "Restaurant interiors",
-          "Food and beverage",
-          "Khobar"
+          "Commercial interiors",
+          "Boutique cafe",
+          "Khobar",
+          "Saudi Arabia",
+          "Interior architecture",
+          "Retail design",
+          "Vanilla & Somethin'"
         ],
-        "gallery": [],
+        "gallery": [
+          {
+            "src": "/uploads/2026/12/mezza-cafe-design-presentation-2-6d2c94.jpg",
+            "alt": "MEZZA cafe design Presentation (2)",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/gemini-generated-image-b608f171859b5e28-10ce8a.jpg",
+            "alt": "Gemini Generated Image b608f171859b5e28",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/mezza-cafe-design-presentation-3-f2b498.jpg",
+            "alt": "MEZZA cafe design Presentation (3)",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          },
+          {
+            "src": "/uploads/2026/12/gemini-generated-image-24f43035e6029f96-a9a6ec.jpg",
+            "alt": "Gemini Generated Image 24f43035e6029f96",
+            "kind": "photo",
+            "mediaType": "image/jpeg"
+          }
+        ],
         "layout": "Simple page",
-        "updatedAt": "2026-12-17T12:09:23.493Z"
+        "updatedAt": "2026-12-17T12:23:24.832Z"
       },
       {
         "id": "155c224a09",
