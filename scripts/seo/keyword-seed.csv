@@ -1,8 +1,11 @@
 keyword,market,language,intent,priority,landing_page
-architects in Mangalore,Karnataka,India,English,commercial,high,/seo/
-best architects in Mangalore,Karnataka,India,English,commercial,high,/seo/
-residential architects in Mangalore,Karnataka,India,English,commercial,high,/seo/
-interior designers in Mangalore,Karnataka,India,English,commercial,high,/seo/
+architects in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+best architects in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+residential architects in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+interior designers in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+architects and interior designers in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+interior designers in Mangalore,Karnataka,India,English,commercial,high,/locations/mangalore/
+best interior designers in Mangalore,Karnataka,India,English,commercial,medium,/locations/mangalore/
 interior design cost in Mangalore,Karnataka,India,English,informational,high,/interior-design-cost-karnataka/
 house construction cost in Karnataka,Karnataka,India,English,informational,high,/house-construction-cost-karnataka/
 house construction cost per sq ft in Karnataka,Karnataka,India,English,informational,high,/house-construction-cost-karnataka/
