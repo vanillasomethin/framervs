@@ -211,6 +211,12 @@
         ],
         "gallery": [
           {
+            "src": "/uploads/2026/12/aestra-6-ae4c1f.jpg",
+            "alt": "aestra (6)",
+            "kind": "photo",
+            "mediaType": "image/png"
+          },
+          {
             "src": "/uploads/2026/12/aestra-3-35c119.jpg",
             "alt": "aestra (3)",
             "kind": "photo",
@@ -237,7 +243,11 @@
         ],
         "layout": "Showcase",
         "design": "Photo story",
-        "updatedAt": "2026-12-17T11:13:05.996Z"
+        "updatedAt": "2026-12-17T12:12:15.688Z",
+        "video": {
+          "src": "/media/2026/ab546856ddd6-aestra-aesthetics.mp4",
+          "type": "video/mp4"
+        }
       },
       {
         "id": "mezze-cafe-khobar",
