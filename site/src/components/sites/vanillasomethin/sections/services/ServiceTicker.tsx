@@ -56,7 +56,7 @@ export function ServiceTicker({ text, image }: { text: string; image: string }) 
             <li key={i} className="flex shrink-0 items-center justify-center gap-10 overflow-hidden">
               <div className="relative h-6 w-20 shrink-0 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image} alt="" className="absolute inset-0 block h-full w-full object-cover" />
+                <img src={image} alt="" width={80} height={24} className="absolute inset-0 block h-full w-full object-cover" />
               </div>
               <p className="font-grotesk text-base leading-6 font-normal whitespace-pre text-vs-bg uppercase">{text}</p>
             </li>

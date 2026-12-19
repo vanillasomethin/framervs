@@ -30,7 +30,7 @@ export function FloatingImage({
           viewport={{ once: true, amount: 0.5 }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+          <img src={src} alt="" width={280} height={320} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         </motion.div>
       </motion.div>
     </div>
