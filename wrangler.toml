@@ -28,10 +28,10 @@ run_worker_first = ["/.netlify/functions/*", "/media/*", "/team", "/team/", "/te
 binding = "STUDIO_BUCKET"
 bucket_name = "vanillasometh-studio"
 
-# Preview environments receive an isolated R2 bucket, never the production studio bucket.
-# Omitting bucket_name lets Cloudflare provision a preview-scoped resource.
-[[previews.r2_buckets]]
-binding = "STUDIO_BUCKET"
+# Keep the Worker Preview isolated from the production R2 bucket.
+# Static pages can be previewed without studio storage; R2-backed admin/media routes
+# are intentionally not available in this preview until a dedicated staging bucket exists.
+previews = {}
 
 # Daily PageSpeed Insights check, 05:00 UTC.
 [triggers]
