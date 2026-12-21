@@ -48,6 +48,7 @@ This file is supplementary machine-readable site navigation. It is not a substit
 - [Flute-Case](https://www.vanillasometh.in/project-showcase/flutecase/): Commercial office project.
 - [Fair-Fly](https://www.vanillasometh.in/project-showcase/fair-fly/): Commercial retail project.
 - [Coco Meltdown](https://www.vanillasometh.in/project-showcase/coco-meltdown/): Commercial cafe project.
+- [Mezze Cafe](https://www.vanillasometh.in/project-showcase/mezze-cafe-khobar/): Boutique cafe project in Khobar, Saudi Arabia.
 - [Pipe Nova](https://www.vanillasometh.in/project-showcase/pipe-nova/): Commercial retail project.
 - [Artwist Salon](https://www.vanillasometh.in/project-showcase/artwist-salon/): Commercial salon project.
 - [Aestra Clinic](https://www.vanillasometh.in/project-showcase/aestra-clinic-riyadh/): Commercial healthcare interior project in Riyadh, Saudi Arabia.
