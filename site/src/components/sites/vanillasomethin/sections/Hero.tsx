@@ -16,8 +16,12 @@ export function Hero() {
       id="section-hero"
       className="vs-frame relative z-[3] flex min-h-[90vh] flex-col items-center justify-center gap-10 overflow-x-clip bg-vs-bg px-5 pt-[120px] pb-10 min-[810px]:pt-[140px] min-[810px]:pb-[100px] min-[1440px]:px-[100px]"
     >
+      {/* The H1 says what and where for search; the slogan stays the visual headline. */}
+      <h1 className="-mb-6 text-center font-inter text-sm leading-6 font-light tracking-[0.12em] text-vs-fg uppercase min-[810px]:text-base">
+        {HERO.h1}
+      </h1>
       <CharReveal
-        as="h1"
+        as="h2"
         trigger="mount"
         text={HERO.headline}
         className="w-[calc(100%+40px)] text-center font-grotesk text-[58px] leading-[1.1] font-bold tracking-[0.01em] text-vs-inverse min-[810px]:w-full min-[810px]:text-[100px] min-[1440px]:text-[120px]"
