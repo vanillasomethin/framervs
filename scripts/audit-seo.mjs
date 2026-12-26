@@ -52,6 +52,16 @@ for (const slug of ["30x40-house-construction-cost", "40x60-house-construction-c
 const costGuideBuilder = fs.readFileSync(path.resolve(process.cwd(), "scripts/seo/build-cost-guides.mjs"), "utf8");
 if (!costGuideBuilder.includes('href="/house-construction-cost-karnataka/"')) errors.push("Cost guide series: construction cost guide cross-link missing");
 
+const mangaloreLocation = read("locations/mangalore/index.html");
+for (const [href, label] of [
+  ["/30x40-house-construction-cost/", "30×40 house construction cost"],
+  ["/40x60-house-construction-cost/", "40×60 house construction cost"]
+]) {
+  if (!mangaloreLocation.includes(`href="${href}"`) || !mangaloreLocation.includes(label)) {
+    errors.push(`locations/mangalore/index.html: plot-size cost resource missing for ${label}`);
+  }
+}
+
 const sitemapFiles = ["sitemap.xml", "sitemap-pages.xml", "sitemap-locations.xml", "sitemap-projects.xml", "sitemap-cms.xml"];
 for (const file of sitemapFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
