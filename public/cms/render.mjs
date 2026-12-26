@@ -431,9 +431,9 @@ ${shop ? '<script src="/cms/shop.js" defer></script>' : ""}
 // Pages
 // ---------------------------------------------------------------------------
 
-const img = (image, cls = "") =>
+const img = (image, cls = "", width, height) =>
   image?.src && safeUrl(image.src)
-    ? `<img${cls ? ` class="${cls}"` : ""} src="${escapeHTML(safeUrl(image.src))}" alt="${escapeHTML(image.alt || "")}" loading="lazy">`
+    ? `<img${cls ? ` class="${cls}"` : ""} src="${escapeHTML(safeUrl(image.src))}" alt="${escapeHTML(image.alt || "")}"${width && height ? ` width="${width}" height="${height}"` : ""} loading="lazy">`
     : "";
 
 const postCard = (post) => `<a class="card" href="/blog/${escapeHTML(post.slug)}/">
@@ -445,7 +445,7 @@ const postCard = (post) => `<a class="card" href="/blog/${escapeHTML(post.slug)}
 </div></a>`;
 
 const projectCard = (project) => `<a class="card" href="${escapeHTML(projectPath(project))}">
-<div class="thumb">${img(project.cover)}</div>
+<div class="thumb">${img(project.cover, "", 1200, 900)}</div>
 <div class="body">
 <div class="meta">${[project.category, project.location, project.year].filter(Boolean).map((v) => `<span>${escapeHTML(v)}</span>`).join("")}</div>
 <h2>${escapeHTML(project.title)}</h2>
