@@ -40,8 +40,21 @@ for (const name of ["sitemap-pages.xml", "sitemap-projects.xml", "sitemap-locati
   for (const m of xml.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)) listedElsewhere.add(m[1]);
 }
 const cmsUrls = sitemapPaths(cms).filter((path) => !listedElsewhere.has(path));
+// lastmod is the record's own last edit, not the build date: Google ignores lastmod when
+// every URL claims to change on every deploy. A listing page takes its newest item's date.
+const edited = new Map();
+for (const items of Object.values(cms)) {
+  if (!Array.isArray(items)) continue;
+  for (const it of items) if (it?.slug && /^\d{4}-\d{2}-\d{2}/.test(it.updatedAt || "")) edited.set(it.slug, it.updatedAt.slice(0, 10));
+}
+const lastmodOf = (path) => {
+  const own = edited.get(path.split("/").filter(Boolean).pop());
+  if (own) return own;
+  const inside = cmsUrls.filter((p) => p !== path && p.startsWith(path)).map(lastmodOf).sort();
+  return inside.pop() || today;
+};
 const cmsEntries = cmsUrls
-  .map((path) => `<url>\n<loc>${SITE_URL}${path}</loc>\n<lastmod>${today}</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>`)
+  .map((path) => `<url>\n<loc>${SITE_URL}${path}</loc>\n<lastmod>${lastmodOf(path)}</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>`)
   .join("\n");
 const cmsSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cmsEntries}\n</urlset>\n`;
 await writeFile(join(publicDir, "sitemap-cms.xml"), cmsSitemap);
