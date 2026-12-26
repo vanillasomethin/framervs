@@ -37,14 +37,21 @@ const rich = (nodes) =>
     .map((n) => (n.type === "h" ? `<h5 class="rt-h">${esc(n.text)}</h5>` : `<p class="rt-p">${n.lead ? `<strong>${esc(n.lead)}</strong><br>` : ""}${esc(n.text)}</p>`))
     .join("");
 
-const photo = (src, cls = "") => (src ? `<div class="ph ${cls}"><img src="${esc(src)}" alt="" loading="lazy"></div>` : `<div class="ph empty ${cls}">Photo</div>`);
+// img: a source string or an admin image ({ src, focus, fit }): focus is the point kept in view, fit "contain" never crops.
+const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
+const photo = (img, cls = "") => {
+  const { src, focus, fit } = typeof img === "string" ? { src: img } : img || {};
+  if (!src) return `<div class="ph empty ${cls}">Photo</div>`;
+  const style = [fit === "contain" ? "object-fit:contain" : "", focus && FOCUS.test(focus) ? `object-position:${focus}` : ""].filter(Boolean).join(";");
+  return `<div class="ph ${cls}"><img src="${esc(src)}" alt="" loading="lazy"${style ? ` style="${style}"` : ""}></div>`;
+};
 // A gallery item: photo, looping video, or a 3D model (shown as a labelled tile; the live page lets visitors turn it).
 const tile = (m, cls = "") =>
   m.kind === "video"
     ? `<div class="ph ${cls}"><video src="${esc(m.src)}" muted loop playsinline autoplay preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>`
     : m.kind === "model"
       ? `<div class="ph empty ${cls}">3D model · ${esc(m.alt || "drag to rotate on the live page")}</div>`
-      : photo(m.src, cls);
+      : photo(m, cls);
 
 const CSS = `
 @font-face{font-family:"Space Grotesk";src:url("/sites/vanillasomethin/fonts/space-grotesk-latin-var.woff2") format("woff2");font-weight:300 700;font-display:swap}
@@ -97,7 +104,7 @@ export const renderShowcasePreview = (project) => {
     if (!src || g.kind === "document" || g.mediaType === "application/pdf") return [];
     if (g.kind === "model" || g.mediaType === "model/gltf-binary" || /\.glb(\?.*)?$/i.test(src)) return [{ src, kind: "model", alt: g.alt }];
     if (g.kind === "video" || /^video\//.test(g.mediaType || "") || /\.(mp4|webm)(\?.*)?$/i.test(src)) return [{ src, kind: "video", alt: g.alt }];
-    return IMAGE.test(src) ? [{ src }] : [];
+    return IMAGE.test(src) ? [{ src, focus: g.focus, fit: g.fit }] : [];
   });
   const behindAt = media.findIndex((m) => !m.kind);
   const cover = p.cover?.src || "";
@@ -107,17 +114,17 @@ export const renderShowcasePreview = (project) => {
     const firstHeading = blocks.findIndex((b) => /^#{1,6}\s/.test(b));
     const overviewBlocks = blocks.slice(0, firstHeading === -1 ? 0 : firstHeading);
     const storyBody = storyNodes(blocks.slice(overviewBlocks.length).join("\n\n"));
-    const behind = behindAt === -1 ? "" : media[behindAt].src;
+    const behind = behindAt === -1 ? null : media[behindAt];
     const gallery = media.filter((_, i) => i !== behindAt);
     const [g1, g2, g3, ...rest] = gallery;
   const main = `<section class="frame">
 <h1 class="cs-title">${esc(title)}</h1>
 <p class="body cs-desc">${esc(p.summary)}</p>
-${p.video?.src ? `<div class="ph cs-cover"><video src="${esc(p.video.src)}" poster="${esc(cover)}" muted loop playsinline autoplay style="width:100%;height:100%;object-fit:cover"></video></div>` : photo(cover, "cs-cover")}
+${p.video?.src ? `<div class="ph cs-cover"><video src="${esc(p.video.src)}" poster="${esc(cover)}" muted loop playsinline autoplay style="width:100%;height:100%;object-fit:cover"></video></div>` : photo(p.cover, "cs-cover")}
 <div class="cs-row"><h5 class="h5" style="color:var(--muted)">[OVERVIEW]</h5><div><p class="body">${esc(overviewBlocks.map(clean).join(" "))}</p>
 <div class="facts">${facts.map(([k, v]) => `<div><p class="body">${k}</p><h5 class="h5">${esc(v || "–")}</h5></div>`).join("")}</div></div></div>
 </section>
-<section class="frame">${photo(behind || cover, "cs-behind")}
+<section class="frame">${photo(behind || p.cover, "cs-behind")}
 <div class="cs-story"><h5 class="h5" style="color:var(--muted)">[BEHIND THE DESIGN]</h5><div>${rich(storyBody)}</div></div></section>
 <section class="frame"><div class="cs-gallery">${g1 ? tile(g1, "full") : ""}${g2 ? tile(g2, "tall") : ""}${g3 ? tile(g3, "tall") : ""}${rest.map((m) => tile(m, "full")).join("")}</div></section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head>
