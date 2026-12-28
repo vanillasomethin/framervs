@@ -27,6 +27,27 @@ async function accessToken() {
   if (!response.ok || !data.access_token) throw new Error(data.error_description || data.error || "Google token refresh failed.");
   return data.access_token;
 }
+// Dashboard dates are logged in US/Pacific. An update starts on the entry that says it was
+// released ("Released the ... update on December 2, 2026" or the time of that entry); one that is
+// only preannounced has no start yet.
+const pacific = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+const parseIncidents = (list) => (Array.isArray(list) ? list : [])
+  .filter((i) => i.service_name === "Ranking")
+  .map((i) => {
+    const name = String(i.external_desc || "").trim();
+    const type = /issue/i.test(name) ? "bug" : /discover/i.test(name) ? "discover" : /spam/i.test(name) ? "spam" : /review/i.test(name) ? "reviews" : /helpful/i.test(name) ? "helpful" : /core/i.test(name) ? "core" : "other";
+    const updates = (i.updates || []).slice().sort((a, b) => String(a.when).localeCompare(String(b.when)));
+    const released = updates.find((u) => /^Released\b/i.test(u.text || ""));
+    const onDate = released && /\bon ([A-Z][a-z]+ \d{1,2}, \d{4})/.exec(released.text);
+    let start = null;
+    if (onDate) start = new Date(`${onDate[1]} 12:00 UTC`).toISOString().slice(0, 10);
+    else if (released) start = pacific(released.when);
+    else if (type === "bug" || !updates.some((u) => /^Preannounced\b/i.test(u.text || ""))) start = pacific(i.begin);
+    return { id: String(i.uri || i.id || "").replace(/^incidents\//, ""), name, type, start, end: i.end ? pacific(i.end) : null, announced: start ? undefined : pacific(i.begin) };
+  })
+  .filter((u) => u.id && u.name);
+exports.parseIncidents = parseIncidents;
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed." });
   if (!authorized(event)) return json(401, { error: "Your admin session has expired. Log in again." });
@@ -58,6 +79,17 @@ exports.handler = async (event) => {
       return json(502, { error: error.message });
     }
   }
+  // Google's Search Status Dashboard (ranking updates and ranking bugs, newest year), for the
+  // update check. Public data; no Google credentials needed.
+  if (body.action === "updates") {
+    try {
+      const r = await fetch("https://status.search.google.com/incidents.json", { headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error(`Google's dashboard returned ${r.status}.`);
+      return json(200, { updates: parseIncidents(await r.json()) });
+    } catch (error) {
+      return json(502, { error: error.message });
+    }
+  }
   try {
     const token = await accessToken();
     const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
@@ -75,7 +107,7 @@ exports.handler = async (event) => {
       const dimensions = Array.isArray(body.dimensions) ? body.dimensions.filter((d) => allowedDimensions.includes(d)).slice(0, 2) : ["date"];
       if (!siteUrl || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || !dimensions.length) return json(400, { error: "Choose a Search Console property and valid date range." });
       const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-      const response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: dimensions.length > 1 ? 2500 : 250, dataState: "final" }) });
+      const response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: dimensions.length > 1 ? 2500 : dimensions[0] === "date" ? 1000 : 250, dataState: "final" }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error?.message || "Search Analytics query failed.");
       return json(200, { rows: data.rows || [], responseAggregationType: data.responseAggregationType || null });
