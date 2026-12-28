@@ -43,3 +43,6 @@ public/icons/
 # Cloudflare: wrangler dev state and local secrets
 .wrangler/
 .dev.vars
+
+# Google AI Radar skill (/search) working folder: reports, snapshots, optional API keys
+google-ai-radar/
