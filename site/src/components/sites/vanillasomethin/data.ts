@@ -12,6 +12,7 @@ export const NAV_LINKS = [
 ] as const;
 
 export const HERO = {
+  h1: "Architects & interior designers in Mangalore",
   headline: "PURE. PLAYFUL. PURPOSEFUL",
   cta: { label: "BOOK A CONSULTATION", href: "/contact/" },
   ticker: ["ARCHITECTS", "DESIGNERS", "VISIONARIES"],
@@ -19,7 +20,7 @@ export const HERO = {
 
 export const ABOUT = {
   label: "[ABOUT]",
-  intro: "Where Functionality Meets Aesthetic, Your Architectural Journey Starts Here.",
+  intro: "An Architecture and Interior Design Studio in Mangalore, Where Functionality Meets Aesthetic.",
   reveal:
     "WE ARE VANILLA & SOMETHIN. DESIGNERS OF SPACE, STORYTELLERS OF SIMPLICITY. OUR WORK CAPTURES THE SUBTLE TENSION BETWEEN STRUCTURE AND SOUL, WHERE THE ORDINARY TURNS EXTRAORDINARY.",
   cta: { label: "SEE OUR WORKS", href: "/project-showcase/" },
