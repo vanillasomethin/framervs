@@ -72,7 +72,10 @@ export function SiteFooter() {
               </svg>
               <p>{FOOTER.madeWith}</p>
             </div>
-            <p className="leading-[1.5]">{FOOTER.copyright}</p>
+            <div className="flex flex-col gap-1 leading-[1.5] min-[810px]:items-end">
+              <p>{FOOTER.registration}</p>
+              <p>{FOOTER.copyright}</p>
+            </div>
           </div>
         </div>
       </footer>

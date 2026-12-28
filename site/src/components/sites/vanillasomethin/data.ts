@@ -235,4 +235,5 @@ export const FOOTER = {
   wordmark: "VANILLA&SOMETHIN'",
   madeWith: "Designed by Hisham Khalid",
   copyright: "© 2026 Vanilla & Somethin'. All rights reserved.",
+  registration: "Council of Architecture Reg. No. CA/2023/15863",
 };
