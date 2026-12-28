@@ -9,7 +9,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isShowcaseProject, publishedProjects, renderAllPages, sitemapPaths, SITE_URL } from "../public/cms/render.mjs";
+import { isShowcaseProject, publishedLists, publishedPosts, publishedProducts, publishedProjects, publishedUpdates, renderAllPages, sitemapPaths, SITE_URL } from "../public/cms/render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -47,10 +47,18 @@ for (const items of Object.values(cms)) {
   if (!Array.isArray(items)) continue;
   for (const it of items) if (it?.slug && /^\d{4}-\d{2}-\d{2}/.test(it.updatedAt || "")) edited.set(it.slug, it.updatedAt.slice(0, 10));
 }
+// A listing page changes when any item it lists changes, including showcase projects that
+// live at /project-showcase/ (listed in sitemap-projects.xml, not here).
+const listed = {
+  "/projects/": publishedProjects(cms),
+  "/blog/": publishedPosts(cms),
+  "/updates/": publishedUpdates(cms),
+  "/shop/": [...publishedProducts(cms), ...publishedLists(cms)],
+};
 const lastmodOf = (path) => {
   const own = edited.get(path.split("/").filter(Boolean).pop());
-  if (own) return own;
-  const inside = cmsUrls.filter((p) => p !== path && p.startsWith(path)).map(lastmodOf).sort();
+  if (own && !listed[path]) return own;
+  const inside = (listed[path] || []).map((it) => edited.get(it.slug)).filter(Boolean).sort();
   return inside.pop() || today;
 };
 const cmsEntries = cmsUrls
@@ -58,6 +66,18 @@ const cmsEntries = cmsUrls
   .join("\n");
 const cmsSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cmsEntries}\n</urlset>\n`;
 await writeFile(join(publicDir, "sitemap-cms.xml"), cmsSitemap);
+
+// The hand-kept project sitemap gets each project's real last edit too (build time only;
+// the committed file stays a plain URL list).
+const projectsSitemapFile = join(publicDir, "sitemap-projects.xml");
+const projectsSitemap = await readFile(projectsSitemapFile, "utf8").catch(() => "");
+if (projectsSitemap) {
+  const dated = projectsSitemap.replace(/<url><loc>([^<]+)<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?<\/url>/g, (whole, loc) => {
+    const date = edited.get(new URL(loc).pathname.split("/").filter(Boolean).pop());
+    return date ? `<url><loc>${loc}</loc><lastmod>${date}</lastmod></url>` : whole;
+  });
+  if (dated !== projectsSitemap) await writeFile(projectsSitemapFile, dated);
+}
 
 const sitemapFile = join(publicDir, "sitemap.xml");
 const sitemap = await readFile(sitemapFile, "utf8");
