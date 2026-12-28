@@ -17,7 +17,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="vs-body text-vs-fg">{label}</p>
-      <h5 className="vs-h5 text-vs-fg">{value}</h5>
+      <p className="vs-h5 text-vs-fg">{value}</p>
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
 
         <div className="mt-10 flex flex-col gap-5 min-[810px]:flex-row min-[810px]:gap-0">
           <Reveal className="min-[810px]:flex-1">
-            <h5 className="vs-h5 text-vs-muted">[OVERVIEW]</h5>
+            <h2 className="vs-h5 text-vs-muted">[OVERVIEW]</h2>
           </Reveal>
           <Reveal className="flex flex-col gap-10 min-[810px]:flex-1">
             {/* The CMS overview paragraph; empty for most projects but still spaced, as in the source. */}
@@ -120,7 +120,7 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
         </div>
         <div className="mt-10 flex flex-col gap-5 min-[810px]:gap-10 min-[1200px]:flex-row min-[1200px]:gap-5">
           <Reveal className="min-[1200px]:flex-1">
-            <h5 className="vs-h5 text-vs-muted">[BEHIND THE DESIGN]</h5>
+            <h2 className="vs-h5 text-vs-muted">[BEHIND THE DESIGN]</h2>
           </Reveal>
           <Reveal className="w-full min-[1200px]:w-[680px] min-[1200px]:shrink-0">
             <RichText nodes={project.behind} />
@@ -182,6 +182,7 @@ export function ProjectDetail({ project, others, commercial = [] }: { project: P
 
       {/* Other projects */}
       <section className="vs-frame pt-[112px] pb-[60px] min-[810px]:pt-[236px] min-[810px]:pb-[100px]">
+        <h2 className="sr-only">Other projects</h2>
         <Marquee text="Other project" />
         <div className="mt-[72px] grid grid-cols-1 gap-5 px-10 min-[810px]:mt-20 min-[810px]:grid-cols-2 min-[1200px]:px-5">
           {others.map((p) => (

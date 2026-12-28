@@ -17,9 +17,9 @@ export function RichText({ nodes }: { nodes: RichNode[] }) {
         }
         if (n.type === "h5") {
           return (
-            <h5 key={i} className={`vs-h5 text-vs-fg ${i > 0 ? "mt-10" : ""} ${n.bold ? "font-bold" : ""}`}>
+            <h3 key={i} className={`vs-h5 text-vs-fg ${i > 0 ? "mt-10" : ""} ${n.bold ? "font-bold" : ""}`}>
               {n.text}
-            </h5>
+            </h3>
           );
         }
         return (

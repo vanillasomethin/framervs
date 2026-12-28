@@ -38,14 +38,14 @@ export function WorkCard({ work, priority = false }: { work: Work; priority?: bo
         </div>
         <div className="absolute top-1/2 left-0 hidden h-[55px] w-full -translate-y-1/2 items-center px-6 backdrop-blur-[5px] min-[810px]:flex">
           <p className="vs-body shrink-0 text-vs-card-text">{work.client}</p>
-          <h4 className="min-w-0 flex-1 text-center font-grotesk text-[24px] leading-[1.3] font-medium tracking-[0.01em] text-vs-card-text">
+          <h3 className="min-w-0 flex-1 text-center font-grotesk text-[24px] leading-[1.3] font-medium tracking-[0.01em] text-vs-card-text">
             {work.title}
-          </h4>
+          </h3>
           <p className="vs-body shrink-0 text-vs-card-text">{work.category}</p>
         </div>
       </div>
       <div className="min-[810px]:hidden">
-        <h5 className="vs-h5 text-vs-fg">{work.title}</h5>
+        <h3 className="vs-h5 text-vs-fg">{work.title}</h3>
         <p className="font-inter text-[12px] leading-[18px] font-light text-vs-fg">{work.category}</p>
       </div>
     </a>
