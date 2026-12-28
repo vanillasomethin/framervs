@@ -123,9 +123,9 @@ export const verdict = ({ focus, cmp, overlaps, size, brand, flags }) => {
   const f = flags || {};
   const spam = ["manual", "security", "scaled", "reputation", "expired", "links"].filter((k) => f[k]);
   if (spam.length) return { v: "PANIC", why: "A spam-policy match, manual action or security issue outweighs everything else.", move: f.manual ? "Fix what the manual action names, then request a review in Search Console." : f.security ? "Clean up the security issue, then request a review in Search Console." : "Remove or rework the pages or links that match the policy.", dont: "Don't publish more pages of the same kind to make up the traffic." };
+  if (f.technical || f.move) return { v: "GET TO WORK", why: f.technical ? "A technical change (indexing, robots.txt, server errors) explains drops that look like an update." : "URLs changed in the month before; Google says rankings can fluctuate while it recrawls.", move: f.technical ? "Fix the indexing or crawl problem in Search Console's Page indexing report." : "Check every old URL 301s to its new one and resubmit the sitemap.", dont: "Don't blame the update for a technical cause." };
   if (overlaps.some((u) => u.type === "bug")) return { v: "LET IT PLAY OUT", why: "A ranking bug Google logged covers this date; the drop may have nothing to do with the site.", move: `Re-check after the bug window plus a week.`, dont: "Don't change pages while Google's own systems were misbehaving." };
   if (cmp.status !== "done") return { v: "LET IT PLAY OUT", why: cmp.status === "nodata" ? "There is no Search Console data for the weeks Google's method compares." : `${focus.name} has not settled: ${cmp.note}.`, move: cmp.recheck ? `Re-check on ${fmtDate(cmp.recheck)}.` : "Re-check once Google marks the rollout complete, plus a week.", dont: "Don't change pages while an update is still rolling out: you lose the evidence of what it did." };
-  if (f.technical || f.move) return { v: "GET TO WORK", why: f.technical ? "A technical change (indexing, robots.txt, server errors) explains drops that look like an update." : "URLs changed in the month before; Google says rankings can fluctuate while it recrawls.", move: f.technical ? "Fix the indexing or crawl problem in Search Console's Page indexing report." : "Check every old URL 301s to its new one and resubmit the sitemap.", dont: "Don't blame the update for a technical cause." };
   if (cmp.clicks > -NORMAL_BAND) return { v: "LET IT PLAY OUT", why: `Clicks moved ${sign(cmp.clicks)}: within the range most sites move in an update week.`, move: `Keep improving pages as planned; look again after the next update.`, dont: "Don't rewrite pages in reaction to normal re-sorting." };
   if (cmp.lastYear != null && cmp.lastYear <= -NORMAL_BAND && Math.abs(cmp.lastYear - cmp.clicks) <= 10) return { v: "LET IT PLAY OUT", why: `The same weeks last year fell ${sign(cmp.lastYear)}: this looks seasonal, not the update.`, move: "Compare with Google Trends for the main topics before acting.", dont: "Don't treat a seasonal dip as a penalty." };
   if (size === "small") return { v: "LET IT PLAY OUT", why: "The pages that lost clicks moved three places or fewer, Google's \"no need to take drastic action\" case.", move: "Re-check after the next update.", dont: "Don't take drastic action for small position changes." };
@@ -177,7 +177,7 @@ export const mountUpdateCheck = (box, { seoApi, params, escapeHTML: esc }) => {
       <div id="uc-out" style="margin-top:14px"></div>
     </div>`;
   const out = $(box, "#uc-out"), msg = $(box, "#uc-msg"), run = $(box, "#uc-run");
-  let state = null;
+  let state = null, lastSite = "";
   const flags = {};
 
   const draw = () => {
@@ -227,6 +227,8 @@ export const mountUpdateCheck = (box, { seoApi, params, escapeHTML: esc }) => {
   run.addEventListener("click", async () => {
     const p = params();
     if (!p.siteUrl) { msg.textContent = "Connect Google and choose a property first."; return; }
+    // Checklist answers belong to one site: never carry them to another property.
+    if (p.siteUrl !== lastSite) { for (const k of Object.keys(flags)) delete flags[k]; lastSite = p.siteUrl; }
     run.disabled = true; msg.textContent = "Loading Google's update list and 16 months of Search Console data…";
     try {
       const today = new Date().toISOString().slice(0, 10);
