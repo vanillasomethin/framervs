@@ -1,0 +1,1240 @@
+{
+  "generatedAt": "2026-12-28T09:55:08.874Z",
+  "commit": "2b4962b6714ea2253ee1286cae8349d7e7fa031a",
+  "runUrl": "https://github.com/vanillasomethin/framervs/actions/runs/52269985781",
+  "rendered": {
+    "pages": 38,
+    "errors": [],
+    "warnings": [],
+    "results": [
+      {
+        "url": "https://www.vanillasometh.in/",
+        "status": 200,
+        "title": "Mangalore Architects & Interiors | Vanilla & Somethin'",
+        "description": "Architecture and interior design studio in Mangalore designing homes, offices, cafes and retail spaces across coastal Karnataka, Kerala and the Gulf.",
+        "canonical": "https://www.vanillasometh.in/",
+        "h1": "Architects & interior designers in Mangalore"
+      },
+      {
+        "url": "https://www.vanillasometh.in/home-project-clarity/",
+        "status": 200,
+        "title": "Home Project Clarity | Vanilla & Somethin' Mangalore",
+        "description": "Plan your home, renovation or interiors with clarity. Get structured guidance on scope, budget, design decisions and project oversight from Vanilla & Somethin'.",
+        "canonical": "https://www.vanillasometh.in/home-project-clarity/",
+        "h1": "Your home project, with more clarity and fewer surprises."
+      },
+      {
+        "url": "https://www.vanillasometh.in/seo/",
+        "status": 200,
+        "title": "Architecture Studio in Mangalore | Vanilla & Somethin'",
+        "description": "Architecture and interior design studio in Mangalore for homes, workplaces, retail and hospitality across Karnataka and Kerala.",
+        "canonical": "https://www.vanillasometh.in/seo/",
+        "h1": "Architecture studio in Mangalore · Interiors · Spatial design"
+      },
+      {
+        "url": "https://www.vanillasometh.in/residential-architecture/",
+        "status": 200,
+        "title": "House Design Architects in Mangalore | Vanilla & Somethin'",
+        "description": "House design in Mangalore: new homes, duplex and rental homes, NRI homes and renovations, from the brief and site study to working drawings.",
+        "canonical": "https://www.vanillasometh.in/residential-architecture/",
+        "h1": "Residential architects in Mangalore · House design"
+      },
+      {
+        "url": "https://www.vanillasometh.in/interior-design/",
+        "status": 200,
+        "title": "Interior Designers in Mangalore | Vanilla & Somethin'",
+        "description": "Interior design in Mangalore for homes, apartments, renovations and commercial spaces: layouts, joinery, lighting, finishes and buildable drawings.",
+        "canonical": "https://www.vanillasometh.in/interior-design/",
+        "h1": "Interior designers in Mangalore · Homes · Apartments · Commercial"
+      },
+      {
+        "url": "https://www.vanillasometh.in/commercial-design/",
+        "status": 200,
+        "title": "Commercial Architecture & Interiors | Vanilla & Somethin'",
+        "description": "Architecture and commercial interior design for cafes, restaurants, kiosks, showrooms, retail stores and offices in Mangalore, coastal Karnataka and Kerala.",
+        "canonical": "https://www.vanillasometh.in/commercial-design/",
+        "h1": "Commercial architects & interior designers in Mangalore · Retail · Hospitality · Workplace"
+      },
+      {
+        "url": "https://www.vanillasometh.in/landscape-design/",
+        "status": 200,
+        "title": "Landscape Design in Mangalore | Vanilla & Somethin'",
+        "description": "Landscape design for gardens, courtyards, terraces, rooftop spaces and outdoor environments in Mangalore, coastal Karnataka and Kerala.",
+        "canonical": "https://www.vanillasometh.in/landscape-design/",
+        "h1": "Landscape design in Mangalore · Gardens · Outdoor spaces"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-management/",
+        "status": 200,
+        "title": "Project Coordination & Dashboards | Vanilla & Somethin'",
+        "description": "In-house project dashboards organise design milestones, tasks, approvals, decisions and budget updates, with architects retaining responsibility for review.",
+        "canonical": "https://www.vanillasometh.in/project-management/",
+        "h1": "Better project visibility, built into the way we work."
+      },
+      {
+        "url": "https://www.vanillasometh.in/contact/",
+        "status": 200,
+        "title": "Contact Mangalore Architects | Vanilla & Somethin'",
+        "description": "Start a home, interior or commercial design project with Vanilla & Somethin'. Share your brief and we will reply with next steps and a consultation slot.",
+        "canonical": "https://www.vanillasometh.in/contact/",
+        "h1": "GET IN TOUCH"
+      },
+      {
+        "url": "https://www.vanillasometh.in/team.html",
+        "status": 200,
+        "title": "Our Architects & Designers | Vanilla & Somethin' Team",
+        "description": "Meet Ar. Hisham Khalid, Ar. Zeba Ali Khan and the Vanilla & Somethin' team designing homes, workplaces and commercial interiors from Mangalore.",
+        "canonical": "https://www.vanillasometh.in/team.html",
+        "h1": "TEAM"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/",
+        "status": 200,
+        "title": "Architecture & Interior Projects | Vanilla & Somethin'",
+        "description": "Selected homes, apartments, offices, cafes, salons and retail interiors by Vanilla & Somethin' in Mangalore, Kerala and Saudi Arabia.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/",
+        "h1": "Dive into our works"
+      },
+      {
+        "url": "https://www.vanillasometh.in/estimator/",
+        "status": 200,
+        "title": "House Construction Cost Estimator | Vanilla & Somethin'",
+        "description": "Estimate house construction and interior design costs in Karnataka. Explore an indicative project budget and compare architect fee models.",
+        "canonical": "https://www.vanillasometh.in/estimator/",
+        "h1": "Pricing"
+      },
+      {
+        "url": "https://www.vanillasometh.in/nri-home-design/",
+        "status": 200,
+        "title": "NRI Home Design in Mangalore & Kerala | Vanilla & Somethin'",
+        "description": "Plan a home in Mangalore, Kasaragod or Kerala from abroad with design support, remote coordination and clear project milestones.",
+        "canonical": "https://www.vanillasometh.in/nri-home-design/",
+        "h1": "NRI home design in Mangalore & Kerala · Architecture · Interiors"
+      },
+      {
+        "url": "https://www.vanillasometh.in/renovation-and-short-stay-design/",
+        "status": 200,
+        "title": "Home Renovation & Holiday Home Design | Vanilla & Somethin'",
+        "description": "Plan a home renovation, holiday home, homestay or short-stay interior with a Mangalore design studio. Scope depends on property, location and intended use.",
+        "canonical": "https://www.vanillasometh.in/renovation-and-short-stay-design/",
+        "h1": "Home renovation & holiday home design in Mangalore · Airbnb · Homestays"
+      },
+      {
+        "url": "https://www.vanillasometh.in/permits-and-licensing-support/",
+        "status": 200,
+        "title": "Building Permits & K-SMART Support | Vanilla & Somethin'",
+        "description": "Architectural drawings and design coordination for permits, K-SMART and commercial fit-outs in Karnataka and Kerala.",
+        "canonical": "https://www.vanillasometh.in/permits-and-licensing-support/",
+        "h1": "Building permit drawings · K-SMART · Karnataka & Kerala"
+      },
+      {
+        "url": "https://www.vanillasometh.in/house-construction-cost-karnataka/",
+        "status": 200,
+        "title": "House Construction Cost Karnataka 2026 | Mangalore",
+        "description": "Explore house construction cost in Karnataka, Mangalore per-square-foot rates, sample budgets, inclusions, exclusions and planning advice for 2026.",
+        "canonical": "https://www.vanillasometh.in/house-construction-cost-karnataka/",
+        "h1": "House construction cost in Karnataka: a practical 2026 guide"
+      },
+      {
+        "url": "https://www.vanillasometh.in/interior-design-cost-karnataka/",
+        "status": 200,
+        "title": "Interior Design Cost Karnataka | Vanilla & Somethin'",
+        "description": "Visual guide to Karnataka interior design costs, 2BHK and 3BHK budgets, modular kitchens, wardrobes and finish choices.",
+        "canonical": "https://www.vanillasometh.in/interior-design-cost-karnataka/",
+        "h1": "Interior Design Cost in Karnataka: A Practical Guide"
+      },
+      {
+        "url": "https://www.vanillasometh.in/home-project-clarity-consultation/",
+        "status": 200,
+        "title": "Home Project Clarity Consultation | Mangalore Architects",
+        "description": "A free first-step consultation to clarify scope, budget drivers and next steps before you commit to a full home project in Mangalore, Karnataka.",
+        "canonical": "https://www.vanillasometh.in/home-project-clarity-consultation/",
+        "h1": "Home Project Clarity Consultation"
+      },
+      {
+        "url": "https://www.vanillasometh.in/architect-engineer-contractor-roles/",
+        "status": 200,
+        "title": "Architect vs Engineer vs Contractor: Who Does What",
+        "description": "Who does what on a home build: architect, structural engineer, MEP consultant, contractor and project manager roles, and questions to ask.",
+        "canonical": "https://www.vanillasometh.in/architect-engineer-contractor-roles/",
+        "h1": "Architect, engineer, contractor or designer: who does what on your home?"
+      },
+      {
+        "url": "https://www.vanillasometh.in/compare-construction-quotations/",
+        "status": 200,
+        "title": "How to Compare Construction Quotations (Free Tool)",
+        "description": "Compare construction quotations fairly with a free side-by-side worksheet. Check scope, measurement basis, exclusions and red flags before you decide.",
+        "canonical": "https://www.vanillasometh.in/compare-construction-quotations/",
+        "h1": "How to compare construction quotations without being overcharged"
+      },
+      {
+        "url": "https://www.vanillasometh.in/home-budget-allocation/",
+        "status": 200,
+        "title": "How to Split a Home Budget: Construction vs Interiors",
+        "description": "Split a home budget between construction and interiors with three illustrative ₹1 crore scenarios, a planning sequence and FAQs for Mangalore homeowners.",
+        "canonical": "https://www.vanillasometh.in/home-budget-allocation/",
+        "h1": "How to allocate a home budget between construction and interiors"
+      },
+      {
+        "url": "https://www.vanillasometh.in/home-renovation-planning-checklist/",
+        "status": 200,
+        "title": "Home Renovation Planning Checklist | Mangalore Guide",
+        "description": "A practical checklist for renovating an existing house in coastal Karnataka. Assess the building, define scope in writing, plan budget and sequence.",
+        "canonical": "https://www.vanillasometh.in/home-renovation-planning-checklist/",
+        "h1": "Home renovation planning checklist"
+      },
+      {
+        "url": "https://www.vanillasometh.in/architect-fees-karnataka/",
+        "status": 200,
+        "title": "Architect Fees in Karnataka: Scope and Deliverables",
+        "description": "Understand architect fee structures in Karnataka, the deliverables at each design stage, common exclusions and the questions to ask when comparing proposals.",
+        "canonical": "https://www.vanillasometh.in/architect-fees-karnataka/",
+        "h1": "Architect fees: what you are paying for and how to compare them"
+      },
+      {
+        "url": "https://www.vanillasometh.in/duplex-rental-home-design/",
+        "status": 200,
+        "title": "Designing a Home with Rental Units | Duplex Guide",
+        "description": "Plan a home with rental units in Karnataka: feasibility, duplex layouts, rental-friendly design, lifecycle costs, budgeting and approvals for owners.",
+        "canonical": "https://www.vanillasometh.in/duplex-rental-home-design/",
+        "h1": "Designing a duplex or home with rental units"
+      },
+      {
+        "url": "https://www.vanillasometh.in/locations/mangalore/",
+        "status": 200,
+        "title": "Architects & Interior Designers in Mangalore | Vanilla & Somethin'",
+        "description": "Architects and interior designers in Mangalore (Mangaluru): house design, home interiors and selected commercial projects, with real Kadri and Falnir work.",
+        "canonical": "https://www.vanillasometh.in/locations/mangalore/",
+        "h1": "Architects and interior designers in Mangalore."
+      },
+      {
+        "url": "https://www.vanillasometh.in/locations/kasaragod/",
+        "status": 200,
+        "title": "Architects & Interior Designers in Kasaragod | Vanilla & Somethin'",
+        "description": "Planning a home or interior in Kasaragod, Kerala? A Mangalore studio on monsoon, laterite, Kerala building rules and coastal limits, with planning guides.",
+        "canonical": "https://www.vanillasometh.in/locations/kasaragod/",
+        "h1": "Architects & interior designers in Kasaragod"
+      },
+      {
+        "url": "https://www.vanillasometh.in/locations/coastal-karnataka/",
+        "status": 200,
+        "title": "Coastal Karnataka Design Studio | Vanilla & Somethin'",
+        "description": "Mangalore-based architects and interior designers for suitable projects across coastal Karnataka, with climate-aware design and clear project scope.",
+        "canonical": "https://www.vanillasometh.in/locations/coastal-karnataka/",
+        "h1": "Architects & interior designers in coastal Karnataka"
+      },
+      {
+        "url": "https://www.vanillasometh.in/locations/kerala/",
+        "status": 200,
+        "title": "Architecture & Interiors in Kerala | Vanilla & Somethin'",
+        "description": "A Mangalore architecture studio with residential design experience in Kerala. Explore our work and discuss project scope, location and site coordination.",
+        "canonical": "https://www.vanillasometh.in/locations/kerala/",
+        "h1": "Architects & interior designers for homes in Kerala"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/nord-terra/",
+        "status": 200,
+        "title": "Nord Terra House, Kozhikode Residence | Vanilla & Somethin'",
+        "description": "Nord Terra House, Kozhikode, Kerala (2024): a calm residence of stone, wood and lime-washed surfaces, shaped by sculpted natural light and quiet geometry.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/nord-terra/",
+        "h1": "Nord Terra House"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/bnb/",
+        "status": 200,
+        "title": "BNB House Interiors, Kadri Mangalore | Vanilla & Somethin'",
+        "description": "BNB House: a 2025 residential interior design project in Kadri, Mangalore by Vanilla & Somethin'. Project overview, design approach and photographs.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/bnb/",
+        "h1": "BNB House"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/koan/",
+        "status": 200,
+        "title": "Koan House Interiors, Mangalore | Vanilla & Somethin'",
+        "description": "Koan House in Kadri, Mangalore (2025): a minimal residential interior using natural and indirect light, balanced proportions and calm, essential forms.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/koan/",
+        "h1": "Koan House"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/mak/",
+        "status": 200,
+        "title": "MAK Park Square, Mangalore | Vanilla & Somethin'",
+        "description": "MAK Park Square, Mangalore (2025): compact apartment interiors with multifunctional furniture, hidden storage and a calm, neutral, textured palette.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/mak/",
+        "h1": "MAK Park Square"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/seiko-hyper/",
+        "status": 200,
+        "title": "Seiko Hypermarket, Dammam | Vanilla & Somethin'",
+        "description": "Seiko Hypermarket, Dammam, Saudi Arabia (2025): a supermarket layout with intuitive circulation, clear signage and lighting that lifts product visibility.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/seiko-hyper/",
+        "h1": "Seiko Hypermarket"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/flutecase/",
+        "status": 200,
+        "title": "Flute-Case Office Interiors, Mangalore | Vanilla & Somethin'",
+        "description": "Flute-Case, Mangalore (2025): an office interior for Rapid Solution Pvt. Ltd. with fluted textures, a calm minimal palette and zoned planning for focus.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/flutecase/",
+        "h1": "Flute-Case"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/fair-fly/",
+        "status": 200,
+        "title": "Fair-Fly Pop-Up Kiosk, Mangalore | Vanilla & Somethin'",
+        "description": "Fair-Fly for Sorbete, Mangalore (2025): a modular outdoor popsicle pop-up kiosk with a bright brand palette, lightweight parts and quick installation.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/fair-fly/",
+        "h1": "Fair-Fly"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/coco-meltdown/",
+        "status": 200,
+        "title": "Coco Meltdown Cafe Interior, Al Khobar | Vanilla & Somethin'",
+        "description": "Coco Meltdown for Dip'N'Melt, Al Khobar (2024): a chocolate cafe interior with fluid curves, a rich brown and gold palette and glossy, warm lighting.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/coco-meltdown/",
+        "h1": "Coco Meltdown"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/pipe-nova/",
+        "status": 200,
+        "title": "Pipe Nova Retail, Mangalore | Vanilla & Somethin'",
+        "description": "Pipe Nova for Sorbete, Falnir, Mangalore (2025): an industrial retail interior where exposed pipes, metal frames and focused light form the brand identity.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/pipe-nova/",
+        "h1": "Pipe Nova"
+      },
+      {
+        "url": "https://www.vanillasometh.in/project-showcase/artwist-salon/",
+        "status": 200,
+        "title": "Artwist Salon Interior Design, Kochi | Vanilla & Somethin'",
+        "description": "Artwist Salon in Kochi, Kerala (2025): a salon interior with soft curves, warm flattering light and an efficient flow from styling stations to the wash area.",
+        "canonical": "https://www.vanillasometh.in/project-showcase/artwist-salon/",
+        "h1": "Artwist Salon"
+      }
+    ]
+  },
+  "lighthouse": {
+    "mobile": {
+      "generatedAt": "2026-12-28T09:54:12.218Z",
+      "formFactor": "mobile",
+      "lighthouse": "12.8.2",
+      "pages": [
+        {
+          "url": "https://www.vanillasometh.in/",
+          "scores": {
+            "performance": 85,
+            "accessibility": 90,
+            "best-practices": 96,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 4186.216000000001,
+            "cls": 0.008431483423477056,
+            "tbtMs": 20,
+            "fcpMs": 1772.5505,
+            "speedIndexMs": 1772.5505,
+            "bytes": 953795
+          },
+          "failing": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "display": "4.2 s"
+            },
+            {
+              "id": "errors-in-console",
+              "title": "Browser errors were logged to the console",
+              "display": ""
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "display": "6.3 s"
+            },
+            {
+              "id": "largest-contentful-paint-element",
+              "title": "Largest Contentful Paint element",
+              "display": "4,190 ms"
+            },
+            {
+              "id": "aria-prohibited-attr",
+              "title": "Elements use prohibited ARIA attributes",
+              "display": ""
+            },
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "offscreen-images",
+              "title": "Defer offscreen images",
+              "display": "Est savings of 174 KiB"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 237 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "dom-size",
+              "title": "Avoid an excessive DOM size",
+              "display": "1,499 elements"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/locations/mangalore/",
+          "scores": {
+            "performance": 99,
+            "accessibility": 95,
+            "best-practices": 96,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 1832.0743000000004,
+            "cls": 0,
+            "tbtMs": 0,
+            "fcpMs": 1525.3532,
+            "speedIndexMs": 1525.3532,
+            "bytes": 119641
+          },
+          "failing": [
+            {
+              "id": "errors-in-console",
+              "title": "Browser errors were logged to the console",
+              "display": ""
+            },
+            {
+              "id": "mainthread-work-breakdown",
+              "title": "Minimize main-thread work",
+              "display": "4.4 s"
+            },
+            {
+              "id": "bootup-time",
+              "title": "Reduce JavaScript execution time",
+              "display": "3.9 s"
+            },
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "1 resource found"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 10 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 4 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/project-showcase/",
+          "scores": {
+            "performance": 86,
+            "accessibility": 94,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 3895.9180000000006,
+            "cls": 0.004914078522229958,
+            "tbtMs": 31.5,
+            "fcpMs": 2152.7160000000003,
+            "speedIndexMs": 2152.7160000000003,
+            "bytes": 3854533
+          },
+          "failing": [
+            {
+              "id": "first-contentful-paint",
+              "title": "First Contentful Paint",
+              "display": "2.2 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "display": "3.9 s"
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "display": "5.1 s"
+            },
+            {
+              "id": "largest-contentful-paint-element",
+              "title": "Largest Contentful Paint element",
+              "display": "3,900 ms"
+            },
+            {
+              "id": "aria-prohibited-attr",
+              "title": "Elements use prohibited ARIA attributes",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "total-byte-weight",
+              "title": "Avoid enormous network payloads",
+              "display": "Total size was 3,764 KiB"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "modern-image-formats",
+              "title": "Serve images in next-gen formats",
+              "display": "Est savings of 2,385 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 2,804 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/project-showcase/nord-terra/",
+          "scores": {
+            "performance": 93,
+            "accessibility": 94,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 3138.7970000000005,
+            "cls": 0.004859292892300535,
+            "tbtMs": 17.5,
+            "fcpMs": 1678.3969000000002,
+            "speedIndexMs": 1678.3969000000002,
+            "bytes": 765541
+          },
+          "failing": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "display": "3.1 s"
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "display": "4.3 s"
+            },
+            {
+              "id": "largest-contentful-paint-element",
+              "title": "Largest Contentful Paint element",
+              "display": "3,140 ms"
+            },
+            {
+              "id": "aria-prohibited-attr",
+              "title": "Elements use prohibited ARIA attributes",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 221 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            },
+            {
+              "id": "image-delivery-insight",
+              "title": "Improve image delivery",
+              "display": "Est savings of 290 KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "title": "LCP request discovery",
+              "display": ""
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/house-construction-cost-karnataka/",
+          "scores": {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 2147.0273999999995,
+            "cls": 0,
+            "tbtMs": 0,
+            "fcpMs": 1538.6917999999998,
+            "speedIndexMs": 1538.6917999999998,
+            "bytes": 42903
+          },
+          "failing": [
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "1 resource found"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 10 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 4 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/contact/",
+          "scores": {
+            "performance": 84,
+            "accessibility": 93,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 3668.5443,
+            "cls": 0.004406688608447112,
+            "tbtMs": 39,
+            "fcpMs": 3123.4454,
+            "speedIndexMs": 3123.4454,
+            "bytes": 427892
+          },
+          "failing": [
+            {
+              "id": "first-contentful-paint",
+              "title": "First Contentful Paint",
+              "display": "3.1 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "display": "3.7 s"
+            },
+            {
+              "id": "largest-contentful-paint-element",
+              "title": "Largest Contentful Paint element",
+              "display": "3,670 ms"
+            },
+            {
+              "id": "aria-prohibited-attr",
+              "title": "Elements use prohibited ARIA attributes",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "display": "Est savings of 14 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render blocking requests",
+              "display": "Est savings of 910 ms"
+            }
+          ]
+        }
+      ]
+    },
+    "desktop": {
+      "generatedAt": "2026-12-28T09:55:06.296Z",
+      "formFactor": "desktop",
+      "lighthouse": "12.8.2",
+      "pages": [
+        {
+          "url": "https://www.vanillasometh.in/",
+          "scores": {
+            "performance": 98,
+            "accessibility": 91,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 1080.4525000000003,
+            "cls": 0.017913222191481306,
+            "tbtMs": 0,
+            "fcpMs": 603.21,
+            "speedIndexMs": 603.21,
+            "bytes": 941992
+          },
+          "failing": [
+            {
+              "id": "aria-prohibited-attr",
+              "title": "Elements use prohibited ARIA attributes",
+              "display": ""
+            },
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 115 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 396 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "dom-size",
+              "title": "Avoid an excessive DOM size",
+              "display": "1,499 elements"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 39 KiB"
+            },
+            {
+              "id": "forced-reflow-insight",
+              "title": "Forced reflow",
+              "display": ""
+            },
+            {
+              "id": "image-delivery-insight",
+              "title": "Improve image delivery",
+              "display": "Est savings of 214 KiB"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "display": "Est savings of 14 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/locations/mangalore/",
+          "scores": {
+            "performance": 100,
+            "accessibility": 95,
+            "best-practices": 96,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 464.5979,
+            "cls": 0.00011264308330818846,
+            "tbtMs": 0,
+            "fcpMs": 424.4887,
+            "speedIndexMs": 424.4887,
+            "bytes": 119642
+          },
+          "failing": [
+            {
+              "id": "errors-in-console",
+              "title": "Browser errors were logged to the console",
+              "display": ""
+            },
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "1 resource found"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 10 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 4 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/project-showcase/",
+          "scores": {
+            "performance": 99,
+            "accessibility": 98,
+            "best-practices": 96,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 902.8927249999998,
+            "cls": 0.019251469968062273,
+            "tbtMs": 0,
+            "fcpMs": 548.4664500000001,
+            "speedIndexMs": 548.4664500000001,
+            "bytes": 4718760
+          },
+          "failing": [
+            {
+              "id": "errors-in-console",
+              "title": "Browser errors were logged to the console",
+              "display": ""
+            },
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "total-byte-weight",
+              "title": "Avoid enormous network payloads",
+              "display": "Total size was 4,608 KiB"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "modern-image-formats",
+              "title": "Serve images in next-gen formats",
+              "display": "Est savings of 2,385 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 3,897 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            },
+            {
+              "id": "image-delivery-insight",
+              "title": "Improve image delivery",
+              "display": "Est savings of 3,878 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render blocking requests",
+              "display": "Est savings of 80 ms"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/project-showcase/nord-terra/",
+          "scores": {
+            "performance": 99,
+            "accessibility": 98,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 929.245075,
+            "cls": 0.019737165144095816,
+            "tbtMs": 0,
+            "fcpMs": 695.9976000000001,
+            "speedIndexMs": 695.9976000000001,
+            "bytes": 765629
+          },
+          "failing": [
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "uses-responsive-images",
+              "title": "Properly size images",
+              "display": "Est savings of 152 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            },
+            {
+              "id": "image-delivery-insight",
+              "title": "Improve image delivery",
+              "display": "Est savings of 123 KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "title": "LCP request discovery",
+              "display": ""
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "display": "Est savings of 14 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render blocking requests",
+              "display": "Est savings of 140 ms"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/house-construction-cost-karnataka/",
+          "scores": {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 475.60709999999995,
+            "cls": 0,
+            "tbtMs": 0,
+            "fcpMs": 425.8674,
+            "speedIndexMs": 425.8674,
+            "bytes": 42906
+          },
+          "failing": [
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "1 resource found"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 10 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 4 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            }
+          ]
+        },
+        {
+          "url": "https://www.vanillasometh.in/contact/",
+          "scores": {
+            "performance": 99,
+            "accessibility": 98,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "lcpMs": 789.4129999999999,
+            "cls": 0.013038000662869715,
+            "tbtMs": 0,
+            "fcpMs": 696.9767999999999,
+            "speedIndexMs": 696.9767999999999,
+            "bytes": 427873
+          },
+          "failing": [
+            {
+              "id": "heading-order",
+              "title": "Heading elements are not in a sequentially-descending order",
+              "display": ""
+            },
+            {
+              "id": "uses-long-cache-ttl",
+              "title": "Serve static assets with an efficient cache policy",
+              "display": "2 resources found"
+            },
+            {
+              "id": "render-blocking-resources",
+              "title": "Eliminate render-blocking resources",
+              "display": "Est savings of 0 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "display": "Est savings of 114 KiB"
+            },
+            {
+              "id": "legacy-javascript",
+              "title": "Avoid serving legacy JavaScript to modern browsers",
+              "display": "Est savings of 24 KiB"
+            },
+            {
+              "id": "robots-txt",
+              "title": "robots.txt is not valid",
+              "display": "1 error found"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "display": "Est savings of 38 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree",
+              "display": ""
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render blocking requests",
+              "display": "Est savings of 180 ms"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
