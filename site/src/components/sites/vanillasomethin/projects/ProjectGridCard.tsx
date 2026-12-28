@@ -24,7 +24,7 @@ export function ProjectGridCard({ project, priority = false }: { project: Projec
         </div>
       </div>
       <div className="mt-3 flex flex-col min-[810px]:flex-row min-[810px]:items-start min-[810px]:gap-5">
-        <h5 className="vs-h5 min-w-0 text-vs-fg min-[810px]:flex-1">{project.name}</h5>
+        <h2 className="vs-h5 min-w-0 text-vs-fg min-[810px]:flex-1">{project.name}</h2>
         <p className="shrink-0 font-inter text-[12px] leading-[18px] font-light text-vs-fg">{project.category}</p>
       </div>
     </a>

@@ -15,14 +15,14 @@ export function OtherProjectCard({ project }: { project: Project }) {
         </div>
         <div className="absolute top-1/2 left-0 hidden h-[55px] w-full -translate-y-1/2 items-center gap-2 px-6 backdrop-blur-[5px] min-[810px]:flex">
           <p className="vs-body shrink-0 text-vs-card-text">{project.client}</p>
-          <h4 className="min-w-0 flex-1 text-center font-grotesk text-[24px] leading-[1.3] font-medium tracking-[0.01em] text-vs-card-text">
+          <h3 className="min-w-0 flex-1 text-center font-grotesk text-[24px] leading-[1.3] font-medium tracking-[0.01em] text-vs-card-text">
             {project.name}
-          </h4>
+          </h3>
           <p className="vs-body shrink-0 text-vs-card-text">{project.category}</p>
         </div>
       </div>
       <div className="mt-3 min-[810px]:hidden">
-        <h5 className="vs-h5 text-vs-fg">{project.name}</h5>
+        <h3 className="vs-h5 text-vs-fg">{project.name}</h3>
         <p className="font-inter text-[12px] leading-[18px] font-light text-vs-fg">{project.category}</p>
       </div>
     </a>

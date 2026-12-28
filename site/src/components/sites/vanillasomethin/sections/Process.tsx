@@ -44,7 +44,7 @@ function ProcessCard({ step }: { step: Step }) {
         <span className="font-inter text-[20px] leading-[30px] font-light text-vs-muted min-[810px]:hidden">
           {step.n}
         </span>
-        <h5 className="vs-h5 text-vs-fg max-[809px]:hidden">{step.n}</h5>
+        <p className="vs-h5 text-vs-fg max-[809px]:hidden">{step.n}</p>
       </div>
       <div className="flex flex-col gap-5 min-[810px]:flex-row">
         <div className="relative h-[180px] w-full shrink-0 overflow-hidden rounded-lg min-[810px]:h-[520px] min-[810px]:w-[400px]">
