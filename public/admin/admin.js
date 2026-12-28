@@ -9,6 +9,7 @@ import { renderShowcasePreview } from "/cms/showcase-preview.mjs";
 import { escapeHTML, slugify, formatDate, renderBlogPost, renderProject, projectPath, isShowcaseProject, renderUpdates, renderShopProduct, renderShopList, AFFILIATE } from "/cms/render.mjs";
 import { session, SESSION_KEY, app, $, $$, clone, uid, api, toast } from "./core.js";
 import { editPhoto } from "./photo-editor.js";
+import { mountUpdateCheck } from "./update-check.js";
 import { data as studio, loadAll, refresh, sync, onData, hasPendingChanges, meId, team, setMe, isoDate } from "./studio/data.js";
 import { icon, drawerIsOpen } from "./studio/ui.js";
 import { renderDashboard as renderStudioDashboard } from "./studio/dashboard.js";
@@ -1428,6 +1429,7 @@ const renderSEO = (view) => {
       </div>
       <div id="opp-out" style="margin-top:14px"></div>
     </div>
+    <div id="seo-update-check"></div>
     <div class="notice warn" style="margin-top:18px">This is Google Search Console data only. Business Profile metrics are not connected. Your Google OAuth app is currently in Testing; its refresh token may expire after 7 days.</div>`;
   const status = $("#seo-status", view);
   const property = $("#seo-property", view);
@@ -1483,6 +1485,7 @@ const renderSEO = (view) => {
   mountSeoHealth($("#seo-health", view));
   mountGbpKit($("#seo-gbp", view));
   mountSeoOpportunities(view, () => ({ siteUrl: property.value, startDate: $("#seo-start", view).value, endDate: $("#seo-end", view).value }));
+  mountUpdateCheck($("#seo-update-check", view), { seoApi, escapeHTML, params: () => ({ siteUrl: property.value }) });
 };
 
 // Weekly SEO monitor (GitHub Actions -> seo-reports branch): rendered audit + Lighthouse.
