@@ -47,7 +47,7 @@ export function FaqItem({ serial, question, answer }: { serial: string; question
             className="flex min-w-0 flex-1 cursor-pointer items-start gap-5 text-left outline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-vs-fg"
           >
             <span className="vs-body shrink-0 text-vs-fg">{serial}</span>
-            <h5 className="vs-h5 min-w-0 flex-1 text-vs-fg">{question}</h5>
+            <h3 className="vs-h5 min-w-0 flex-1 text-vs-fg">{question}</h3>
           </button>
           <motion.span
             aria-hidden="true"
