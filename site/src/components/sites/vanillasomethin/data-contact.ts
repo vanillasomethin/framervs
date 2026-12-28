@@ -1,5 +1,6 @@
 // Copy for the /contact/ page, as rendered on https://vanillasomethin.framer.website/contact
-// (source quirks kept: the phone number here differs from the footer's, links carry " |").
+// (source quirk kept: links carry " |"). The phone number must match the footer and the
+// organization schema (telephone), so Google sees one consistent name, address and phone.
 
 export const CONTACT_PAGE = {
   headline: "GET IN TOUCH",

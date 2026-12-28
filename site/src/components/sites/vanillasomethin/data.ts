@@ -154,9 +154,9 @@ export const TEAM = {
   label: "MEET THE TEAM]",
   intro: "We’re a collective of curious minds: architects, designers, and builders who thrive on collaboration and thoughtful design.",
   slides: [
-    { image: `${IMG}/team-1-hisham.webp`, quote: HISHAM_QUOTE, name: "Ar. Hisham Khalid", role: "Principal Architect/Creative Strategisttional" },
+    { image: `${IMG}/team-1-hisham.webp`, quote: HISHAM_QUOTE, name: "Ar. Hisham Khalid", role: "Principal Architect/Creative Strategist" },
     { image: `${IMG}/team-2-zeba.webp`, quote: ZEBA_QUOTE, name: "Ar. Zeba Ali Khan", role: "Principal Architect/Creative Director" },
-    { image: `${IMG}/team-3-hisham.webp`, quote: HISHAM_QUOTE, name: "Ar. Hisham Khalid", role: "Principal Architect/Creative Strategisttional" },
+    { image: `${IMG}/team-3-hisham.webp`, quote: HISHAM_QUOTE, name: "Ar. Hisham Khalid", role: "Principal Architect/Creative Strategist" },
     { image: `${IMG}/team-4-zeba.webp`, quote: ZEBA_QUOTE, name: "Ar. Zeba Ali Khan", role: "Principal Architect/Creative Director" },
   ],
   arrows: { back: `${IMG}/arrow-back.svg`, next: `${IMG}/arrow-next.svg` },
@@ -235,4 +235,5 @@ export const FOOTER = {
   wordmark: "VANILLA&SOMETHIN'",
   madeWith: "Designed by Hisham Khalid",
   copyright: "© 2026 Vanilla & Somethin'. All rights reserved.",
+  registration: "Council of Architecture Reg. No. CA/2023/15863",
 };
