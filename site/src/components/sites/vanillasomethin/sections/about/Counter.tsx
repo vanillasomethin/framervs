@@ -12,7 +12,8 @@ type CounterProps = { end: number; suffix: string; label: string; text: string }
 export function Counter({ end, suffix, label, text }: CounterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
-  const [value, setValue] = useState(0);
+  // Starts at the real figure so the static HTML (and crawlers) show it; counts up from 0 when seen.
+  const [value, setValue] = useState(end);
 
   useEffect(() => {
     if (!inView) return;
@@ -29,13 +30,10 @@ export function Counter({ end, suffix, label, text }: CounterProps) {
       transition={{ type: "spring", duration: 1.2, bounce: 0 }}
     >
       <p
-        aria-label={`${end}${suffix}`}
         className="flex-1 font-grotesk text-[48px] leading-[1.27] font-bold text-vs-fg min-[810px]:text-[62px] min-[1440px]:text-[96px]"
       >
-        <span aria-hidden="true">
-          {value}
-          {suffix}
-        </span>
+        {value}
+        {suffix}
       </p>
       <div className="flex w-full flex-col gap-2.5 min-[810px]:w-[400px] min-[810px]:shrink-0">
         <p className="font-aboreto text-base leading-[1.5] text-vs-fg">{label}</p>

@@ -51,6 +51,7 @@ This file is supplementary machine-readable site navigation. It is not a substit
 - [Pipe Nova](https://www.vanillasometh.in/project-showcase/pipe-nova/): Commercial retail project.
 - [Artwist Salon](https://www.vanillasometh.in/project-showcase/artwist-salon/): Commercial salon project.
 - [Aestra Clinic](https://www.vanillasometh.in/project-showcase/aestra-clinic-riyadh/): Commercial healthcare interior project in Riyadh, Saudi Arabia.
+- [Mezze Cafe](https://www.vanillasometh.in/project-showcase/mezze-cafe-khobar/): Commercial cafe interior project in Khobar, Saudi Arabia.
 
 ## Contact
 
