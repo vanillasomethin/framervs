@@ -8,6 +8,7 @@
 import { $, $$ } from "../core.js";
 import { data, saveSettings } from "./data.js";
 import { esc, confirmBox } from "./ui.js";
+import { hourBudget } from "./fee-check.js";
 
 let defaults = null;
 const loadDefaults = async () => {
@@ -87,6 +88,9 @@ const example = (panel) => {
   const k = sch.packages.find((p) => p.id === sch.estimatorPackage) || sch.packages[0];
   const r = rateOf(sch, k);
   $("[data-fee-example]", panel).textContent = `Example: a 2,500 sq.ft house on ${k.name} is ${inr(r * 2500)} (${inr(r)}/sq.ft), or ${inr(r * 2500 * sch.highEnd.factor)} for high-end construction, before GST.`;
+  // Sense-check against the studio's own costs: how many team hours each package pays for.
+  const budgets = sch.packages.map((p) => [p, hourBudget(rateOf(sch, p) * 2500, data.settings.studioCosts)]);
+  if (budgets.some(([, h]) => h > 0)) $("[data-fee-example]", panel).textContent += ` At your studio costs and margin (Studio costs, below), a 2,500 sq.ft project pays for about ${budgets.map(([p, h]) => `${h.toLocaleString("en-IN")} team hours on ${p.id}`).join(", ")}, before direct costs such as the structural engineer. If a package takes longer than that, it loses money.`;
   sch.packages.forEach((p) => { $(`[data-pkg-rate="${p.id}"]`, panel).textContent = inr(rateOf(sch, p)); });
 };
 

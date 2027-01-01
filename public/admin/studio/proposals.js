@@ -3,17 +3,21 @@
 // stage, three scope levels, exclusions, assumptions, client responsibilities,
 // revisions, site visits, payment stages and terms.
 //
-// Fees are never calculated or suggested here. The studio enters a fee for each
+// Fees are never taken from a market scale here. The studio enters a fee for each
 // scope level; the payment schedule only splits that fee across the stages the
-// level includes. Templates are starting points to edit per project, and the
-// standard terms should be reviewed once by the studio's lawyer.
+// level includes. The cost check (fee-check.js) works out what each level costs
+// the studio to deliver, from hours the studio estimates per stage and its own
+// costs in Settings, and the fee that covers that cost at its margin. A checklist
+// of 24 points is cleared before sending. Templates are starting points to edit per
+// project, and the standard terms should be reviewed once by the studio's lawyer.
 //
 // Flow: CRM lead -> proposal -> "Mark as sent" (lead moves to Pitched, follow-up
 // in 2 days) -> "Accepted" with a chosen level -> GST quote in Billing.
 
 import { $, $$, uid, app, toast } from "../core.js";
 import { data, put, del, note, today, addDays, clientById, meName } from "./data.js";
-import { icon, esc, pill, fmtDate, optionsHTML, openDrawer, openMenu, emptyState, mount } from "./ui.js";
+import { icon, esc, pill, fmtDate, optionsHTML, openDrawer, openMenu, emptyState, mount, confirmBox } from "./ui.js";
+import { levelCost, rates, runChecklist, chargeRate, CHECKLIST } from "./fee-check.js";
 import { inr } from "./finance.js";
 import { openDoc } from "./billing.js";
 
@@ -251,8 +255,10 @@ const logOnLead = (p, text, extra = {}) => {
   put("leads", { ...lead, ...extra, activities, lastContactAt: new Date().toISOString() });
 };
 
-export const markSent = (p) => {
+export const markSent = async (p) => {
   if (!pricedLevels(p).length) { toast("Enter a fee for at least one scope level first.", { error: true }); return; }
+  const open = runChecklist(p, data.settings.studioCosts).open;
+  if (open && !(await confirmBox({ title: `${open} fee check${open === 1 ? "" : "s"} still open`, message: "Open the proposal to see them under \"Before you send\". Mark it as sent anyway?", confirmLabel: "Mark as sent" }))) return;
   const followUp = addDays(today(), FOLLOW_UP_DAYS);
   put("proposals", { ...p, status: "sent", sentAt: today() });
   const lead = leadOf(p);
@@ -297,11 +303,78 @@ export const toQuote = (p) => {
 };
 
 // ---------------------------------------------------------------------------
+// Cost check (see fee-check.js)
+
+// Roles shown in a proposal's hours grid: those with people in Settings, plus any
+// the proposal already has hours for.
+const gridRoles = (p) => {
+  const roles = rates(data.settings.studioCosts).costs.roles;
+  const used = new Set(Object.values(p.costing.hours || {}).flatMap((h) => Object.keys(h).filter((k) => Number(h[k]) > 0)));
+  return roles.filter((r) => r.count > 0 || used.has(r.id));
+};
+
+const costGridHTML = (p) => {
+  const r = rates(data.settings.studioCosts);
+  const roles = gridRoles(p);
+  const val = (v) => (v === undefined || v === null || v === "" ? "" : esc(v));
+  return `<h3>Cost check</h3>
+    <p class="muted small">Estimate the team's hours for each stage, counting meetings, presentations, coordination and travel time, and the direct costs: prints, renders, surveys, consultants, travel. Each scope level above is then costed from the stages it includes. Only you see this; it is not printed.${r.ready ? "" : ' <b>Set your studio costs in <a href="#/settings">Settings</a> first.</b>'}</p>
+    <div class="form-grid"><label class="field half"><span class="lbl">Profit margin for this proposal (%)</span><input type="number" min="0" max="80" step="1" data-cost-margin value="${val(p.costing.marginPct)}" placeholder="${esc(r.costs.marginPct)} (default)"></label>
+    <label class="field half"><span class="lbl">Contingency (%)</span><input type="number" min="0" max="50" step="1" data-cost-contingency value="${val(p.costing.contingencyPct)}" placeholder="${esc(r.costs.contingencyPct)} (default)"></label></div>
+    <div class="table-wrap"><table class="table compact"><thead><tr><th>Stage</th>${roles.map((x) => `<th class="r">${esc(x.name)} (hours)</th>`).join("")}<th class="r">Direct costs (₹)</th></tr></thead><tbody>
+    ${p.stages.map((s) => `<tr><td>${esc(s.name)}</td>${roles.map((x) => `<td class="r"><input type="number" min="0" step="1" style="width:72px" data-hours="${esc(s.id)}" data-role="${esc(x.id)}" value="${val(((p.costing.hours || {})[s.id] || {})[x.id])}" aria-label="${esc(x.name)} hours for ${esc(s.name)}"></td>`).join("")}
+      <td class="r"><input type="number" min="0" step="500" style="width:96px" data-expense="${esc(s.id)}" value="${val((p.costing.expenses || {})[s.id])}" aria-label="Direct costs for ${esc(s.name)}"></td></tr>`).join("")}
+    </tbody></table></div>`;
+};
+
+const costLineHTML = (p, l, li) => {
+  if (!rates(data.settings.studioCosts).ready) return '<span class="muted">Cost check: set studio costs in Settings.</span>';
+  const c = levelCost({ costing: p.costing, stageIds: l.stageIds, costs: data.settings.studioCosts, fee: l.feeRupees });
+  if (!c.hours) return '<span class="muted">Cost check: enter hours for this level\'s stages below.</span>';
+  const gap = c.quoted > 0
+    ? c.quoted >= c.exact
+      ? ` Quoted fee clears it (${Math.round(c.marginAtQuote)}% margin).`
+      : ` <b style="color:#a0281e">Quoted fee is ${rupee(c.difference)} short${c.marginAtQuote < 0 ? ", a loss" : ` (${Math.round(c.marginAtQuote)}% margin)`}.</b>`
+    : "";
+  const use = c.quoted !== c.recommended ? ` <button type="button" class="btn small ghost" data-use-fee="${li}" data-fee="${c.recommended}">Use ${rupee(c.recommended)}</button>` : "";
+  return `Costs ${rupee(c.total)} to deliver (${Math.round(c.hours)} h). At ${c.marginPct}% margin: ${rupee(c.recommended)}.${gap}${use}`;
+};
+
+const checkSummary = (cl) => `${cl.open ? `<b>${cl.open} of ${cl.total} still open.</b>` : `All ${cl.total} checks clear.`} Points marked "auto" are read from the proposal and your studio costs; tick the rest yourself.`;
+const checklistHTML = (cl) => `<p class="small" data-check-summary></p>
+  <div class="fee-checklist">${cl.sections.map((sec) => `<div><b class="small">${esc(sec.title)}</b>${sec.items.map((it) => `<label class="small" style="display:block"><input type="checkbox" data-item="${esc(it.id)}" ${it.auto ? "disabled" : `data-check="${esc(it.id)}"`}> ${esc(it.text)} <span class="muted" data-note="${esc(it.id)}"></span>${it.id === "p_rates" ? ' <button type="button" class="btn small ghost" data-add-rates hidden>Add your hourly rates to the terms</button>' : ""}</label>`).join("")}</div>`).join("")}</div>`;
+
+// A terms line with the additional-services rate for each costed role.
+const ratesTerm = () => {
+  const costs = data.settings.studioCosts;
+  const roles = rates(costs).costs.roles.filter((r) => r.count > 0 && r.monthlyCost > 0);
+  if (!roles.length) return "";
+  return `Additional services are charged at ${roles.map((r) => `₹${chargeRate(costs, r.id).toLocaleString("en-IN")} an hour for ${r.name.charAt(0).toLowerCase()}${r.name.slice(1)} time`).join(", ")}, plus GST.`;
+};
+
+const CHECK_IDS = new Set(CHECKLIST.flatMap((s) => s.items.map((i) => i.id)));
+const cleanCosting = (c = {}, stages) => {
+  const ids = new Set(stages.map((s) => s.id));
+  const n = (v, max) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? Math.min(max, Math.round(x * 10) / 10) : 0; };
+  const hours = {}, expenses = {}, checks = {};
+  for (const [sid, h] of Object.entries(c.hours || {})) {
+    if (!ids.has(sid)) continue;
+    const row = Object.fromEntries(Object.entries(h || {}).map(([k, v]) => [String(k).slice(0, 40), n(v, 100000)]).filter(([, v]) => v > 0));
+    if (Object.keys(row).length) hours[sid] = row;
+  }
+  for (const [sid, v] of Object.entries(c.expenses || {})) if (ids.has(sid) && n(v, 1e8)) expenses[sid] = Math.round(n(v, 1e8));
+  for (const [k, v] of Object.entries(c.checks || {})) if (CHECK_IDS.has(k) && v === true) checks[k] = true;
+  const pct = (v, max) => (v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? undefined : Math.max(0, Math.min(max, Number(v))));
+  return { hours, expenses, checks, marginPct: pct(c.marginPct, 80), contingencyPct: pct(c.contingencyPct, 50) };
+};
+
+// ---------------------------------------------------------------------------
 // Editor
 
 export const openProposal = (id, defaults = {}) => {
   const existing = id ? data.proposals.find((p) => p.id === id) : null;
   let p = existing ? JSON.parse(JSON.stringify(existing)) : blankProposal(defaults.template, defaults);
+  p.costing = { hours: {}, expenses: {}, checks: {}, ...(p.costing || {}) };
 
   const leadOptions = data.leads.map((l) => ({ id: l.id, label: `${l.company}${l.contactName ? ` · ${l.contactName}` : ""}` }));
   const clientOptions = data.clients.map((c) => ({ id: c.id, label: c.company ? `${c.name} · ${c.company}` : c.name }));
@@ -338,29 +411,73 @@ export const openProposal = (id, defaults = {}) => {
             <label class="small">Fee (₹, excl. GST)<input type="number" min="0" step="1000" data-level-fee="${li}" value="${esc(l.feeRupees)}"></label>
             <label class="small">Site visits<input type="text" data-level-visits="${li}" value="${esc(l.visits || "")}" placeholder="e.g. 6 visits"></label>
             <div class="small">${p.stages.map((s) => `<label style="display:block"><input type="checkbox" data-level-stage="${li}" value="${esc(s.id)}" ${l.stageIds.includes(s.id) ? "checked" : ""}> ${esc(s.name)}</label>`).join("")}</div>
-            <div class="muted small" data-sched="${li}"></div></div>`).join("")}</div>
+            <div class="muted small" data-sched="${li}"></div>
+            <div class="small" data-cost="${li}"></div></div>`).join("")}</div>
           <h3>Stages and deliverables</h3>
           ${p.stages.map((s, si) => `<div class="proposal-stage"><div style="display:flex;gap:8px"><input type="text" data-stage-name="${si}" value="${esc(s.name)}" style="flex:1" aria-label="Stage name"><label class="small">Weight <input type="number" min="0" max="100" data-stage-weight="${si}" value="${esc(s.weight)}" style="width:64px"></label></div>
-            <textarea rows="3" data-stage-del="${si}" aria-label="Deliverables for ${esc(s.name)}">${esc(s.deliverables)}</textarea></div>`).join("")}`;
+            <textarea rows="3" data-stage-del="${si}" aria-label="Deliverables for ${esc(s.name)}">${esc(s.deliverables)}</textarea></div>`).join("")}
+          ${costGridHTML(p)}
+          <h3>Before you send</h3><div data-checklist></div>`;
         drawSchedules();
       };
-      const drawSchedules = () => p.levels.forEach((l, li) => {
-        const el = $(`[data-sched="${li}"]`, box);
-        if (el) el.textContent = Number(l.feeRupees) > 0 ? paymentSchedule(p, l).map((r) => `${r.stage.name} ${r.percent}% = ${rupee(r.amount)}`).join(" · ") : "No fee entered: not included in the proposal.";
-      });
+      // Form fields the checklist reads, as typed (the proposal only takes them on save).
+      const live = () => ({ ...p, ...Object.fromEntries(["terms", "exclusions"].map((k) => [k, $(`[data-key="${k}"]`, root)?.value ?? p[k]])) });
+      const drawSchedules = () => {
+        p.levels.forEach((l, li) => {
+          const el = $(`[data-sched="${li}"]`, box);
+          if (el) el.textContent = Number(l.feeRupees) > 0 ? paymentSchedule(p, l).map((r) => `${r.stage.name} ${r.percent}% = ${rupee(r.amount)}`).join(" · ") : "No fee entered: not included in the proposal.";
+          const cost = $(`[data-cost="${li}"]`, box);
+          if (cost) cost.innerHTML = costLineHTML(p, l, li);
+        });
+        const list = $("[data-checklist]", box);
+        if (!list) return;
+        // Built once, then updated in place so a ticked box keeps its focus.
+        const cl = runChecklist(live(), data.settings.studioCosts);
+        if (!list.firstChild) list.innerHTML = checklistHTML(cl);
+        $("[data-check-summary]", list).innerHTML = checkSummary(cl);
+        cl.sections.flatMap((sec) => sec.items).forEach((it) => {
+          const input = $(`[data-item="${it.id}"]`, list);
+          if (input) input.checked = it.done;
+          const note = $(`[data-note="${it.id}"]`, list);
+          if (note) note.textContent = it.auto ? `(auto${it.note ? `: ${it.note}` : ""})` : "";
+          if (it.id === "p_rates") $("[data-add-rates]", list).hidden = it.done || !ratesTerm();
+        });
+      };
       draw();
       box.addEventListener("input", (e) => {
         const t = e.target, d = t.dataset;
+        if (t.type === "checkbox") return; // ticks are handled on change
         if (d.levelName) p.levels[d.levelName].name = t.value;
         else if (d.levelFee) p.levels[d.levelFee].feeRupees = t.value;
         else if (d.levelVisits) p.levels[d.levelVisits].visits = t.value;
         else if (d.stageName) p.stages[d.stageName].name = t.value;
         else if (d.stageWeight) p.stages[d.stageWeight].weight = Number(t.value) || 0;
         else if (d.stageDel) p.stages[d.stageDel].deliverables = t.value;
+        else if (d.hours) { const h = (p.costing.hours[d.hours] ||= {}); h[d.role] = t.value; }
+        else if (d.expense) p.costing.expenses[d.expense] = t.value;
+        else if ("costMargin" in d) p.costing.marginPct = t.value === "" ? undefined : Number(t.value);
+        else if ("costContingency" in d) p.costing.contingencyPct = t.value === "" ? undefined : Number(t.value);
         drawSchedules();
       });
+      box.addEventListener("click", (e) => {
+        if (e.target.closest("[data-add-rates]")) {
+          e.preventDefault(); // inside a label: don't toggle its checkbox
+          const terms = $('[data-key="terms"]', root);
+          if (terms && ratesTerm()) { terms.value = `${terms.value.trimEnd()}\n${ratesTerm()}`; drawSchedules(); }
+          return;
+        }
+        const use = e.target.closest("[data-use-fee]");
+        if (!use) return;
+        const li = Number(use.dataset.useFee);
+        p.levels[li].feeRupees = use.dataset.fee;
+        const input = $(`[data-level-fee="${li}"]`, box);
+        if (input) input.value = use.dataset.fee;
+        drawSchedules();
+      });
+      ["terms", "exclusions"].forEach((k) => $(`[data-key="${k}"]`, root)?.addEventListener("input", drawSchedules));
       box.addEventListener("change", (e) => {
         const d = e.target.dataset;
+        if (d.check) { p.costing.checks[d.check] = e.target.checked; drawSchedules(); return; }
         if (!d.levelStage) return;
         const l = p.levels[d.levelStage];
         l.stageIds = e.target.checked ? p.stages.map((s) => s.id).filter((sid) => sid === e.target.value || l.stageIds.includes(sid)) : l.stageIds.filter((sid) => sid !== e.target.value);
@@ -386,7 +503,7 @@ export const openProposal = (id, defaults = {}) => {
     onSave: (out) => {
       const levels = p.levels.map((l) => ({ name: String(l.name || "").trim().slice(0, 40) || "Level", stageIds: l.stageIds, feeRupees: Number(l.feeRupees) > 0 ? Math.round(Number(l.feeRupees)) : "", visits: String(l.visits || "").slice(0, 40) }));
       const stages = p.stages.map((s) => ({ id: s.id, name: String(s.name || "").trim().slice(0, 80), weight: Math.max(0, Number(s.weight) || 0), deliverables: String(s.deliverables || "").slice(0, 1200) }));
-      const proposal = { ...(existing || { id: uid("pr_") }), ...out, stages, levels };
+      const proposal = { ...(existing || { id: uid("pr_") }), ...out, stages, levels, costing: cleanCosting(p.costing, stages) };
       if (proposal.status === "sent" && !proposal.sentAt) proposal.sentAt = today();
       put("proposals", proposal);
       if (!existing) {
